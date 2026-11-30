@@ -205,7 +205,7 @@ function render(
   regions: RecordingRegion[],
   axes: AxisConfig[],
   colors: { x: string; y: string; z: string },
-  prevFirstVisibleSeq: number,
+  prevAnchorSeq: number,
   fontFamily: string
 ): number {
   // Clear.
@@ -215,11 +215,8 @@ function render(
   const graphWidth = width - labelAreaWidth;
   const oldestVisibleTime = now - graphWidth * millisPerPixel;
 
-  // Find the first visible point and accumulate dash offsets for any
-  // segments that have scrolled off since the previous frame. This keeps
-  // the dash pattern fixed to the line rather than to its left end.
-  // Points are tracked by sequence number, not index, because indices shift
-  // down by one for every point evicted once the buffer is full.
+  // Find the point the line starts from: the last one before the left edge,
+  // so the first segment crosses the edge and the clip trims it.
   let firstVisible = buf.count;
   for (let i = 0; i < buf.count; i++) {
     if (buf.timestamps[bufferIndex(buf, i)] >= oldestVisibleTime) {
@@ -227,13 +224,22 @@ function render(
       break;
     }
   }
+  // If nothing is visible there's nothing to draw.
+  const anchor =
+    firstVisible < buf.count ? Math.max(0, firstVisible - 1) : buf.count;
+
+  // Accumulate dash offsets for segments before the anchor that have
+  // scrolled off since the previous frame. This keeps the dash pattern fixed
+  // to the line rather than to its start. Points are tracked by sequence
+  // number, not index, because indices shift down by one for every point
+  // evicted once the buffer is full.
   const seqOffset = buf.total - buf.count;
-  const firstVisibleSeq = seqOffset + firstVisible;
-  if (prevFirstVisibleSeq >= 0 && firstVisibleSeq > prevFirstVisibleSeq) {
-    // If the previous start has already been evicted (very long frame gap)
+  const anchorSeq = seqOffset + anchor;
+  if (prevAnchorSeq >= 0 && anchorSeq > prevAnchorSeq) {
+    // If the previous anchor has already been evicted (very long frame gap)
     // count from the oldest point we still have.
-    const from = Math.max(0, prevFirstVisibleSeq - seqOffset);
-    const to = Math.min(firstVisible, buf.count - 1);
+    const from = Math.max(0, prevAnchorSeq - seqOffset);
+    const to = Math.min(anchor, buf.count - 1);
     for (let i = from; i < to; i++) {
       const idxA = bufferIndex(buf, i);
       const idxB = bufferIndex(buf, i + 1);
@@ -326,10 +332,9 @@ function render(
     ctx.beginPath();
     let started = false;
     let lastY = 0;
-    for (let i = 0; i < buf.count; i++) {
+    for (let i = anchor; i < buf.count; i++) {
       const idx = bufferIndex(buf, i);
       const t = buf.timestamps[idx];
-      if (t < oldestVisibleTime) continue;
       const x = timeToX(t, now, graphWidth);
       const y = valueToY(axis.values[idx], height);
       if (!started) {
@@ -353,7 +358,7 @@ function render(
   // Labels in the reserved right area.
   drawLabels(ctx, buf, width, height, colors, fontFamily);
 
-  return firstVisibleSeq;
+  return anchorSeq;
 }
 
 interface LiveGraphProps {
@@ -424,7 +429,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
     let frameId: number;
     let lastRenderTime = 0;
-    let prevFirstVisibleSeq = -1;
+    let prevAnchorSeq = -1;
     const axisConfigs: AxisConfig[] = [
       {
         values: null!,
@@ -486,7 +491,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
       axisConfigs[2].lineWidth = lw;
       axisConfigs[2].lineDash = ls.z;
 
-      prevFirstVisibleSeq = render(
+      prevAnchorSeq = render(
         ctx,
         buf,
         w,
@@ -495,7 +500,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
         regionsRef.current,
         axisConfigs,
         c,
-        prevFirstVisibleSeq,
+        prevAnchorSeq,
         fontFamily
       );
     };
