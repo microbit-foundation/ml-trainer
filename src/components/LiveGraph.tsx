@@ -46,6 +46,11 @@ interface RingBuffer {
   valuesZ: Float64Array;
   head: number;
   count: number;
+  /**
+   * Total points ever appended. Gives each point a stable sequence number
+   * (total - count + i) that, unlike its index, doesn't shift on eviction.
+   */
+  total: number;
 }
 
 function createRingBuffer(): RingBuffer {
@@ -56,6 +61,7 @@ function createRingBuffer(): RingBuffer {
     valuesZ: new Float64Array(bufferCapacity),
     head: 0,
     count: 0,
+    total: 0,
   };
 }
 
@@ -72,6 +78,7 @@ function appendToBuffer(
   buf.valuesZ[buf.head] = z;
   buf.head = (buf.head + 1) % bufferCapacity;
   if (buf.count < bufferCapacity) buf.count++;
+  buf.total++;
 }
 
 /** Read the i-th point (0 = oldest). */
@@ -198,9 +205,9 @@ function render(
   regions: RecordingRegion[],
   axes: AxisConfig[],
   colors: { x: string; y: string; z: string },
-  prevFirstVisible: number,
+  prevFirstVisibleSeq: number,
   fontFamily: string
-) {
+): number {
   // Clear.
   ctx.clearRect(0, 0, width, height);
 
@@ -209,16 +216,25 @@ function render(
   const oldestVisibleTime = now - graphWidth * millisPerPixel;
 
   // Find the first visible point and accumulate dash offsets for any
-  // segments that have scrolled off since the previous frame.
-  let firstVisible = 0;
+  // segments that have scrolled off since the previous frame. This keeps
+  // the dash pattern fixed to the line rather than to its left end.
+  // Points are tracked by sequence number, not index, because indices shift
+  // down by one for every point evicted once the buffer is full.
+  let firstVisible = buf.count;
   for (let i = 0; i < buf.count; i++) {
     if (buf.timestamps[bufferIndex(buf, i)] >= oldestVisibleTime) {
       firstVisible = i;
       break;
     }
   }
-  if (prevFirstVisible >= 0 && firstVisible > prevFirstVisible) {
-    for (let i = prevFirstVisible; i < firstVisible; i++) {
+  const seqOffset = buf.total - buf.count;
+  const firstVisibleSeq = seqOffset + firstVisible;
+  if (prevFirstVisibleSeq >= 0 && firstVisibleSeq > prevFirstVisibleSeq) {
+    // If the previous start has already been evicted (very long frame gap)
+    // count from the oldest point we still have.
+    const from = Math.max(0, prevFirstVisibleSeq - seqOffset);
+    const to = Math.min(firstVisible, buf.count - 1);
+    for (let i = from; i < to; i++) {
       const idxA = bufferIndex(buf, i);
       const idxB = bufferIndex(buf, i + 1);
       const dx = (buf.timestamps[idxB] - buf.timestamps[idxA]) / millisPerPixel;
@@ -228,7 +244,7 @@ function render(
           valueToY(axis.values[idxB], height) -
           valueToY(axis.values[idxA], height);
         const segLen = Math.sqrt(dx * dx + dy * dy);
-        const totalDash = axis.lineDash[0] + axis.lineDash[1];
+        const totalDash = axis.lineDash.reduce((a, b) => a + b, 0);
         axis.dashOffset = (axis.dashOffset + segLen) % totalDash;
       }
     }
@@ -337,7 +353,7 @@ function render(
   // Labels in the reserved right area.
   drawLabels(ctx, buf, width, height, colors, fontFamily);
 
-  return firstVisible;
+  return firstVisibleSeq;
 }
 
 interface LiveGraphProps {
@@ -408,7 +424,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
     let frameId: number;
     let lastRenderTime = 0;
-    let prevFirstVisible = -1;
+    let prevFirstVisibleSeq = -1;
     const axisConfigs: AxisConfig[] = [
       {
         values: null!,
@@ -470,7 +486,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
       axisConfigs[2].lineWidth = lw;
       axisConfigs[2].lineDash = ls.z;
 
-      prevFirstVisible = render(
+      prevFirstVisibleSeq = render(
         ctx,
         buf,
         w,
@@ -479,7 +495,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
         regionsRef.current,
         axisConfigs,
         c,
-        prevFirstVisible,
+        prevFirstVisibleSeq,
         fontFamily
       );
     };
