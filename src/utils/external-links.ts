@@ -14,6 +14,8 @@ const microbitOrgBaseUrl = isPublicFacingStage()
 const langPath = (languageId: string) =>
   languageId === "en" ? "" : `${languageId.toLowerCase()}/`;
 
+const learnMoreUrlLanguages = ["fr", "ga-IE", "nl", "pl", "pt-BR"];
+
 export const projectUrl = (slug: string, language: string) =>
   `${microbitOrgBaseUrl}${langPath(
     language
@@ -33,7 +35,13 @@ export const supportSiteFolderUrl = () =>
 
 export const accessibilityUrl = () => `${microbitOrgBaseUrl}accessibility/`;
 
-export const learnMoreUrl = () =>
-  isPublicFacingStage()
-    ? "https://microbit.org/ai"
-    : `${microbitOrgBaseUrl}createai`;
+export const appStoreUrl = () =>
+  "https://apps.apple.com/app/micro-bit-createai/id6757603093";
+
+export const googlePlayUrl = () =>
+  "https://play.google.com/store/apps/details?id=org.microbit.createai";
+
+export const learnMoreUrl = (languageId: string) =>
+  `${microbitOrgBaseUrl}${langPath(
+    learnMoreUrlLanguages.includes(languageId) ? languageId : "en"
+  )}createai/`;

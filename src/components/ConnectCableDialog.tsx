@@ -3,13 +3,15 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Button, Image, Text, VStack } from "@chakra-ui/react";
+import { Text, VStack } from "@microbit/ui";
 import { FormattedMessage, useIntl } from "react-intl";
 import { DataConnectionType, RadioFlowPhase } from "../data-connection-flow";
-import connectCableImage from "../images/connect-cable.gif";
+import { AnimationProvider } from "./AnimationProvider";
 import ConnectContainerDialog, {
   ConnectContainerDialogProps,
 } from "./ConnectContainerDialog";
+import DialogFooterLink from "./DialogFooterLink";
+import PlugMicrobitAnimation from "./PlugMicrobitAnimation";
 
 type LinkType = "switch" | "skip" | "none";
 interface Config {
@@ -80,13 +82,9 @@ const ConnectCableDialog = ({
         linkType &&
         onSkip &&
         onSwitch && (
-          <Button
-            onClick={linkType === "skip" ? onSkip : onSwitch}
-            variant="link"
-            size="lg"
-          >
+          <DialogFooterLink onClick={linkType === "skip" ? onSkip : onSwitch}>
             <FormattedMessage id={linkTextId} />
-          </Button>
+          </DialogFooterLink>
         )
       }
     >
@@ -94,12 +92,11 @@ const ConnectCableDialog = ({
         <Text width="100%">
           <FormattedMessage id={subtitleId} />
         </Text>
-        <Image
-          src={connectCableImage}
-          alt={intl.formatMessage({ id: "connect-cable-alt" })}
-          objectFit="contain"
-          boxSize="241px"
-        />
+        <AnimationProvider removeAnimationIfReducedMotion>
+          <PlugMicrobitAnimation
+            alt={intl.formatMessage({ id: "connect-cable-alt" })}
+          />
+        </AnimationProvider>
       </VStack>
     </ConnectContainerDialog>
   );

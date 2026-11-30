@@ -3,29 +3,23 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import {
-  Link as RouterLink,
-  LinkProps as RouterLinkProps,
-} from "react-router-dom";
-import { chakra } from "@chakra-ui/react";
-import { Ref, forwardRef } from "react";
+import { Ref } from "react";
+import { Link as RouterLink, LinkProps as RouterLinkProps } from "react-router";
+import { styled } from "styled-system/jsx";
+import { link } from "styled-system/recipes";
 
 // Adapter to deal with to vs href.
 type RouterLinkAdaptedProps = Omit<RouterLinkProps, "to"> & { href: string };
 
-const RouterLinkAdapted = forwardRef(function RouterLinkAdaptedInner(
-  { href, ...props }: RouterLinkAdaptedProps,
-  ref: Ref<HTMLAnchorElement> | undefined
-) {
+const RouterLinkAdapted = ({
+  href,
+  ref,
+  ...props
+}: RouterLinkAdaptedProps & { ref?: Ref<HTMLAnchorElement> }) => {
   return <RouterLink ref={ref} to={href} {...props} />;
-});
+};
 
-// https://chakra-ui.com/docs/components/link
-const Link = chakra<typeof RouterLinkAdapted, RouterLinkAdaptedProps>(
-  RouterLinkAdapted,
-  {
-    shouldForwardProp: (prop) => ["href", "target", "children"].includes(prop),
-  }
-);
+/** A react-router link styled like the shared-ui Link (same recipe). */
+const Link = styled(RouterLinkAdapted, link);
 
 export default Link;

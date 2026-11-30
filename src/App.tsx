@@ -4,8 +4,6 @@
  *
  * SPDX-License-Identifier: MIT
  */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { ChakraProvider, useToast } from "@chakra-ui/react";
 import { MakeCodeFrameDriver } from "@microbit/makecode-embed/react";
 import { createBluetoothConnection } from "@microbit/microbit-connection/bluetooth";
 import { createRadioBridgeConnection } from "@microbit/microbit-connection/radio-bridge";
@@ -16,14 +14,15 @@ import {
   createBrowserRouter,
   Navigate,
   Outlet,
-  RouterProvider,
   ScrollRestoration,
   useLocation,
   useNavigate,
   useRouteError,
-} from "react-router-dom";
+} from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { Capacitor } from "@capacitor/core";
 import "theme-package/fonts/fonts.css";
-import { useNativeBackButton } from "./back-button";
+import { setActiveMenuClose, useNativeBackButton } from "./back-button";
 import {
   broadcastChannel,
   BroadcastChannelData,
@@ -31,18 +30,21 @@ import {
 } from "./broadcast-channel";
 import { BufferedDataProvider } from "./buffered-data-hooks";
 import EditCodeDialog from "./components/EditCodeDialog";
-import ErrorBoundary from "./components/ErrorBoundary";
+import { ErrorBoundary, NotFoundPage } from "@microbit/ui-patterns";
 import ErrorHandlerErrorView from "./components/ErrorHandlerErrorView";
-import NotFound from "./components/NotFound";
+import { referenceFor, reported } from "./route-error-reference";
+import LoadingOverlay from "./components/LoadingOverlay";
+import { SharedUIProvider, ToastProvider, useToast } from "@microbit/ui";
 import { ConnectionsProvider } from "./connections-hooks";
 import { DataConnectionEventProvider } from "./data-connection-flow";
+import { useDeepLinks } from "./deep-links-hook";
+import { useSmartAppBanner } from "./smart-app-banner-hook";
 import { deployment, useDeployment } from "./deployment";
 import { MockBluetoothConnection } from "./device/mockBluetooth";
 import { MockRadioBridgeConnection } from "./device/mockRadioBridge";
 import { MockUSBConnection } from "./device/mockUsb";
 import { flags } from "./flags";
 import { ProjectProvider } from "./hooks/project-hooks";
-import { useSafeAreaInsets } from "./hooks/use-safe-area-insets";
 import { LoggingProvider } from "./logging/logging-hooks";
 import { hasMakeCodeMlExtension } from "./makecode/utils";
 import TranslationProvider from "./messages/TranslationProvider";
@@ -55,6 +57,7 @@ import OpenSharedProjectPage from "./pages/OpenSharedProjectPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import TestingModelPage from "./pages/TestingModelPage";
 import { isNativePlatform } from "./platform";
+import { safeAreaNavSource } from "./safe-area-nav";
 import { projectSessionStorage } from "./session-storage";
 import {
   getAllProjectsFromStorage,
@@ -99,24 +102,45 @@ const radioBridge = isMockDeviceMode()
   ? new MockRadioBridgeConnection(usb)
   : createRadioBridgeConnection(usb, { logging });
 
+/**
+ * shared-ui's installation point: on native platforms, the registry the
+ * Android back button handler uses to close an open menu. Its localized
+ * strings are react-intl messages (see TranslationProvider's ui.* mapping).
+ */
+const SharedUIConfig = ({ children }: ProviderLayoutProps) => (
+  <SharedUIProvider
+    // Real Android only (not ?flag=android): the plugin only exists
+    // on-device, and elsewhere the raw env() fallbacks apply.
+    safeAreaNavSource={
+      Capacitor.getPlatform() === "android" ? safeAreaNavSource : undefined
+    }
+    overlayCloseRegistrar={
+      Capacitor.isNativePlatform() ? setActiveMenuClose : undefined
+    }
+  >
+    {children}
+  </SharedUIProvider>
+);
+
 const Providers = ({ children }: ProviderLayoutProps) => {
   const deployment = useDeployment();
   const { ConsentProvider } = deployment.compliance;
   return (
     <React.StrictMode>
-      <ChakraProvider theme={deployment.chakraTheme}>
-        <LoggingProvider value={logging}>
-          <ConsentProvider>
-            <TranslationProvider>
+      <LoggingProvider value={logging}>
+        <TranslationProvider>
+          <SharedUIConfig>
+            <ToastProvider />
+            <ConsentProvider>
               <ConnectionsProvider {...{ usb, bluetooth, radioBridge }}>
                 <DataConnectionEventProvider>
                   <BufferedDataProvider>{children}</BufferedDataProvider>
                 </DataConnectionEventProvider>
               </ConnectionsProvider>
-            </TranslationProvider>
-          </ConsentProvider>
-        </LoggingProvider>
-      </ChakraProvider>
+            </ConsentProvider>
+          </SharedUIConfig>
+        </TranslationProvider>
+      </LoggingProvider>
     </React.StrictMode>
   );
 };
@@ -140,6 +164,14 @@ const Layout = () => {
     ];
   }, []);
 
+  // Emit one navigate event per pathname change, including on initial
+  // mount. `location.pathname` excludes query and fragment, so this
+  // matches what GA4 Enhanced Measurement collects as `page_path` on
+  // web — the Pages-and-screens report aligns without extra work.
+  useEffect(() => {
+    logging.navigate({ path: location.pathname });
+  }, [location.pathname]);
+
   useEffect(() => {
     return useStore.subscribe(
       (
@@ -148,10 +180,8 @@ const Layout = () => {
       ) => {
         if (projectLoadTimestamp > prevProjectLoadTimestamp) {
           // Side effects of loading a project, which MakeCode notifies us of.
-          navigate(createDataSamplesPageUrl());
+          void navigate(createDataSamplesPageUrl());
           toast({
-            position: "top",
-            duration: 5_000,
             title: intl.formatMessage({ id: "project-loaded" }),
             status: "info",
           });
@@ -193,10 +223,7 @@ const Layout = () => {
     })();
     const toastOptions = {
       id: "storage-error",
-      position: "top" as const,
-      duration: null,
-      isClosable: true,
-      variant: "toast",
+      persistent: true,
       status: "error" as const,
       ...messages,
     };
@@ -227,7 +254,7 @@ const Layout = () => {
           case BroadcastChannelMessageType.DELETE_PROJECT: {
             clearProjectState();
             if (updateProjectTimestampUrls.includes(location.pathname)) {
-              navigate(createHomePageUrl());
+              void navigate(createHomePageUrl());
             }
             break;
           }
@@ -263,12 +290,22 @@ const Layout = () => {
   // Native back button / swipe-back handling (no-op on desktop).
   useNativeBackButton();
 
+  // Native deep link (Universal Link / App Link) handling (no-op on desktop).
+  useDeepLinks();
+
+  // Keep the iOS Smart App Banner's app-argument on the current route
+  // (no-op where the banner meta tag isn't emitted).
+  useSmartAppBanner();
+
+  const isLoadingOverlayVisible = useStore((s) => s.isLoadingOverlayVisible);
   return (
-    // We use this even though we have errorElement as this does logging.
-    <ErrorBoundary>
+    // Alongside the errorElement: this catches render errors, that catches
+    // loader errors.
+    <ErrorBoundary onError={reportRenderError} fallback={renderErrorPage}>
       <ScrollRestoration />
       <ProjectProvider driverRef={driverRef}>
         <EditCodeDialog ref={driverRef} />
+        <LoadingOverlay loading={isLoadingOverlayVisible} />
         <Outlet />
       </ProjectProvider>
     </ErrorBoundary>
@@ -290,9 +327,21 @@ const commonLoaderFunction = async () => {
   return null;
 };
 
+const reportRenderError = (error: unknown) =>
+  logging.error("Uncaught render error", error);
+
+const renderErrorPage = (error: unknown, reference: string | undefined) => (
+  <ErrorHandlerErrorView error={error} reference={reference} />
+);
+
+const reportedLoader = <T,>(loader: () => Promise<T>) =>
+  reported((e) => logging.error("Route error", e), loader);
+
 const RouteErrorView = () => {
   const error = useRouteError();
-  return <ErrorHandlerErrorView error={error} />;
+  return (
+    <ErrorHandlerErrorView error={error} reference={referenceFor(error)} />
+  );
 };
 
 const createRouter = () => {
@@ -300,10 +349,10 @@ const createRouter = () => {
     {
       id: "root",
       path: "",
-      loader: async () => {
+      loader: reportedLoader(async () => {
         await loadSettingsFromStorage();
         return null;
-      },
+      }),
       element: <Layout />,
       // This one gets used for loader errors (typically offline)
       // We set an error boundary inside the routes too that logs render-time errors.
@@ -313,28 +362,28 @@ const createRouter = () => {
         {
           path: createHomePageUrl(),
           element: <HomePage />,
-          loader: () => getAllProjectsFromStorage(),
+          loader: reportedLoader(() => getAllProjectsFromStorage()),
         },
         {
           path: createProjectsPageUrl(),
           element: <ProjectsPage />,
-          loader: () => getAllProjectsFromStorage(),
+          loader: reportedLoader(() => getAllProjectsFromStorage()),
         },
         { path: createImportPageUrl(), element: <ImportPage /> },
         {
           path: createDataSamplesPageUrl(),
           element: <DataSamplesPage />,
-          loader: () => commonLoaderFunction(),
+          loader: reportedLoader(commonLoaderFunction),
         },
         {
           path: createTestingModelPageUrl(),
           element: <TestingModelPage />,
-          loader: commonLoaderFunction,
+          loader: reportedLoader(commonLoaderFunction),
         },
         {
           path: createCodePageUrl(),
           element: <CodePage />,
-          loader: commonLoaderFunction,
+          loader: reportedLoader(commonLoaderFunction),
         },
         {
           path: createOpenSharedProjectPageUrl(),
@@ -348,7 +397,7 @@ const createRouter = () => {
             return null;
           },
           element: <OpenSharedProjectPage />,
-          errorElement: <NotFound />,
+          errorElement: <NotFoundPage homeUrl={createHomePageUrl()} />,
         },
         {
           path: createLegacyNewPageUrl(),
@@ -356,7 +405,7 @@ const createRouter = () => {
         },
         {
           path: "*",
-          element: <NotFound />,
+          element: <NotFoundPage homeUrl={createHomePageUrl()} />,
         },
       ],
     },
@@ -364,41 +413,31 @@ const createRouter = () => {
 };
 
 const App = () => {
-  // Detect safe area insets and set CSS variables for nav bar side only
-  useSafeAreaInsets();
-
-  // Set status bar style on native platforms (LIGHT = dark icons for light backgrounds)
   useEffect(() => {
-    if (isNativePlatform()) {
-      void import("@capacitor-community/safe-area").then(
-        ({ SafeArea, SystemBarsStyle }) =>
-          SafeArea.setSystemBarsStyle({ style: SystemBarsStyle.Light })
+    // Capability flags are user-scoped GA4 dimensions on the web build —
+    // they describe the browser's WebUSB / WebBluetooth API surface, not
+    // anything Capacitor knows about. On native builds connectivity goes
+    // through native plugins and these properties would be misleading.
+    if (!isNativePlatform()) {
+      logging.setUserProperty(
+        "webusb_available",
+        "usb" in navigator ? "yes" : "no"
       );
-    }
-  }, []);
-
-  useEffect(() => {
-    if (navigator.bluetooth) {
-      navigator.bluetooth
-        .getAvailability()
-        .then((bluetoothAvailable) => {
-          logging.event({
-            type: "boot",
-            detail: {
-              bluetoothAvailable,
-            },
+      if (navigator.bluetooth) {
+        navigator.bluetooth
+          .getAvailability()
+          .then((bluetoothAvailable) => {
+            logging.setUserProperty(
+              "webbluetooth_available",
+              bluetoothAvailable ? "yes" : "no"
+            );
+          })
+          .catch((err) => {
+            logging.error("Error checking BT availability", err);
           });
-        })
-        .catch((err) => {
-          logging.error("Error checking BT availability", err);
-        });
-    } else {
-      logging.event({
-        type: "boot",
-        detail: {
-          bluetoothAvailable: false,
-        },
-      });
+      } else {
+        logging.setUserProperty("webbluetooth_available", "no");
+      }
     }
     const scriptId = "crowdin-jipt";
     if (
@@ -414,7 +453,7 @@ const App = () => {
       document.head.appendChild(script);
     }
   }, []);
-  const router = useMemo(createRouter, []);
+  const router = useMemo(() => createRouter(), []);
   return (
     <Providers>
       <RouterProvider router={router} />

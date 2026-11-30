@@ -3,8 +3,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Box, HStack, VisuallyHidden, VStack } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { HStack, VisuallyHidden, VStack } from "@microbit/ui";
 import { useIntl } from "react-intl";
 import { useAnimation } from "../AnimationProvider";
 import Arrow, { ArrowRef } from "./Arrow";
@@ -19,6 +19,7 @@ import MicrobitOnWrist, { MicrobitOnWristRef } from "./MicrobitOnWrist";
 import Signal, { SignalRef } from "./Signal";
 import StepFlow, { StepFlowRef } from "./StepFlow";
 import { testModeldurationInSec } from "./TestModelScreen";
+import { isNativePlatform } from "../../platform";
 
 const fadeInOutDuration = 2; //s
 const duration = {
@@ -84,9 +85,9 @@ const HowItWorksAnimation = () => {
 
     // Connected.
     await Promise.all([
-      signalRef.current?.playConnected(),
-      handHoldingMicrobitRef.current?.displayHappyLed(),
-      computerRef.current?.setDisplay("tick"),
+      signalRef.current?.playConnected() ?? Promise.resolve(),
+      handHoldingMicrobitRef.current?.displayHappyLed() ?? Promise.resolve(),
+      computerRef.current?.setDisplay("tick") ?? Promise.resolve(),
     ]);
 
     stepFlowRef.current?.setStep(1, "completed");
@@ -293,7 +294,6 @@ const HowItWorksAnimation = () => {
 
   useEffect(() => {
     const run = async () => {
-      // eslint-disable-next-line no-constant-condition
       while (true) {
         try {
           setVisible(true);
@@ -332,19 +332,17 @@ const HowItWorksAnimation = () => {
   return (
     <>
       <VisuallyHidden>
-        <Box
-          as="img"
-          aria-label={intl.formatMessage({ id: "animation-label" })}
-        />
+        <img alt={intl.formatMessage({ id: "animation-label" })} />
       </VisuallyHidden>
       <VStack
         aria-hidden
         gap={7}
         opacity={visible ? 1 : 0}
-        transition={`opacity ${fadeInOutDuration}s ease`}
+        style={{ transition: `opacity ${fadeInOutDuration}s ease` }}
         height={{ base: "28em", sm: "30em", md: "23em" }}
         position="relative"
         overflow="hidden"
+        userSelect="none"
       >
         <HStack justifyContent="center" width="100%" gap={5}>
           <StepFlow ref={stepFlowRef} />
@@ -355,9 +353,11 @@ const HowItWorksAnimation = () => {
           leftItems={
             <>
               <HandHoldingMicrobit
-                px="5%"
-                width={{ base: "100%", sm: "80%", md: "60%" }}
-                height="auto"
+                css={{
+                  px: "5%",
+                  width: { base: "100%", sm: "80%", md: "60%" },
+                  height: "auto",
+                }}
                 ref={handHoldingMicrobitRef}
               />
               <MicrobitOnWrist ref={microbitOnWristRef} />
@@ -371,9 +371,12 @@ const HowItWorksAnimation = () => {
           }
           rightItems={
             <Computer
-              height="auto"
+              isTablet={isNativePlatform()}
               ref={computerRef}
-              width={{ base: "100%", sm: "80%", md: "60%" }}
+              css={{
+                height: "auto",
+                width: { base: "100%", sm: "80%", md: "60%" },
+              }}
             />
           }
         />

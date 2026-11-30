@@ -6,7 +6,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { expect, Locator, type Page } from "@playwright/test";
-import { Navbar } from "./shared";
+import { appUrl, Navbar } from "./shared";
 import { ConnectionDialogs } from "./connection-dialogs";
 import { TrainModelDialog } from "./train-model-dialog";
 
@@ -22,9 +22,7 @@ export class DataSamplesPage {
   public welcomeDialog: WelcomeDialog;
 
   constructor(public readonly page: Page) {
-    this.url = `http://localhost:5173${
-      process.env.CI ? process.env.BASE_URL : "/"
-    }data-samples`;
+    this.url = `${appUrl()}data-samples`;
     this.navbar = new Navbar(page);
     this.heading = this.page.getByRole("heading", { name: "Data samples" });
     this.welcomeDialog = new WelcomeDialog(page);
@@ -96,6 +94,14 @@ export class DataSamplesPage {
     return new TrainModelDialog(this.page);
   }
 
+  /**
+   * Navigate via the "Testing model" button that replaces "Train model"
+   * when the project has a trained model.
+   */
+  async navigateToTestingModel() {
+    await this.page.getByRole("button", { name: "Testing model" }).click();
+  }
+
   async importDataSamples(filePathFromProjectRoot: string) {
     const filePath = getAbsoluteFilePath(filePathFromProjectRoot);
     // Open the menu
@@ -111,22 +117,24 @@ export class DataSamplesPage {
 }
 
 class WelcomeDialog {
-  private heading: Locator;
+  // Scoped to the dialog so a "Close" in the outgoing create-project dialog
+  // can't be clicked instead.
+  private dialog: Locator;
 
   constructor(public readonly page: Page) {
     this.page = page;
-    this.heading = this.page.getByText("Welcome to micro:bit CreateAI");
+    this.dialog = this.page.getByRole("dialog", { name: "How CreateAI works" });
   }
 
   async expectOpen() {
-    await expect(this.heading).toBeVisible();
+    await expect(this.dialog).toBeVisible();
   }
 
   async close() {
-    await this.page.getByRole("button", { name: "Close" }).click();
+    await this.dialog.getByRole("button", { name: "Close" }).click();
   }
 
   async connect() {
-    await this.page.getByRole("button", { name: "Connect" }).click();
+    await this.dialog.getByRole("button", { name: "Connect" }).click();
   }
 }

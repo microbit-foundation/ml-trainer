@@ -3,7 +3,10 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { useToast } from "@chakra-ui/react";
+import { App as CapacitorApp } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+import { Encoding, Filesystem } from "@capacitor/filesystem";
+import { useToast } from "@microbit/ui";
 import {
   EditorWorkspaceSaveRequest,
   MakeCodeFrameDriver,
@@ -15,13 +18,15 @@ import {
   ReactNode,
   RefObject,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useRef,
 } from "react";
 import { useIntl } from "react-intl";
 import { useNavigate } from "react-router";
+import { useDeployment } from "../deployment";
+import { useDownloadActions } from "../download-flow/download-hooks";
 import { useLogging } from "../logging/logging-hooks";
 import {
   HexData,
@@ -30,6 +35,7 @@ import {
   SaveStep,
   SaveType,
 } from "../model";
+import { isIOS } from "../platform";
 import {
   untitledProjectName as untitled,
   untitledProjectName,
@@ -47,12 +53,8 @@ import {
   getLowercaseFileExtension,
   readFileAsText,
 } from "../utils/fs-util";
-import { useDownloadActions } from "../download-flow/download-hooks";
-import { Capacitor } from "@capacitor/core";
-import { App as CapacitorApp } from "@capacitor/app";
-import { Encoding, Filesystem } from "@capacitor/filesystem";
-import { isIOS } from "../platform";
-import { isShareCanceled, shareHex } from "../utils/share-util";
+import { isShareCanceled, shareFile } from "../utils/share-util";
+import { isWebUrl } from "../utils/url-util";
 
 class CodeEditorError extends Error {}
 
@@ -104,7 +106,7 @@ interface ProjectContext {
 const ProjectContext = createContext<ProjectContext | undefined>(undefined);
 
 export const useProject = (): ProjectContext => {
-  const project = useContext(ProjectContext);
+  const project = use(ProjectContext);
   if (!project) {
     throw new Error("Missing provider");
   }
@@ -112,7 +114,7 @@ export const useProject = (): ProjectContext => {
 };
 
 interface ProjectProviderProps {
-  driverRef: RefObject<MakeCodeFrameDriver>;
+  driverRef: RefObject<MakeCodeFrameDriver | null>;
   children: ReactNode;
 }
 
@@ -141,6 +143,7 @@ export const ProjectProvider = ({
   children,
 }: ProjectProviderProps) => {
   const intl = useIntl();
+  const { appNameFull } = useDeployment();
   const toast = useToast();
   const logging = useLogging();
   const projectEdited = useStore((s) => s.projectEdited);
@@ -187,7 +190,9 @@ export const ProjectProvider = ({
     logging.log("[MakeCode] Workspace loaded");
     await editorContentLoadedPromise.promise;
     // Get latest start up state and only mark editor ready if editor has not timed out.
-    getEditorStartUp() !== "timed out" && editorReady();
+    if (getEditorStartUp() !== "timed out") {
+      editorReady();
+    }
     editorReadyPromise.resolve();
   }, [
     editorContentLoadedPromise,
@@ -229,7 +234,9 @@ export const ProjectProvider = ({
     [editorStartUp, startUpTimestamp]
   );
 
-  const doAfterEditorUpdatePromise = useRef<Promise<void>>();
+  const doAfterEditorUpdatePromise = useRef<Promise<void> | undefined>(
+    undefined
+  );
   const doAfterEditorUpdate = useCallback(
     async (action: () => Promise<void>) => {
       if (
@@ -271,7 +278,7 @@ export const ProjectProvider = ({
           editorTimedOut();
           logging.log("[MakeCode] Load timed out");
           logging.event({
-            type: "makecode-load-failed",
+            type: "editor_open_failure",
           });
           throw new CodeEditorError("MakeCode load timed out");
         }
@@ -302,12 +309,12 @@ export const ProjectProvider = ({
     async (focusVisible?: boolean) => {
       openedViaKeyboardRef.current = focusVisible ?? false;
       logging.event({
-        type: "edit-in-makecode",
+        type: "editor_open",
       });
       try {
         setProjectEdited();
         await doAfterEditorUpdate(() => {
-          navigate(createCodePageUrl());
+          void navigate(createCodePageUrl());
           return Promise.resolve();
         });
       } catch (e) {
@@ -344,12 +351,14 @@ export const ProjectProvider = ({
   }, [doAfterEditorUpdate, logging, setProjectEdited]);
   const resetProject = useStore((s) => s.resetProject);
   const loadDataset = useStore((s) => s.loadDataset);
+  const setLoadingOverlayVisible = useStore((s) => s.setLoadingOverlayVisible);
   const importProjectFromHexText = useCallback(
     async (hex: string, fileName: string) => {
       const makeCodeMagicMark = "41140E2FB82FA2BB";
       // Check if is a MakeCode hex, otherwise show error dialog.
       if (!hex.includes(makeCodeMagicMark)) {
         setPostImportDialogState(PostImportDialogState.Error);
+        setLoadingOverlayVisible(false);
         return;
       }
       const hasTimedOut = await checkIfEditorStartUpTimedOut(
@@ -357,9 +366,11 @@ export const ProjectProvider = ({
       );
       if (hasTimedOut) {
         openEditorTimedOutDialog();
+        setLoadingOverlayVisible(false);
         return;
       }
       // This triggers the code in editorChanged to update actions etc.
+      // It is fire-and-forget: loading overlay is cleared by editorChange.
       setEditorLoadingFile();
       driverRef.current!.importFile({
         filename: fileName,
@@ -372,6 +383,7 @@ export const ProjectProvider = ({
       editorReadyPromise.promise,
       openEditorTimedOutDialog,
       setEditorLoadingFile,
+      setLoadingOverlayVisible,
       setPostImportDialogState,
     ]
   );
@@ -381,27 +393,33 @@ export const ProjectProvider = ({
       type: LoadType,
       loadAction: LoadAction
     ): Promise<void> => {
-      const fileExtension = getLowercaseFileExtension(file.name);
-      logging.event({
-        type,
-        detail: {
-          extension: fileExtension || "none",
-        },
-      });
-      if (fileExtension === "json") {
-        const actionsString = await readFileAsText(file);
-        const actions = JSON.parse(actionsString) as unknown;
-        if (isDatasetUserFileFormat(actions)) {
-          await loadDataset(actions, loadAction);
-          navigate(createDataSamplesPageUrl());
+      try {
+        const fileExtension = getLowercaseFileExtension(file.name);
+        const source = type === "drop-load" ? "drop" : "file_picker";
+        if (fileExtension === "json") {
+          setLoadingOverlayVisible(true);
+          logging.event({ type: "dataset_load", detail: { source } });
+          const actionsString = await readFileAsText(file);
+          const actions = JSON.parse(actionsString) as unknown;
+          if (isDatasetUserFileFormat(actions)) {
+            await loadDataset(actions, loadAction);
+            void navigate(createDataSamplesPageUrl());
+          } else {
+            setPostImportDialogState(PostImportDialogState.Error);
+          }
+          setLoadingOverlayVisible(false);
+        } else if (fileExtension === "hex") {
+          setLoadingOverlayVisible(true);
+          logging.event({ type: "project_import", detail: { source } });
+          const hex = await readFileAsText(file);
+          await importProjectFromHexText(hex, file.name);
+          // importProjectFromHexText clears loading overlay.
         } else {
           setPostImportDialogState(PostImportDialogState.Error);
         }
-      } else if (fileExtension === "hex") {
-        const hex = await readFileAsText(file);
-        await importProjectFromHexText(hex, file.name);
-      } else {
-        setPostImportDialogState(PostImportDialogState.Error);
+      } catch (e) {
+        setLoadingOverlayVisible(false);
+        throw e;
       }
     },
     [
@@ -409,6 +427,7 @@ export const ProjectProvider = ({
       loadDataset,
       logging,
       navigate,
+      setLoadingOverlayVisible,
       setPostImportDialogState,
     ]
   );
@@ -446,18 +465,29 @@ export const ProjectProvider = ({
         }
       } else {
         logging.event({
-          type: "hex-save",
+          type: "project_save",
           detail: {
             actions: actions.length,
             samples: getTotalNumSamples(actions),
-            saveType,
+            destination: saveType,
           },
         });
         // Dismiss the progress dialog now that the hex is ready.
         setSave({ hex, step: SaveStep.ChooseDestination, type: saveType });
         if (saveType === SaveType.Share) {
           try {
-            await shareHex(hex);
+            await shareFile(
+              `${hex.name}.hex`,
+              hex.hex,
+              intl.formatMessage(
+                { id: "share-named-file" },
+                { name: hex.name }
+              ),
+              intl.formatMessage(
+                { id: "share-file-description" },
+                { appNameFull, name: hex.name }
+              )
+            );
           } catch (e) {
             if (!isShareCanceled(e)) {
               logging.error("Sharing failed", e);
@@ -471,8 +501,6 @@ export const ProjectProvider = ({
           // iOS share sheet provides its own feedback.
           toast({
             id: "save-complete",
-            position: "top",
-            duration: 5_000,
             title: intl.formatMessage({ id: "saving-toast-title" }),
             status: "info",
           });
@@ -480,6 +508,7 @@ export const ProjectProvider = ({
       }
     },
     [
+      appNameFull,
       save,
       getCurrentProject,
       settings.showPreSaveHelp,
@@ -515,7 +544,7 @@ export const ProjectProvider = ({
       fromEditor: true,
       focusVisible: openedViaKeyboardRef.current,
     };
-    navigate(createTestingModelPageUrl(), { state });
+    void navigate(createTestingModelPageUrl(), { state });
   }, [navigate]);
   const onSave = useCallback(
     (hex: HexData) => saveHex(SaveType.Download, hex),
@@ -535,53 +564,50 @@ export const ProjectProvider = ({
     [downloadActions, saveHex]
   );
 
-  const isEditorReady = useStore((s) => s.isEditorReady);
   // Native app URL open handler (e.g. opening a .hex file).
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       const appUrlListener = CapacitorApp.addListener(
         "appUrlOpen",
         async (evt) => {
-          const contents = await Filesystem.readFile({
-            path: evt.url,
-            encoding: Encoding.UTF8,
-          });
-          let filename = decodeURIComponent(
-            evt.url.substring(evt.url.lastIndexOf("/") + 1)
-          );
-          // Forgivingly shim broken filenames to hex files,
-          // we can't rely on android to maintain file data.
-          // Even Android's Files app often passes us a broken
-          // filename. MakeCode is resilient to bad files.
-          if (filename.length === 0) {
-            filename = `${untitledProjectName}.hex`;
+          // Web deep links (Universal/App Links, e.g. https://.../import?...)
+          // are handled by useDeepLinks; this handler only opens files.
+          if (isWebUrl(evt.url)) {
+            return;
           }
-          if (!filename.includes(".")) {
-            filename += ".hex";
+          try {
+            setLoadingOverlayVisible(true);
+            const contents = await Filesystem.readFile({
+              path: evt.url,
+              encoding: Encoding.UTF8,
+            });
+            let filename = decodeURIComponent(
+              evt.url.substring(evt.url.lastIndexOf("/") + 1)
+            );
+            // Forgivingly shim broken filenames to hex files,
+            // we can't rely on android to maintain file data.
+            // Even Android's Files app often passes us a broken
+            // filename. MakeCode is resilient to bad files.
+            if (filename.length === 0) {
+              filename = `${untitledProjectName}.hex`;
+            }
+            if (!filename.includes(".")) {
+              filename += ".hex";
+            }
+            await importProjectFromHexText(contents.data as string, filename);
+            // importProjectFromHexText clears loading overlay.
+          } catch (e) {
+            setLoadingOverlayVisible(false);
+            throw e;
           }
-          await importProjectFromHexText(contents.data as string, filename);
         }
       );
 
-      const resumeListener = CapacitorApp.addListener("resume", () => {
-        if (!isEditorReady) {
-          logging.log("Editor not ready when resuming app, reloading...");
-          window.location.reload();
-        }
-      });
-
       return () => {
         void appUrlListener.then((l) => l.remove());
-        void resumeListener.then((l) => l.remove());
       };
     }
-  }, [
-    driverRef,
-    editorReady,
-    importProjectFromHexText,
-    isEditorReady,
-    logging,
-  ]);
+  }, [importProjectFromHexText, setLoadingOverlayVisible]);
 
   const value = useMemo(
     () => ({
@@ -620,7 +646,5 @@ export const ProjectProvider = ({
     ]
   );
 
-  return (
-    <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
-  );
+  return <ProjectContext value={value}>{children}</ProjectContext>;
 };

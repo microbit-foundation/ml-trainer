@@ -3,18 +3,20 @@
  *
  * SPDX-License-Identifier: MIT
  */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIntl } from "react-intl";
+import { Action } from "../model";
 import {
-  Card,
   CardBody,
   CloseButton,
   HStack,
   Input,
   useBreakpointValue,
   useToast,
-} from "@chakra-ui/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { Action } from "../model";
+} from "@microbit/ui";
+import { css, cx } from "styled-system/css";
+import RowCard from "./RowCard";
 import { useStore } from "../store";
 import { tourElClassname } from "../tours";
 import { MakeCodeIcon } from "../utils/icons";
@@ -60,6 +62,7 @@ const ActionNameCard = ({
   const setHint = useStore((s) => s.setHint);
   const { icon, id } = value;
   const [localName, setLocalName] = useState<string>(value.name);
+
   useEffect(() => {
     // Occurs when the name is updated in another tab.
     setLocalName(value.name);
@@ -74,9 +77,8 @@ const ActionNameCard = ({
   }, [value.id, viewMode]);
 
   // Avoid autofocus on mobile/native as it triggers the keyboard
-  const allowAutoFocus =
+  const isDesktop =
     useBreakpointValue({ base: false, md: true }) && !isNativePlatform();
-
   const debouncedSetActionName = useMemo(
     () =>
       debounce(
@@ -100,29 +102,28 @@ const ActionNameCard = ({
     [setHint]
   );
 
+  const setHasMoved = useStore((s) => s.setHasMoved);
   const onChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(
     async (e) => {
       const name = e.target.value;
       // Validate action name length
-      if (name.length >= actionNameMaxLength && !toast.isActive(toastId)) {
+      if (name.length >= actionNameMaxLength) {
         toast({
           id: toastId,
-          position: "top",
-          duration: 5_000,
           title: intl.formatMessage(
             { id: "action-length-error" },
             { maxLen: actionNameMaxLength }
           ),
-          variant: "subtle",
           status: "error",
         });
         return;
       }
       setLocalName(name);
+      setHasMoved(true);
       await debouncedSetActionName(id, name);
       debouncedSetHint();
     },
-    [debouncedSetActionName, debouncedSetHint, id, intl, toast]
+    [debouncedSetActionName, debouncedSetHint, id, intl, setHasMoved, toast]
   );
 
   const handleIconSelected = useCallback(
@@ -133,35 +134,35 @@ const ActionNameCard = ({
   );
 
   return (
-    <Card
-      p={2}
-      h="120px"
-      display="flex"
-      borderColor={selected ? "brand.500" : "transparent"}
-      borderWidth={1}
-      onClick={onSelectRow}
-      position="relative"
-      className={tourElClassname.dataSamplesActionCard}
-      opacity={disabled ? 0.5 : undefined}
+    <RowCard
       variant={
         viewMode === ActionCardNameViewMode.Preview ? "outline" : undefined
       }
+      onClick={onSelectRow}
+      selected={selected}
+      className={cx(
+        tourElClassname.dataSamplesActionCard,
+        disabled ? css({ opacity: 0.5 }) : undefined
+      )}
     >
       {viewMode === ActionCardNameViewMode.Editable && onDeleteAction && (
         <CloseButton
-          position="absolute"
-          right={1}
-          top={1}
           onClick={onDeleteAction}
           size="sm"
-          borderRadius="sm"
           aria-label={intl.formatMessage(
             { id: "delete-action-aria" },
             { action: localName }
           )}
+          expandHitArea
+          css={{
+            position: "absolute",
+            right: 1,
+            top: 1,
+            borderRadius: "sm",
+          }}
         />
       )}
-      <CardBody p={0} alignContent="center">
+      <CardBody css={{ px: 0, py: 0, alignContent: "center" }}>
         <HStack>
           <HStack>
             {viewMode === ActionCardNameViewMode.ReadOnly ? (
@@ -171,28 +172,46 @@ const ActionNameCard = ({
                 colorScheme="brand2"
                 initiallyOn={false}
               />
-            ) : (
-              <LedIconSvg icon={icon} />
-            )}
-            {viewMode === ActionCardNameViewMode.Editable && (
+            ) : viewMode === ActionCardNameViewMode.Editable ? (
               <LedIconPicker
                 actionName={value.name}
                 onIconSelected={handleIconSelected}
-              />
+                autoFocus={!isDesktop && localName.length === 0}
+              >
+                <LedIconSvg icon={icon} />
+              </LedIconPicker>
+            ) : (
+              <LedIconSvg icon={icon} />
             )}
           </HStack>
           <Input
             id={actionNameInputId(value)}
-            autoFocus={allowAutoFocus && localName.length === 0}
-            isTruncated
+            autoFocus={isDesktop && localName.length === 0}
             readOnly={viewMode !== ActionCardNameViewMode.Editable}
+            tabIndex={disabled ? -1 : undefined}
             value={localName}
-            borderWidth={0}
             maxLength={18}
-            {...(viewMode !== ActionCardNameViewMode.Editable
-              ? { bgColor: "transparent", size: "lg" }
-              : { bgColor: "gray.25", size: "sm" })}
-            _placeholder={{ opacity: 0.8, color: "gray.900" }}
+            css={
+              viewMode !== ActionCardNameViewMode.Editable
+                ? {
+                    truncate: true,
+                    border: "none",
+                    bg: "transparent",
+                    h: 12,
+                    fontSize: "lg",
+                    _placeholder: { opacity: 0.8, color: "gray.900" },
+                  }
+                : {
+                    truncate: true,
+                    border: "none",
+                    bg: "whitesmoke",
+                    h: 8,
+                    px: 3,
+                    fontSize: "sm",
+                    borderRadius: "sm",
+                    _placeholder: { opacity: 0.8, color: "gray.900" },
+                  }
+            }
             aria-label={intl.formatMessage({
               id: "action-name-placeholder",
             })}
@@ -203,7 +222,7 @@ const ActionNameCard = ({
           />
         </HStack>
       </CardBody>
-    </Card>
+    </RowCard>
   );
 };
 

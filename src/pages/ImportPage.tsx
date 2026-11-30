@@ -6,8 +6,7 @@
 import { MakeCodeProject } from "@microbit/makecode-embed/react";
 import { useCallback, useEffect, useState } from "react";
 import { IntlShape, useIntl } from "react-intl";
-import { useNavigate } from "react-router";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import DefaultPageLayout, {
   HomeToolbarItem,
 } from "../components/DefaultPageLayout";
@@ -23,6 +22,7 @@ import {
 } from "../model";
 import { useStore } from "../store";
 import { createDataSamplesPageUrl, createHomePageUrl } from "../urls";
+import { migrateLegacyActionDataAndAssignNewIds } from "../project-utils";
 
 const ImportPage = () => {
   const intl = useIntl();
@@ -59,13 +59,14 @@ const ImportPage = () => {
         );
         if (project.text?.["dataset.json"]) {
           // Do this first in case it errors on parse
-          setDataset(
+          const actionData = migrateLegacyActionDataAndAssignNewIds(
             (
               JSON.parse(
                 project.text["dataset.json"]
               ) as DatasetEditorJsonFormat
             ).data
           );
+          setDataset(actionData);
         }
         setProject(project);
       } catch (e) {
@@ -80,18 +81,36 @@ const ImportPage = () => {
 
   const loadProject = useStore((s) => s.loadProject);
   const newSession = useStore((s) => s.newSession);
+  const setLoadingOverlayVisible = useStore((s) => s.setLoadingOverlayVisible);
 
   const handleOpenProject = useCallback(async () => {
-    if (project) {
-      await loadProject(project, name);
-      navigate(createDataSamplesPageUrl());
-    } else {
-      // If no resource fetched, start as new empty session
-      // with provided project name
-      await newSession(name);
-      navigate(createDataSamplesPageUrl());
+    try {
+      setLoadingOverlayVisible(true);
+      if (project) {
+        logging.event({
+          type: "project_import",
+          detail: { source: "microbit_org" },
+        });
+        await loadProject(project, name);
+        void navigate(createDataSamplesPageUrl());
+      } else {
+        // If no resource fetched, start as new empty session
+        // with provided project name
+        await newSession(name);
+        void navigate(createDataSamplesPageUrl());
+      }
+    } finally {
+      setLoadingOverlayVisible(false);
     }
-  }, [loadProject, name, navigate, newSession, project]);
+  }, [
+    loadProject,
+    logging,
+    name,
+    navigate,
+    newSession,
+    project,
+    setLoadingOverlayVisible,
+  ]);
 
   return (
     <DefaultPageLayout

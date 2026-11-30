@@ -3,48 +3,32 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { BoxProps, Text, VStack } from "@chakra-ui/react";
-import { ReactNode, createContext } from "react";
-import { CookieConsent, DeploymentConfigFactory } from "..";
-import { ConsoleLogging } from "./logging";
-import theme from "./theme";
+import { BrandConfigFactory, LogoProps } from "..";
 
-const stubConsentValue: CookieConsent = {
-  analytics: false,
-  functional: true,
-};
-const stubConsentContext = createContext<CookieConsent | undefined>(
-  stubConsentValue
-);
-
-const defaultDeploymentFactory: DeploymentConfigFactory = () => ({
-  chakraTheme: theme,
+const defaultBrandFactory: BrandConfigFactory = () => ({
   appNameFull: "ml-trainer",
   appNameShort: "ml-trainer",
-  AppLogo: (props: BoxProps) => {
+  product: "ml-trainer",
+  // Inline styles rather than Panda: the private brand package is resolved
+  // from node_modules, outside Panda's extraction scope, so logo components
+  // keep to plain elements on both sides.
+  AppLogo: ({ h }: LogoProps) => {
     return (
-      <VStack
-        color="white"
-        fontWeight="bold"
-        justifyContent="center"
-        alignItems="center"
-        {...props}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          height: h,
+          color: "white",
+          fontWeight: "bold",
+        }}
       >
-        <Text>ml-trainer</Text>
-      </VStack>
+        <span>ml-trainer</span>
+      </div>
     );
   },
   OrgLogo: undefined,
-  logging: new ConsoleLogging(),
-  compliance: {
-    ConsentProvider: ({ children }: { children: ReactNode }) => (
-      <stubConsentContext.Provider value={stubConsentValue}>
-        {children}
-      </stubConsentContext.Provider>
-    ),
-    consentContext: stubConsentContext,
-    manageCookies: undefined,
-  },
   supportLinks: {
     // Just placeholders, these need replacing in a real deployment with branded help content.
     bluetooth: "https://support.microbit.org",
@@ -54,4 +38,4 @@ const defaultDeploymentFactory: DeploymentConfigFactory = () => ({
   },
 });
 
-export default defaultDeploymentFactory;
+export default defaultBrandFactory;

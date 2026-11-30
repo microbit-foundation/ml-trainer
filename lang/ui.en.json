@@ -5,7 +5,7 @@
   },
   "about": {
     "defaultMessage": "About",
-    "description": "Menu item link to view information about app"
+    "description": "Menu item link to view information about app; also the accessible name of the about dialog"
   },
   "about-dialog-alt": {
     "defaultMessage": "micro:bit board showing a heart on the LED display",
@@ -83,6 +83,42 @@
     "defaultMessage": "AI storytelling friend",
     "description": "Home page resource card title"
   },
+  "analytics-consent-allow-action": {
+    "defaultMessage": "Allow analytics",
+    "description": "Accept button on the analytics consent dialog"
+  },
+  "analytics-consent-analytics": {
+    "defaultMessage": "We'd like to collect anonymous data about how you use the app to help us improve it. We don't share personal data or use third-party ads.",
+    "description": "Body of the analytics consent dialog explaining the optional analytics collection"
+  },
+  "analytics-consent-change-later": {
+    "defaultMessage": "You can change this in Settings later.",
+    "description": "Reassurance line on the analytics consent dialog about reversibility"
+  },
+  "analytics-consent-decline-action": {
+    "defaultMessage": "No thanks",
+    "description": "Decline button on the analytics consent dialog"
+  },
+  "analytics-consent-learn-more": {
+    "defaultMessage": "Learn more",
+    "description": "Link on the analytics consent dialog to the privacy policy"
+  },
+  "analytics-consent-setting-helper": {
+    "defaultMessage": "Helps us improve the app with anonymous usage data.",
+    "description": "Helper text for the analytics consent toggle in the settings dialog"
+  },
+  "analytics-consent-setting-label": {
+    "defaultMessage": "Share anonymous usage data",
+    "description": "Label for the analytics consent toggle in the settings dialog"
+  },
+  "analytics-consent-title": {
+    "defaultMessage": "Help improve {appNameFull}",
+    "description": "Title of the first-run analytics consent dialog on mobile"
+  },
+  "animation-bluetooth-mode-label": {
+    "defaultMessage": "Animation demonstrating how to reset to Bluetooth mode.",
+    "description": "Aria label for animation"
+  },
   "animation-label": {
     "defaultMessage": "Animation demonstrating the five steps of the CreateAI workflow: Connect, Collect Data, Test Model, Code, and Use. Connect: A micro:bit device is connected to a computer, establishing communication between the two. Collect Data: A micro:bit is strapped to a wrist. Movement data is recorded for two gestures: a wave (represented by a heart icon) and a shake (represented by a cross icon). Multiple samples are collected for each gesture to train the model. Test Model: Once enough samples are gathered, a machine learning model is trained. The computer then attempts to recognise wave and shake gestures in real time. The user can return to the Collect Data step to gather additional samples and do subsequent testing. Code: The user writes a program using MakeCode blocks that incorporates the trained model. The finished program is downloaded to the micro:bit. Use: The micro:bit responds to the user's physical movements, displaying different icons on its LED screen depending on whether a wave or shake gesture is detected.",
     "description": "Aria label for animation"
@@ -118,6 +154,10 @@
   "animation-training": {
     "defaultMessage": "Training",
     "description": "Machine learning training on computer screen of how it works animation"
+  },
+  "app-store-badge-alt": {
+    "defaultMessage": "Download on the App Store",
+    "description": "Alt text for the Apple App Store badge in the homepage footer"
   },
   "back-action": {
     "defaultMessage": "Back",
@@ -171,18 +211,6 @@
     "defaultMessage": "Cancel recording",
     "description": "Button label to cancel a movement data recording"
   },
-  "carousel-role": {
-    "defaultMessage": "carousel",
-    "description": "aria-roledescription for carousel"
-  },
-  "carousel-slide-label": {
-    "defaultMessage": "{slideNum} of {totalSlides}",
-    "description": "Label for carousel slide / item"
-  },
-  "carousel-slide-role": {
-    "defaultMessage": "slide",
-    "description": "aria-roledescription for carousel slide / item"
-  },
   "certainty-label": {
     "defaultMessage": "Certainty",
     "description": "Heading for certainty column"
@@ -198,10 +226,6 @@
   "certainty-tooltip": {
     "defaultMessage": "How confident the model is that you are currently doing each action.",
     "description": "Tooltip for certainty column"
-  },
-  "clear": {
-    "defaultMessage": "Clear",
-    "description": "Aria label for the search input and project toolbar (clears selection/search text)"
   },
   "click-to-reload-page-action": {
     "defaultMessage": "Click to reload the page",
@@ -272,7 +296,7 @@
     "description": "Label indicating Bluetooth needs to be enabled"
   },
   "connect-bluetooth-heading": {
-    "defaultMessage": "Connecting to data collection micro:bit",
+    "defaultMessage": "Connect using Web Bluetooth",
     "description": "Connection dialogs"
   },
   "connect-bluetooth-invalid-pattern": {
@@ -314,6 +338,10 @@
   "connect-cable-subtitle": {
     "defaultMessage": "Connect the micro:bit to this computer with a USB cable so that the data collection program can be downloaded to it.",
     "description": "Project download instructions"
+  },
+  "connect-cannot-see-pattern": {
+    "defaultMessage": "I do not see a pattern",
+    "description": "Link to troubleshooting not seeing Bluetooth pattern"
   },
   "connect-computer": {
     "defaultMessage": "Computer",
@@ -390,6 +418,10 @@
   "connect-pattern-label": {
     "defaultMessage": "The number of LEDs lit in each column of the micro:bit display, from left to right, are {numLedsOnCol1}, {numLedsOnCol2}, {numLedsOnCol3}, {numLedsOnCol4}, and {numLedsOnCol5}.",
     "description": "Screen reader text for numeric pattern input"
+  },
+  "connect-pattern-led-option-label": {
+    "defaultMessage": "Column {colNum}, {numLeds, plural, one {# LED lit} other {# LEDs lit}}",
+    "description": "Screen reader label for a pattern option, stating the column and how many LEDs would be lit in it"
   },
   "connect-pattern-subtitle": {
     "defaultMessage": "Copy the pattern displayed on the micro:bit.",
@@ -535,6 +567,10 @@
     "defaultMessage": "Connecting…",
     "description": "Text shown while waiting for bluetooth/radio connection"
   },
+  "connecting-data-collection-microbit-heading": {
+    "defaultMessage": "Connecting to data collection micro:bit",
+    "description": "Connection dialogs"
+  },
   "continue-makecode-action": {
     "defaultMessage": "Continue to MakeCode",
     "description": "Continue to MakeCode editor button text"
@@ -647,29 +683,13 @@
     "defaultMessage": "Are you sure you want to delete all data samples?",
     "description": "Confirmation dialog text"
   },
-  "delete-project-action": {
-    "defaultMessage": "{count, plural, one {Delete} other {Delete {count} projects}}",
-    "description": "Delete project button"
-  },
-  "delete-project-confirm-heading": {
-    "defaultMessage": "Confirm delete project",
-    "description": "Confirmation dialog heading"
-  },
-  "delete-project-confirm-text": {
-    "defaultMessage": "Are you sure you want to delete the project \"{project}\"?",
-    "description": "Confirmation dialog text"
-  },
-  "delete-projects-confirm-heading": {
-    "defaultMessage": "Confirm delete projects",
-    "description": "Confirmation dialog heading"
-  },
-  "delete-projects-confirm-text": {
-    "defaultMessage": "Are you sure you want to delete {numProjects} projects?",
-    "description": "Confirmation dialog text"
-  },
   "delete-recording-aria": {
     "defaultMessage": "Delete recording {sample} of {numSamples} for action \"{action}\"",
     "description": "Aria label for data sample delete action"
+  },
+  "developing-ai-literacy-with-the-microbit-resource-title": {
+    "defaultMessage": "Developing AI literacy",
+    "description": "Home page resource card title"
   },
   "disconnect-action": {
     "defaultMessage": "Disconnect",
@@ -724,7 +744,7 @@
     "description": "Download action"
   },
   "download-project-choose-microbit-subtitle": {
-    "defaultMessage": "Downloading your project on to the same micro:bit will disconnect the micro:bit from the tool. You will need to reconnect the micro:bit if you want to record more data samples.",
+    "defaultMessage": "Downloading your project onto the same micro:bit will disconnect the micro:bit from the tool. You will need to reconnect the micro:bit if you want to record more data samples.",
     "description": "Download project choose micro:bit dialog subtitle"
   },
   "download-project-choose-microbit-title": {
@@ -775,10 +795,6 @@
     "defaultMessage": "Finding micro:bit…",
     "description": "Progress text during device discovery stage of flashing"
   },
-  "downloading-stage-flashing": {
-    "defaultMessage": "Please wait. Downloading program to micro:bit.",
-    "description": "Progress text during actual flashing stage"
-  },
   "downloading-stage-flashing-native": {
     "defaultMessage": "Please do not interact with the micro:bit before the download is complete.",
     "description": "Progress text during native flashing stage"
@@ -787,13 +803,9 @@
     "defaultMessage": "Waiting for micro:bit to reboot...",
     "description": "Progress text when rebooting micro:bit before flashing"
   },
-  "duplicate-project-action": {
-    "defaultMessage": "Duplicate",
-    "description": "Duplicate project action"
-  },
-  "duplicate-project-heading": {
-    "defaultMessage": "Duplicate project",
-    "description": "Heading for duplicate project dialog"
+  "downloading-subtitle": {
+    "defaultMessage": "Please wait. Downloading program to micro:bit.",
+    "description": "Progress text during actual flashing stage"
   },
   "edit-in-makecode-action": {
     "defaultMessage": "Edit in MakeCode",
@@ -817,7 +829,7 @@
   },
   "feedback": {
     "defaultMessage": "Feedback",
-    "description": "Action to open a feedback dialog"
+    "description": "Action to open a feedback dialog; also the accessible name of the feedback dialog"
   },
   "fingerprint-acc-x-tooltip": {
     "defaultMessage": "Sum of x-direction data",
@@ -935,6 +947,10 @@
     "defaultMessage": "Go",
     "description": "Go action"
   },
+  "google-play-badge-alt": {
+    "defaultMessage": "Get it on Google Play",
+    "description": "Alt text for the Google Play badge in the homepage footer"
+  },
   "graph-color-scheme": {
     "defaultMessage": "Graph colour scheme",
     "description": "Graph colour scheme setting label"
@@ -983,10 +999,6 @@
     "defaultMessage": "Help",
     "description": "Help icon aria label"
   },
-  "help-resources-row-carousel": {
-    "defaultMessage": "List of help resources",
-    "description": "Label for home page row carousel"
-  },
   "help-resources-row-title": {
     "defaultMessage": "Help",
     "description": "Title for home page row"
@@ -994,10 +1006,6 @@
   "help-support": {
     "defaultMessage": "Help & support",
     "description": "Link or menu item link to support site"
-  },
-  "help-translate": {
-    "defaultMessage": "Help translate",
-    "description": "Help translate  menu option text"
   },
   "home-action": {
     "defaultMessage": "Home",
@@ -1014,6 +1022,10 @@
   "homepage-banner-subtitle": {
     "defaultMessage": "Machine learning with movement and the micro:bit",
     "description": "Homepage banner subtitle"
+  },
+  "homepage-footer-title": {
+    "defaultMessage": "Available on Android tablets and iPads",
+    "description": "Homepage footer text advertising the mobile apps"
   },
   "import-data-samples-action": {
     "defaultMessage": "Import data samples",
@@ -1062,30 +1074,6 @@
   "language": {
     "defaultMessage": "Language",
     "description": "Language option text"
-  },
-  "language-fully-supported-heading": {
-    "defaultMessage": "Fully supported",
-    "description": "Fully supported languages heading text"
-  },
-  "language-partially-supported-heading": {
-    "defaultMessage": "Partially supported",
-    "description": "Partially supported languages heading text"
-  },
-  "language-support-checked": {
-    "defaultMessage": "Supported",
-    "description": "Aria label for ticked checkbox for language support"
-  },
-  "language-support-unchecked": {
-    "defaultMessage": "Unsupported",
-    "description": "Aria label for unticked checkbox for language support"
-  },
-  "language-supported-for": {
-    "defaultMessage": "Translations supported for:",
-    "description": "Text introducing list of translated areas for a given language (areas: Microsoft MakeCode, micro:bit CreateAI UI itself)"
-  },
-  "language-toast-title": {
-    "defaultMessage": "Language not fully supported",
-    "description": "Language support toast notification title"
   },
   "learn-about-firewall-requirements-action": {
     "defaultMessage": "Learn about firewall requirements",
@@ -1331,10 +1319,6 @@
     "defaultMessage": "Move the micro:bit to explore how different actions change the graph",
     "description": "Hint when you have just connected a micro:bit"
   },
-  "my-projects-row-carousel": {
-    "defaultMessage": "List of my projects",
-    "description": "Label for home page row carousel"
-  },
   "my-projects-row-title": {
     "defaultMessage": "My projects",
     "description": "Title for home page row"
@@ -1342,10 +1326,6 @@
   "name-action-hint": {
     "defaultMessage": "Name an action you want CreateAI to recognise, like ‘waving’ or ‘jumping’",
     "description": "Hint shown when you have an unnamed action"
-  },
-  "name-project": {
-    "defaultMessage": "Name your project",
-    "description": "Name your project header"
   },
   "name-text": {
     "defaultMessage": "Name",
@@ -1423,21 +1403,9 @@
     "defaultMessage": "Your MakeCode project has been imported",
     "description": "Title of import non-CreateAI hex dialog"
   },
-  "not-found": {
-    "defaultMessage": "{appNameFull} home page",
-    "description": "Page not found link text"
-  },
-  "not-found-title": {
-    "defaultMessage": "Page not found",
-    "description": "Page not found page title"
-  },
   "open-file-dropped": {
     "defaultMessage": "Open file when dropped",
     "description": "Aria label for file drop target"
-  },
-  "open-project-action": {
-    "defaultMessage": "Open",
-    "description": "Open project action"
   },
   "open-shared-project-action": {
     "defaultMessage": "Open project",
@@ -1479,10 +1447,6 @@
     "defaultMessage": "Privacy policy",
     "description": "Link to view privacy policy"
   },
-  "project-ideas-row-carousel": {
-    "defaultMessage": "List of project ideas",
-    "description": "Label for home page row carousel"
-  },
   "project-ideas-row-title": {
     "defaultMessage": "Project ideas",
     "description": "Title for home page row"
@@ -1495,14 +1459,6 @@
     "defaultMessage": "Project loaded",
     "description": "Toast when a new project is loaded"
   },
-  "project-menu-action": {
-    "defaultMessage": "{name} actions menu",
-    "description": "Label for project actions menu button"
-  },
-  "project-name-not-empty": {
-    "defaultMessage": "The project name cannot be empty",
-    "description": "Validation message for project name"
-  },
   "project-name-text": {
     "defaultMessage": "Project name",
     "description": "Label for project name input"
@@ -1510,10 +1466,6 @@
   "project-name-tooltip": {
     "defaultMessage": "Click to edit project name",
     "description": "Tooltip for the project name editable input"
-  },
-  "project-skip-to-toolbar": {
-    "defaultMessage": "Skip to toolbar",
-    "description": "Button to skip focus to the projects toolbar"
   },
   "project-storage-tooltip": {
     "defaultMessage": "Your data is saved in this browser on this device. Clearing your browser's cookies or site data will delete it. It may also be automatically removed by your browser if your device is low on storage.",
@@ -1651,16 +1603,12 @@
     "defaultMessage": "Reload",
     "description": "Reload button text"
   },
-  "rename-project-action": {
-    "defaultMessage": "Rename",
-    "description": "Rename project action"
-  },
-  "rename-project-heading": {
-    "defaultMessage": "Rename project",
-    "description": "Heading for rename project dialog"
+  "reset-to-bluetooth-mode-ab-power-on-subtitle": {
+    "defaultMessage": "If you cannot access the reset button, hold A+B while you power on the micro:bit.",
+    "description": "Instructions to hold A and B buttons while powering on the micro:bit"
   },
   "reset-to-bluetooth-mode-ab-subtitle": {
-    "defaultMessage": "Hold A+B and press RESET",
+    "defaultMessage": "Hold A+B and press reset. Keep holding A+B until the Bluetooth icon appears.",
     "description": "Instructions to hold A and B buttons while pressing reset on the micro:bit"
   },
   "reset-to-bluetooth-mode-heading": {
@@ -1668,7 +1616,7 @@
     "description": "Title for dialog with instructures on using "
   },
   "reset-to-bluetooth-mode-subtitle": {
-    "defaultMessage": "Press RESET three times",
+    "defaultMessage": "Press reset 3 times quickly.",
     "description": "Instructions to press the physical reset button on the micro:bit"
   },
   "reset-to-default-action": {
@@ -1731,10 +1679,6 @@
     "defaultMessage": "Your hex file has been downloaded",
     "description": "Notification after a hex file has been downloaded"
   },
-  "search": {
-    "defaultMessage": "Search",
-    "description": "Aria label for searching projects"
-  },
   "select-icon-action-aria": {
     "defaultMessage": "Pick icon for action \"{action}\"",
     "description": "Aria label for pick icon button"
@@ -1746,14 +1690,6 @@
   "select-icon-option-action-aria": {
     "defaultMessage": "Select \"{iconName}\" icon",
     "description": "Aria label for icon option"
-  },
-  "select-project-action": {
-    "defaultMessage": "Select {name}",
-    "description": "Label for project selection checkbox"
-  },
-  "selection-actions-group": {
-    "defaultMessage": "Selection actions",
-    "description": "Accessible label for the group of actions available when projects are selected"
   },
   "settings": {
     "defaultMessage": "Settings",
@@ -1767,6 +1703,10 @@
     "defaultMessage": "Share",
     "description": "Label for action that initiates sharing the project on mobile"
   },
+  "share-file-description": {
+    "defaultMessage": "{appNameFull} project: {name}",
+    "description": "Label for a hex file with app name context"
+  },
   "share-hex-dialog-heading": {
     "defaultMessage": "Share project as a hex file",
     "description": "Heading for the dialog shown when sharing a hex file on mobile"
@@ -1774,6 +1714,10 @@
   "share-hex-dialog-message1": {
     "defaultMessage": "The hex file contains your actions, data samples and your MakeCode project. Open it in {appNameFull} to continue working.",
     "description": "Text in the dialog shown when sharing a hex file on mobile"
+  },
+  "share-named-file": {
+    "defaultMessage": "Share {name}",
+    "description": "Label for sharing a named file"
   },
   "sharing-description": {
     "defaultMessage": "Your project will be ready to share soon.",
@@ -1798,30 +1742,6 @@
   "software-versions": {
     "defaultMessage": "Software versions",
     "description": "Software versions text"
-  },
-  "sort-option-last-modified": {
-    "defaultMessage": "Last modified",
-    "description": "Option for project sort select element / dropdown"
-  },
-  "sort-option-name": {
-    "defaultMessage": "Name",
-    "description": "Option for project sort select element / dropdown"
-  },
-  "sort-option-relevance": {
-    "defaultMessage": "Relevance",
-    "description": "Option for project sort select element / dropdown"
-  },
-  "sort-order-ascending-label": {
-    "defaultMessage": "Ascending order",
-    "description": "Label for sort order toggle button"
-  },
-  "sort-order-descending-label": {
-    "defaultMessage": "Descending order",
-    "description": "Label for sort order toggle button"
-  },
-  "sort-select-label": {
-    "defaultMessage": "Sort projects",
-    "description": "Label for select element to sort projects"
   },
   "start-training-action": {
     "defaultMessage": "Start training",
@@ -1867,14 +1787,6 @@
     "defaultMessage": "Browser storage full",
     "description": "Toast title when browser storage quota is exceeded"
   },
-  "support-request": {
-    "defaultMessage": "Please consider <link>raising a support request</link>.",
-    "description": "Support request link text"
-  },
-  "teacher-resources-row-carousel": {
-    "defaultMessage": "List of teacher resources",
-    "description": "Label for home page row carousel"
-  },
   "teacher-resources-row-title": {
     "defaultMessage": "Teacher resources",
     "description": "Title for home page row"
@@ -1894,14 +1806,6 @@
   "third-party-content-description": {
     "defaultMessage": "This project is provided by a user, and not endorsed by Microsoft or the Micro:bit Educational Foundation. Visit the <link>MakeCode shared project</link> to report abuse to Microsoft MakeCode if you think it's not appropriate.",
     "description": "Notify user of third party content"
-  },
-  "timestamp-now": {
-    "defaultMessage": "now",
-    "description": "The last edit time of a project"
-  },
-  "timestamp-seconds": {
-    "defaultMessage": "a few seconds ago",
-    "description": "The last edit time of a project"
   },
   "tour-action": {
     "defaultMessage": "Tour",

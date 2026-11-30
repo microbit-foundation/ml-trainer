@@ -3,27 +3,37 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Grid, GridItem, GridProps, HStack, Text } from "@chakra-ui/react";
-import { FormattedMessage } from "react-intl";
-import InfoToolTip from "./InfoToolTip";
 import { ReactNode } from "react";
+import { FormattedMessage } from "react-intl";
+import { Grid, GridItem, HStack, Text } from "@microbit/ui";
+import InfoToolTip from "./InfoToolTip";
 
-interface HeadingGridProps extends GridProps {
+interface HeadingGridProps {
   headings: GridColumnHeadingItemProps[];
+  /** Extra classes for the grid (e.g. a `css(...)` result from the caller). */
+  className?: string;
 }
-
-const HeadingGrid = ({ headings, ...props }: HeadingGridProps) => {
+const HeadingGrid = ({ headings, className }: HeadingGridProps) => {
   return (
     <Grid
       flexShrink={0}
-      h="3.25rem"
       alignItems="center"
-      borderBottomWidth={3}
+      position="sticky"
+      top={0}
+      height="3.25rem"
+      borderBottomWidth="3px"
+      borderBottomStyle="solid"
       borderColor="gray.200"
-      {...props}
+      zIndex={1}
+      backgroundColor="whitesmoke"
+      className={className}
     >
       {headings.map((props, idx) => (
-        <GridColumnHeadingItem {...props} key={idx} />
+        <GridColumnHeadingItem
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- column position is identity
+          key={idx}
+          {...props}
+        />
       ))}
     </Grid>
   );

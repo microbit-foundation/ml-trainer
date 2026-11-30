@@ -4,20 +4,22 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Grid, GridProps, HStack, Text } from "@chakra-ui/react";
 import { ButtonData } from "@microbit/microbit-connection";
 import { useCallback, useEffect, useRef, useState } from "react";
-import useKeyboardHeight from "../hooks/use-keyboard-height";
-import { isIOS } from "../platform";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useMicrobitButtonListener } from "../hooks/use-microbit-button-listener";
 import { useDataConnected } from "../data-connection-flow";
+import useKeyboardHeight from "../hooks/use-keyboard-height";
+import { useMicrobitButtonListener } from "../hooks/use-microbit-button-listener";
 import { keyboardShortcuts, useShortcut } from "../keyboard-shortcut-hooks";
+import { useLogging } from "../logging/logging-hooks";
 import { ActionData, DataSamplesPageHint } from "../model";
+import { isIOS } from "../platform";
+import { Grid, HStack, Text } from "@microbit/ui";
+import { css } from "styled-system/css";
 import { useStore } from "../store";
 import { recordButtonId } from "./ActionDataSamplesCard";
 import { actionNameInputId } from "./ActionNameCard";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "@microbit/ui";
 import ConnectFirstDialog from "./ConnectFirstDialog";
 import DataSamplesMenu from "./DataSamplesMenu";
 import DataSamplesTableRow from "./DataSamplesTableRow";
@@ -28,23 +30,13 @@ import RecordingDialog, {
 } from "./RecordingDialog";
 import ShowGraphsCheckbox from "./ShowGraphsCheckbox";
 
-const gridCommonProps: Partial<GridProps> = {
-  gridTemplateColumns: "290px 1fr",
-  gap: 3,
-  px: 5,
-  w: "100%",
-};
-
 const headings: GridColumnHeadingItemProps[] = [
-  {
-    titleId: "action-label",
-    descriptionId: "action-tooltip",
-  },
+  { titleId: "action-label", descriptionId: "action-tooltip" },
   {
     titleId: "data-samples-label",
     descriptionId: "data-samples-tooltip",
     itemsRight: (
-      <HStack>
+      <HStack position="sticky" right={0} backgroundColor="whitesmoke" pl={2}>
         <ShowGraphsCheckbox />
         <DataSamplesMenu />
       </HStack>
@@ -111,9 +103,11 @@ const DataSamplesTable = ({
     (s) => s.connectToRecordDialogOnOpen
   );
   const closeDialog = useStore((s) => s.closeDialog);
-  const tourState = useStore((s) => s.tourState);
 
   const isConnected = useDataConnected();
+  const isNonConnectionDialogOpen = useStore(
+    (s) => s.isNonConnectionDialogOpen
+  );
 
   // For adding flashing animation for new recording.
   const [newRecordingId, setNewRecordingId] = useState<string | undefined>(
@@ -127,12 +121,11 @@ const DataSamplesTable = ({
 
   const buttonListener = useCallback(
     (e: ButtonData) => {
-      // Allow Button B recording when tour is not in progress and the
+      // Allow Button B recording when no dialogs are opened and the
       // record button for selected action is displayed.
       if (
-        !isRecordingDialogOpen &&
+        !isNonConnectionDialogOpen() &&
         e.state &&
-        tourState === undefined &&
         (selectedAction.name.length > 0 || selectedAction.recordings.length > 0)
       ) {
         setRecordingOptions({
@@ -142,14 +135,18 @@ const DataSamplesTable = ({
         recordingDialogOnOpen();
       }
     },
-    [isRecordingDialogOpen, recordingDialogOnOpen, selectedAction, tourState]
+    [isNonConnectionDialogOpen, recordingDialogOnOpen, selectedAction]
   );
 
   useMicrobitButtonListener("B", buttonListener);
   const handleRecord = useCallback(
     (recordingOptions: RecordingOptions) => {
       setRecordingOptions(recordingOptions);
-      isConnected ? recordingDialogOnOpen() : connectToRecordDialogOnOpen();
+      if (isConnected) {
+        recordingDialogOnOpen();
+      } else {
+        connectToRecordDialogOnOpen();
+      }
     },
     [connectToRecordDialogOnOpen, isConnected, recordingDialogOnOpen]
   );
@@ -166,10 +163,12 @@ const DataSamplesTable = ({
     [tourStart]
   );
 
+  const logging = useLogging();
   const handleConfirm = useCallback(async () => {
+    logging.event({ type: "action_delete" });
     await deleteAction(selectedAction);
     closeDialog();
-  }, [closeDialog, deleteAction, selectedAction]);
+  }, [closeDialog, deleteAction, logging, selectedAction]);
 
   const actionNameInputEl = useCallback(
     (idx: number) => document.getElementById(actionNameInputId(actions[idx])),
@@ -230,6 +229,7 @@ const DataSamplesTable = ({
                 />
               </Text>
             }
+            confirmText={intl.formatMessage({ id: "confirm-action" })}
             onConfirm={handleConfirm}
             onCancel={closeDialog}
           />
@@ -244,20 +244,25 @@ const DataSamplesTable = ({
         </>
       )}
       <HeadingGrid
-        position="sticky"
-        top={0}
-        {...gridCommonProps}
+        className={css({
+          gridTemplateColumns: "290px 1fr",
+          gap: 3,
+          px: 5,
+          w: "100%",
+        })}
         headings={headings}
       />
       <Grid
-        {...gridCommonProps}
+        gridTemplateColumns="290px 1fr"
+        gap={3}
+        px={5}
+        w="100%"
         py={2}
         pb={gridPadding > 0 ? `${gridPadding}px` : 2}
         alignItems="start"
-        autoRows="max-content"
-        overflow="auto"
+        gridAutoRows="max-content"
         flexGrow={1}
-        h={0}
+        h="fit-content"
         ref={(node) => {
           arrowNavRef(node);
           gridRef.current = node;
@@ -272,8 +277,9 @@ const DataSamplesTable = ({
             selected={selectedAction.id === action.id}
             onSelectRow={() => setSelectedActionIdx(idx)}
             onRecord={handleRecord}
-            // Only show hint for the last row.
-            hint={idx === actions.length - 1 ? hint : null}
+            actionIdx={idx}
+            hint={hint}
+            isLastRow={actions.length - 1 === idx}
             onDeleteAction={deleteActionConfirmOnOpen}
             renameShortcutScopeRef={renameActionShortcutScopeRef}
           />

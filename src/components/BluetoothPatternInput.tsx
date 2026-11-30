@@ -3,20 +3,12 @@
  *
  * SPDX-License-Identifier: MIT
  */
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Box,
-  Button,
-  FormControl,
-  FormLabel,
-  Grid,
-  GridItem,
-  NumberInput,
-  NumberInputField,
-  Text,
-  VisuallyHidden,
-} from "@chakra-ui/react";
-import React, { useCallback, useState } from "react";
-import { FormattedMessage } from "react-intl";
+  Radio as RACRadio,
+  RadioGroup as RACRadioGroup,
+} from "react-aria-components";
+import { FormattedMessage, useIntl } from "react-intl";
 import {
   generateMatrix,
   getHighlightedColumns,
@@ -30,6 +22,8 @@ import {
   microbitNameToBluetoothPattern,
   microbitPatternToName,
 } from "../bt-pattern-utils";
+import { Box, HStack, Text, VisuallyHidden, VStack } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 
 interface BluetoothPatternInputProps {
   onChange?: (name: string) => void;
@@ -38,6 +32,8 @@ interface BluetoothPatternInputProps {
 }
 
 const matrixDim = 5;
+const cellSize = "44px";
+const cellGap = 1.5;
 
 const BluetoothPatternInput = ({
   onChange,
@@ -47,114 +43,75 @@ const BluetoothPatternInput = ({
   const pattern = microbitName
     ? microbitNameToBluetoothPattern(microbitName)
     : (Array(25).fill(false) as BluetoothPattern);
-  const [highlighted, setHighlighted] = useState<boolean[][]>(
+  const [highlighted, setHighlighted] = useState<boolean[][]>(() =>
     generateMatrix(matrixDim, false)
   );
   const matrixColumns = transformMatrixToColumns(pattern, matrixDim);
-  const [inputValues, setInputValues] = useState<string[]>(
-    matrixColumns.map((cols) => cols.filter((c) => c).length.toString())
-  );
 
   const clearHighlighted = useCallback(() => {
     setHighlighted(generateMatrix(matrixDim, false));
   }, []);
 
-  const updateMatrix = useCallback(
+  const highlightCell = useCallback(
     (colIdx: number, rowIdx: number) => {
-      const columns = updateMatrixColumns(matrixColumns, { colIdx, rowIdx });
-      const matrix = transformColumnsToMatrix(columns) as boolean[];
-      onChange && onChange(microbitPatternToName(matrix));
+      setHighlighted(getHighlightedColumns(matrixColumns, { colIdx, rowIdx }));
     },
-    [matrixColumns, onChange]
+    [matrixColumns]
   );
 
-  const columnInputOnChange = useCallback(
-    (colIdx: number): ((value: string) => void) => {
-      return (value) => {
-        const colValue = value === "" ? 0 : parseInt(value);
-        if (isNaN(colValue) || colValue > 5 || colValue < 0) {
-          // Do nothing when input value is not valid.
-          return;
-        }
-        setInputValues(inputValues.map((v, i) => (i === colIdx ? value : v)));
-        updateMatrix(colIdx, matrixDim - colValue);
-      };
+  const updateMatrix = useCallback(
+    (colIdx: number, rowIdx: number) => {
+      clearHighlighted();
+      const columns = updateMatrixColumns(matrixColumns, { colIdx, rowIdx });
+      const matrix = transformColumnsToMatrix(columns) as boolean[];
+      onChange?.(microbitPatternToName(matrix));
     },
-    [inputValues, updateMatrix]
+    [clearHighlighted, matrixColumns, onChange]
   );
 
   const nativePlatform = isNativePlatform();
   const isEditable = !!onChange;
 
   return (
-    <Grid
-      templateColumns="repeat(5, 35px)"
-      templateRows={`repeat(${nativePlatform ? 7 : 6}, 35px)`}
-      gap={1}
-    >
-      {matrixColumns.map((cells, colIdx) => (
-        <React.Fragment key={colIdx}>
-          {cells.map((c, rowIdx) => (
-            <GridItem
-              colSpan={1}
-              rowStart={rowIdx + 1}
-              key={`col-${colIdx}-cell-${rowIdx}`}
-            >
-              <PatternBox
-                onClick={() => {
-                  clearHighlighted();
-                  updateMatrix(colIdx, rowIdx);
-                }}
-                onMouseEnter={() => {
-                  setHighlighted(
-                    getHighlightedColumns(matrixColumns, { colIdx, rowIdx })
-                  );
-                }}
-                onMouseLeave={clearHighlighted}
-                isOn={c}
-                isHighlighted={highlighted[colIdx][rowIdx]}
-                editable={isEditable}
-              />
-            </GridItem>
-          ))}
-          {nativePlatform && (
-            <GridItem
-              rowStart={6}
-              textAlign="center"
-              key={`col-${colIdx}-pattern-letter`}
-              aria-hidden
-            >
-              <Text>{microbitName ? microbitName[colIdx] : " "}</Text>
-            </GridItem>
-          )}
-          <GridItem key={`col-${colIdx}-pattern-input`}>
-            {isEditable && (
-              <PatternColumnInput
-                isInvalid={invalid}
-                onChange={columnInputOnChange(colIdx)}
-                colIdx={colIdx}
-                value={inputValues[colIdx]}
-              />
-            )}
-          </GridItem>
-        </React.Fragment>
-      ))}
-      {nativePlatform && (
-        <VisuallyHidden>
-          {!isEditable && (
-            <Text>
-              <FormattedMessage
-                id="connect-pattern-label"
-                values={{
-                  numLedsOnCol1: inputValues[0],
-                  numLedsOnCol2: inputValues[1],
-                  numLedsOnCol3: inputValues[2],
-                  numLedsOnCol4: inputValues[3],
-                  numLedsOnCol5: inputValues[4],
-                }}
-              />
-            </Text>
-          )}
+    <HStack gap={cellGap} alignItems="flex-start">
+      {matrixColumns.map((cells, colIdx) => {
+        const letter = nativePlatform
+          ? microbitName
+            ? microbitName[colIdx]
+            : ""
+          : undefined;
+        return isEditable ? (
+          <PatternColumn
+            // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed list, position is identity
+            key={colIdx}
+            colIdx={colIdx}
+            cells={cells}
+            letter={letter}
+            invalid={invalid}
+            highlighted={highlighted[colIdx]}
+            onSelect={updateMatrix}
+            onHighlight={highlightCell}
+            onClearHighlight={clearHighlighted}
+          />
+        ) : (
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed list, position is identity
+          <ReadonlyPatternColumn key={colIdx} cells={cells} letter={letter} />
+        );
+      })}
+      {nativePlatform && !isEditable && (
+        <VisuallyHidden as="div">
+          <Text>
+            <FormattedMessage
+              id="connect-pattern-label"
+              values={{
+                numLedsOnCol1: matrixColumns[0].filter(Boolean).length,
+                numLedsOnCol2: matrixColumns[1].filter(Boolean).length,
+                numLedsOnCol3: matrixColumns[2].filter(Boolean).length,
+                numLedsOnCol4: matrixColumns[3].filter(Boolean).length,
+                numLedsOnCol5: matrixColumns[4].filter(Boolean).length,
+              }}
+            />
+          </Text>
           <Text>
             <FormattedMessage
               id="microbit-name-label"
@@ -163,87 +120,214 @@ const BluetoothPatternInput = ({
           </Text>
         </VisuallyHidden>
       )}
-    </Grid>
+    </HStack>
   );
 };
 
-interface PatternBoxProps {
+interface PatternColumnProps {
+  colIdx: number;
+  cells: boolean[];
+  letter: string | undefined;
+  invalid: boolean;
+  highlighted: boolean[];
+  onSelect: (colIdx: number, rowIdx: number) => void;
+  onHighlight: (colIdx: number, rowIdx: number) => void;
+  onClearHighlight: () => void;
+}
+
+/**
+ * A single column of the pairing pattern, presented as a radio group where each
+ * LED is an option. Selecting an LED lights it and every LED below it, so the
+ * checked option is the topmost lit LED and communicates how many LEDs are lit.
+ */
+const PatternColumn = ({
+  colIdx,
+  cells,
+  letter,
+  invalid,
+  highlighted,
+  onSelect,
+  onHighlight,
+  onClearHighlight,
+}: PatternColumnProps) => {
+  const intl = useIntl();
+  const colNum = colIdx + 1;
+  const numLit = cells.filter(Boolean).length;
+  // The topmost lit LED is the checked option; nothing is checked when the
+  // column is empty (a not-yet-entered column).
+  const topLitRowIdx = numLit > 0 ? matrixDim - numLit : -1;
+
+  return (
+    <RACRadioGroup
+      value={numLit > 0 ? topLitRowIdx.toString() : null}
+      onChange={(value: string) => onSelect(colIdx, parseInt(value))}
+      aria-label={intl.formatMessage(
+        { id: "connect-pattern-input-label" },
+        { colNum }
+      )}
+      isInvalid={invalid}
+      className={css({
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 1.5,
+      })}
+    >
+      {cells.map((isOn, rowIdx) => (
+        <PatternLedOption
+          // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed list, position is identity
+          key={rowIdx}
+          value={rowIdx.toString()}
+          isOn={isOn}
+          isHighlighted={highlighted[rowIdx]}
+          label={
+            // TODO: Remove web fallback use the label version once it is
+            // translated on the web for the supported languages.
+            isNativePlatform()
+              ? intl.formatMessage(
+                  {
+                    id: "connect-pattern-led-option-label",
+                  },
+                  { colNum, numLeds: matrixDim - rowIdx }
+                )
+              : `${matrixDim - rowIdx}`
+          }
+          testId={`bluetooth-pattern-led-${colIdx}-${matrixDim - rowIdx}`}
+          onMouseEnter={() => onHighlight(colIdx, rowIdx)}
+          onMouseLeave={onClearHighlight}
+          onReactivate={
+            isOn && rowIdx === topLitRowIdx
+              ? () => onSelect(colIdx, rowIdx + 1)
+              : undefined
+          }
+        />
+      ))}
+      {letter !== undefined && (
+        <Text h={cellSize} lineHeight={cellSize} aria-hidden>
+          {letter}
+        </Text>
+      )}
+    </RACRadioGroup>
+  );
+};
+
+interface PatternLedOptionProps {
+  value: string;
   isOn: boolean;
-  onClick: () => void;
+  isHighlighted: boolean;
+  label: string;
+  testId: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
-  isHighlighted: boolean;
-  editable: boolean;
+  onReactivate?: () => void;
 }
 
-const PatternBox = ({
+const PatternLedOption = ({
+  value,
   isOn,
-  onClick,
+  isHighlighted,
+  label,
+  testId,
   onMouseEnter,
   onMouseLeave,
-  isHighlighted,
-  editable,
-}: PatternBoxProps) => {
-  return editable ? (
-    <Button
-      size="sm"
-      w="100%"
-      h="100%"
-      as="div"
-      variant="led"
-      onClick={onClick}
+  onReactivate,
+}: PatternLedOptionProps) => {
+  // Selecting the already-checked option (the topmost lit LED) turns it off.
+  // Radios fire no change event for that and react-aria's press handling
+  // swallows the click before React's synthetic handlers see it, so listen
+  // natively on the wrapper. The write is deferred a tick: react-aria's press
+  // re-selects the pressed radio *after* this listener (its handler runs when
+  // the click reaches the React root), which would otherwise revert the
+  // change. onReactivate is only wired on the currently-checked option, so
+  // selection clicks don't trigger it; keyboard activation of a checked radio
+  // also fires a click, so it is handled too.
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const onReactivateRef = useRef(onReactivate);
+  onReactivateRef.current = onReactivate;
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) {
+      return;
+    }
+    const listener = () => {
+      if (onReactivateRef.current) {
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout -- zero-delay defer, nothing to clean up
+        setTimeout(() => onReactivateRef.current?.(), 0);
+      }
+    };
+    el.addEventListener("click", listener, true);
+    return () => el.removeEventListener("click", listener, true);
+  }, []);
+  return (
+    <div
+      ref={wrapperRef}
+      data-testid={testId}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      bgColor={isOn ? "brand2.500" : "gray.300"}
-      borderWidth={isHighlighted && !isOn ? 3 : 0}
-      borderColor={isHighlighted ? (isOn ? "white" : "brand2.500") : undefined}
-      opacity={isHighlighted && isOn ? 0.25 : 1}
-    />
-  ) : (
-    <Box
-      w="100%"
-      h="100%"
-      bgColor={isOn ? "brand2.500" : "gray.300"}
-      borderRadius={5}
-    />
+      className={css({ width: cellSize, height: cellSize })}
+    >
+      <RACRadio
+        value={value}
+        aria-label={label}
+        className={css({
+          display: "block",
+          width: "100%",
+          height: "100%",
+          cursor: "pointer",
+        })}
+      >
+        {({ isFocusVisible }) => (
+          <div
+            className={cx(
+              css({
+                width: "100%",
+                height: "100%",
+                borderRadius: 5,
+                bgColor: isOn ? "brand2.500" : "gray.300",
+                borderStyle: "solid",
+                borderWidth: isHighlighted && !isOn ? 3 : 0,
+                borderColor: isHighlighted
+                  ? isOn
+                    ? "white"
+                    : "brand2.500"
+                  : undefined,
+                opacity: isHighlighted && isOn ? 0.25 : 1,
+              }),
+              isFocusVisible ? css({ focusRing: "outline" }) : undefined
+            )}
+          />
+        )}
+      </RACRadio>
+    </div>
   );
 };
 
-interface PatternColumnInputProps {
-  colIdx: number;
-  value: string;
-  isInvalid: boolean;
-  onChange: (value: string) => void;
+interface ReadonlyPatternColumnProps {
+  cells: boolean[];
+  letter: string | undefined;
 }
 
-const PatternColumnInput = ({
-  colIdx,
-  value,
-  isInvalid,
-  onChange,
-}: PatternColumnInputProps) => {
-  return (
-    <FormControl isInvalid={isInvalid}>
-      <VisuallyHidden>
-        <FormLabel>
-          <FormattedMessage
-            id="connect-pattern-input-label"
-            values={{ colNum: colIdx + 1 }}
-          />
-        </FormLabel>
-      </VisuallyHidden>
-      <NumberInput
-        isRequired
-        value={value}
-        min={0}
-        max={5}
-        size="sm"
-        onChange={onChange}
-      >
-        <NumberInputField p={1} m={0} opacity={0} _focus={{ opacity: 1 }} />
-      </NumberInput>
-    </FormControl>
-  );
-};
+const ReadonlyPatternColumn = ({
+  cells,
+  letter,
+}: ReadonlyPatternColumnProps) => (
+  <VStack gap={1} aria-hidden>
+    {cells.map((isOn, rowIdx) => (
+      <Box
+        // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed list, position is identity
+        key={rowIdx}
+        w={cellSize}
+        h={cellSize}
+        borderRadius={5}
+        bgColor={isOn ? "brand2.500" : "gray.300"}
+      />
+    ))}
+    {letter !== undefined && (
+      <Text h={cellSize} lineHeight={cellSize}>
+        {letter}
+      </Text>
+    )}
+  </VStack>
+);
 
 export default BluetoothPatternInput;

@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Text, VStack } from "@chakra-ui/react";
+import { Text, VisuallyHidden, VStack } from "@microbit/ui";
 import { useCallback, useState } from "react";
 import { FormattedMessage } from "react-intl";
 import { blank } from "../bt-pattern-utils";
@@ -12,6 +12,7 @@ import ConnectContainerDialog, {
   ConnectContainerDialogProps,
 } from "./ConnectContainerDialog";
 import { isNativePlatform } from "../platform";
+import DialogFooterLink from "./DialogFooterLink";
 
 export interface EnterBluetoothPatternDialogProps
   extends Omit<ConnectContainerDialogProps, "children" | "headingId"> {
@@ -42,12 +43,12 @@ const EnterBluetoothPatternDialog = ({
       return;
     }
     onChangeMicrobitName(value);
-    onNextClick && onNextClick();
+    onNextClick?.();
   }, [onChangeMicrobitName, onNextClick, value]);
 
   const handleBackClick = useCallback(() => {
     setShowInvalid(false);
-    onBackClick && onBackClick();
+    onBackClick?.();
   }, [onBackClick]);
 
   const handleNameChange = useCallback((name: string) => {
@@ -60,6 +61,13 @@ const EnterBluetoothPatternDialog = ({
       onNextClick={handleNextClick}
       onBackClick={handleBackClick}
       headingId={headingId}
+      footerLeft={
+        isNativePlatform() ? (
+          <DialogFooterLink onClick={handleBackClick}>
+            <FormattedMessage id="connect-cannot-see-pattern" />
+          </DialogFooterLink>
+        ) : undefined
+      }
       {...props}
     >
       <VStack gap={10}>
@@ -73,13 +81,14 @@ const EnterBluetoothPatternDialog = ({
             microbitName={value}
           />
           <VStack>
-            <Text
-              textColor="red"
-              opacity={showInvalid ? 1 : 0}
-              aria-hidden={!showInvalid}
-            >
+            <Text color="red" opacity={showInvalid ? 1 : 0} aria-hidden>
               <FormattedMessage id="connect-bluetooth-invalid-pattern" />
             </Text>
+            <VisuallyHidden role="alert">
+              {showInvalid && (
+                <FormattedMessage id="connect-bluetooth-invalid-pattern" />
+              )}
+            </VisuallyHidden>
           </VStack>
         </VStack>
       </VStack>

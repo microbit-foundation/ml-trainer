@@ -4,16 +4,55 @@
  * SPDX-License-Identifier: MIT
  */
 import { expect, type Page, type BrowserContext } from "@playwright/test";
-import { getAbsoluteFilePath, Navbar } from "./shared";
+import { appUrl, getAbsoluteFilePath, modalDialog, Navbar } from "./shared";
+
+/**
+ * Browser-context script: poll the app's IndexedDB until the default
+ * settings row exists (the app writes it asynchronously on first load),
+ * then patch `analyticsConsent` to "denied". Polling avoids racing the
+ * app's `db.add`, which throws on key collision and would otherwise
+ * break startup if our `put` landed first.
+ */
+const seedAnalyticsConsentDenied = async () => {
+  const openDb = () =>
+    new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open("ml", 1);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error ?? new Error("IndexedDB error"));
+    });
+  for (let i = 0; i < 50; i++) {
+    const db = await openDb();
+    const existing = await new Promise<unknown>((resolve, reject) => {
+      const tx = db.transaction("settings", "readonly");
+      const get = tx.objectStore("settings").get("settings");
+      get.onsuccess = () => resolve(get.result);
+      get.onerror = () => reject(get.error ?? new Error("IndexedDB error"));
+    });
+    if (existing && typeof existing === "object") {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("settings", "readwrite");
+        tx.objectStore("settings").put(
+          { ...existing, analyticsConsent: "denied" },
+          "settings"
+        );
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error("IndexedDB error"));
+      });
+      db.close();
+      return;
+    }
+    db.close();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error("Timed out waiting for IDB settings row to appear");
+};
 
 export class HomePage {
   public navbar: Navbar;
   private url: string;
 
   constructor(public readonly page: Page, private context: BrowserContext) {
-    this.url = `http://localhost:5173${
-      process.env.CI ? process.env.BASE_URL : "/"
-    }`;
+    this.url = appUrl();
     this.navbar = new Navbar(page);
   }
 
@@ -48,6 +87,10 @@ export class HomePage {
       (flags) => localStorage.setItem("flags", flags.join(",")),
       flags
     );
+    // Pre-seed analyticsConsent so the native consent dialog doesn't
+    // auto-open and block UI under flags.ios / flags.android. Web
+    // compliance is suppressed separately via the MBCC cookie.
+    await this.page.evaluate(seedAnalyticsConsentDenied);
     // Reload so the app reads the flags on startup
     const response = await this.page.reload();
     return response;
@@ -68,6 +111,12 @@ export class HomePage {
 
   async expectOnHomePage() {
     await this.page.waitForURL(this.url);
+    // The URL changes before the home page renders. Until it does, the
+    // previous page is still there to be clicked, including its project name
+    // button, which has the same accessible name as the project's card.
+    await expect(
+      this.page.getByRole("heading", { name: "My projects" })
+    ).toBeVisible();
   }
 
   // Card actions (carousel project cards)
@@ -130,7 +179,7 @@ export class HomePage {
     newName: string,
     confirmLabel: string
   ) {
-    const dialog = this.page.getByRole("dialog");
+    const dialog = modalDialog(this.page);
     await expect(dialog).toBeVisible();
     const nameInput = dialog.getByRole("textbox");
     await nameInput.clear();
@@ -142,7 +191,8 @@ export class HomePage {
   private async confirmDelete() {
     const dialog = this.page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Confirm" }).click();
+    // "Delete", or "Delete N projects" for a selection.
+    await dialog.getByRole("button", { name: /^Delete/ }).click();
     await expect(dialog).toBeHidden();
   }
 }

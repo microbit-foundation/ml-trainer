@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { expect, Locator, type Page } from "@playwright/test";
+import { appUrl, modalDialog } from "./shared";
 
 export class ProjectsPage {
   private url: string;
@@ -13,11 +14,9 @@ export class ProjectsPage {
   private selectionToolbar: Locator;
 
   constructor(public readonly page: Page) {
-    this.url = `http://localhost:5173${
-      process.env.CI ? process.env.BASE_URL : "/"
-    }projects`;
+    this.url = `${appUrl()}projects`;
     this.heading = this.page.getByRole("heading", { name: "Projects" });
-    this.searchInput = this.page.getByRole("textbox", { name: "Search" });
+    this.searchInput = this.page.getByRole("searchbox", { name: "Search" });
     this.homeButton = this.page.getByRole("button", { name: "Home page" });
     this.selectionToolbar = this.page.getByRole("group", {
       name: "Selection actions",
@@ -195,7 +194,7 @@ export class ProjectsPage {
     newName: string,
     confirmLabel: string
   ) {
-    const dialog = this.page.getByRole("dialog");
+    const dialog = modalDialog(this.page);
     await expect(dialog).toBeVisible();
     const nameInput = dialog.getByRole("textbox");
     await nameInput.clear();
@@ -207,7 +206,8 @@ export class ProjectsPage {
   private async confirmDelete() {
     const dialog = this.page.getByRole("alertdialog");
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Confirm" }).click();
+    // "Delete", or "Delete N projects" for a selection.
+    await dialog.getByRole("button", { name: /^Delete/ }).click();
     await expect(dialog).toBeHidden();
   }
 

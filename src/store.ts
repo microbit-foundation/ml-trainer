@@ -8,7 +8,6 @@ import { Capacitor } from "@capacitor/core";
 import { MakeCodeProject } from "@microbit/makecode-embed/react";
 import { ProgressStage } from "@microbit/microbit-connection";
 import { DeviceBondState } from "@microbit/microbit-connection/bluetooth";
-import * as tf from "@tensorflow/tfjs";
 import { v4 as uuid } from "uuid";
 import { create } from "zustand";
 import { devtools, subscribeWithSelector } from "zustand/middleware";
@@ -31,6 +30,7 @@ import {
   SameOrDifferentChoice,
 } from "./download-flow/download-types";
 import { flags } from "./flags";
+import { getHint } from "./hints";
 import { LoadAction } from "./hooks/project-hooks";
 import { createPromise, PromiseInfo } from "./hooks/use-promise-ref";
 import { Logging } from "./logging/logging";
@@ -39,8 +39,10 @@ import {
   generateCustomFiles,
   generateProject,
 } from "./makecode/utils";
-import { Confidences, predict, trainModel } from "./ml";
+import { applyFilters, Confidences } from "./ml";
+import { mlWorker } from "./ml-worker-client";
 import { mlSettings } from "./mlConfig";
+import { trainModel } from "./train-model";
 import {
   Action,
   ActionData,
@@ -57,6 +59,7 @@ import {
   TourState,
   TourTrigger,
   TourTriggerName,
+  TrainedModel,
   TrainModelDialogStage,
 } from "./model";
 import { isNativePlatform } from "./platform";
@@ -103,7 +106,7 @@ const updateProject = (
   project: MakeCodeProject,
   projectEdited: boolean,
   actions: ActionData[],
-  model: tf.LayersModel | undefined,
+  model: TrainedModel | undefined,
   dataWindow: DataWindow
 ): Pick<Store, "project" | "projectEdited" | "appEditNeedsFlushToEditor"> => {
   const actionsData = { data: actions };
@@ -145,7 +148,7 @@ export interface State {
   id: string | undefined;
   actions: ActionData[];
   dataWindow: DataWindow;
-  model: tf.LayersModel | undefined;
+  model: TrainedModel | undefined;
 
   timestamp: number;
 
@@ -176,7 +179,7 @@ export interface State {
   isEditorReady: boolean;
   /**
    * Whether we're expecting an editorChange call with a new header id
-   * because we've
+   * because we've loaded a new hex file.
    *
    * In this case we need to update app state from the project.
    */
@@ -195,6 +198,7 @@ export interface State {
     editorContentLoadedPromise: PromiseInfo<void>;
   };
   isEditorTimedOutDialogOpen: boolean;
+  isLoadingOverlayVisible: boolean;
   langChanged: boolean;
 
   download: DownloadState;
@@ -211,6 +215,13 @@ export interface State {
   save: SaveState;
 
   settings: Settings;
+  /**
+   * `true` once `loadSettingsFromStorage` has resolved. Lets surfaces
+   * that branch on a settings field (e.g. the analytics consent
+   * provider on first run) wait until the persisted decision is
+   * actually known, rather than acting on the default.
+   */
+  settingsLoaded: boolean;
 
   trainModelProgress: number;
   trainModelDialogStage: TrainModelDialogStage;
@@ -329,6 +340,8 @@ export interface Actions {
   startPredicting(buffer: BufferedData): void;
   stopPredicting(): void;
 
+  setLoadingOverlayVisible(visible: boolean): void;
+
   languageDialogOnOpen(): void;
   settingsDialogOnOpen(): void;
   connectFirstDialogOnOpen(): void;
@@ -431,6 +444,7 @@ const createMlStore = (logging: Logging) => {
         },
         projectEdited: false,
         settings: defaultSettings,
+        settingsLoaded: false,
         model: undefined,
         isEditorOpen: false,
         isEditorReady: false,
@@ -445,6 +459,7 @@ const createMlStore = (logging: Logging) => {
         isEditorTimedOutDialogOpen: false,
         langChanged: false,
         appEditNeedsFlushToEditor: true,
+        isLoadingOverlayVisible: false,
         // This dialog flow spans two pages
         trainModelDialogStage: TrainModelDialogStage.Closed,
         trainModelProgress: 0,
@@ -570,8 +585,13 @@ const createMlStore = (logging: Logging) => {
 
         setHint(suppressTrainAndAddActionHint = false) {
           set(
-            ({ actions }) => {
-              const hint = getHint(actions, suppressTrainAndAddActionHint);
+            ({ actions, model }) => {
+              // Don't hint to train when a model already exists, e.g. after
+              // renaming an action which doesn't invalidate the trained model.
+              const hint = getHint(
+                actions,
+                suppressTrainAndAddActionHint || model !== undefined
+              );
               return { hint };
             },
             false,
@@ -731,6 +751,7 @@ const createMlStore = (logging: Logging) => {
 
         async addNewAction() {
           const { actions, dataWindow, id, project, projectEdited } = get();
+          logging.event({ type: "action_create" });
           const newAction: ActionData = {
             icon: actionIcon({
               isFirstAction: actions.length === 0,
@@ -835,6 +856,7 @@ const createMlStore = (logging: Logging) => {
             hint: getHint(newActions, false),
             dataWindow: newDataWindow,
             model: undefined,
+            hasMoved: true,
             timestamp,
             ...updatedProject,
           });
@@ -878,7 +900,9 @@ const createMlStore = (logging: Logging) => {
             dataWindow
           );
           const timestamp = Date.now();
-          const newHint = getHint(newActions, false);
+          // Don't hint to train when a model already exists, e.g. after
+          // renaming an action which doesn't invalidate the trained model.
+          const newHint = getHint(newActions, model !== undefined);
           set({
             actions: newActions,
             // Hint is set separately in DataSamplesPage.tsx and debounced
@@ -1021,6 +1045,7 @@ const createMlStore = (logging: Logging) => {
             hint: getHint(updatedActions, false),
             dataWindow: newDataWindow,
             model: undefined,
+            hasMoved: true,
             timestamp,
             ...updatedProject,
           });
@@ -1054,6 +1079,7 @@ const createMlStore = (logging: Logging) => {
             hint: getHint(actions, false),
             dataWindow: currentDataWindow,
             model: undefined,
+            hasMoved: true,
             ...updatedProject,
           });
           await storageWriteWithErrHandling(() =>
@@ -1067,6 +1093,10 @@ const createMlStore = (logging: Logging) => {
               timestamp
             )
           );
+        },
+
+        setLoadingOverlayVisible(visible: boolean) {
+          set({ isLoadingOverlayVisible: visible });
         },
 
         async downloadDataset() {
@@ -1262,7 +1292,7 @@ const createMlStore = (logging: Logging) => {
         async trainModel() {
           const { actions, dataWindow, id, project, projectEdited } = get();
           logging.event({
-            type: "model-train",
+            type: "model_train",
             detail: {
               actions: actions.length,
               samples: getTotalNumSamples(actions),
@@ -1273,9 +1303,6 @@ const createMlStore = (logging: Logging) => {
             trainModelDialogStage: TrainModelDialogStage.TrainingInProgress,
             trainModelProgress: 0,
           });
-          // Delay so we get UI change before training starts. The initial part of training
-          // can block the UI. 50 ms is not sufficient, so use 100 for now.
-          await new Promise((res) => setTimeout(res, 100));
           const trainingResult = await trainModel(
             actions,
             dataWindow,
@@ -1554,6 +1581,7 @@ const createMlStore = (logging: Logging) => {
                     model: undefined,
                     isEditorOpen: false,
                     isEditorLoadingFile: false,
+                    isLoadingOverlayVisible: false,
                   };
                 }
               } else if (isEditorOpen) {
@@ -1812,24 +1840,43 @@ const createMlStore = (logging: Logging) => {
           if (!model || predictionInterval) {
             return;
           }
+          const classificationIds = actions.map((a) => a.id);
+          // Don't queue a new predict request while one is in flight; skip
+          // the tick instead.
+          let inFlight = false;
           const newPredictionInterval = setInterval(() => {
+            if (inFlight) {
+              return;
+            }
             const startTime = Date.now() - dataWindow.duration;
-            const input = {
-              model,
-              data: buffer.getSamples(startTime),
-              classificationIds: actions.map((a) => a.id),
-            };
-            if (input.data.x.length > dataWindow.minSamples) {
-              const result = predict(input, dataWindow);
-              if (result.error) {
-                logging.error("Prediction error", result.detail);
-              } else {
-                const { confidences } = result;
+            const data = buffer.getSamples(startTime);
+            if (data.x.length <= dataWindow.minSamples) {
+              return;
+            }
+            const features = Object.values(applyFilters(data, dataWindow));
+            inFlight = true;
+            mlWorker
+              .predict(features)
+              .then((values) => {
+                inFlight = false;
+                // The worker drops requests while training/loading a model
+                // and after errors; skip those ticks.
+                if (!values) {
+                  return;
+                }
+                // Discard stale responses after stopPredicting/restart.
+                if (get().predictionInterval !== newPredictionInterval) {
+                  return;
+                }
+                const confidences = classificationIds.reduce(
+                  (acc, id, idx) => ({ ...acc, [id]: values[idx] }),
+                  {} as Confidences
+                );
                 const detected = getDetectedAction(
                   // Get latest actions from store so that changes to
                   // recognition point are realised.
                   get().actions,
-                  result.confidences
+                  confidences
                 );
                 set({
                   predictionResult: {
@@ -1837,8 +1884,11 @@ const createMlStore = (logging: Logging) => {
                     confidences,
                   },
                 });
-              }
-            }
+              })
+              .catch((err) => {
+                inFlight = false;
+                logging.error("Prediction error", err);
+              });
           }, 1000 / mlSettings.updatesPrSecond);
           set({ predictionInterval: newPredictionInterval });
         },
@@ -1982,10 +2032,24 @@ const getDataWindowFromActions = (actions: ActionData[]): DataWindow => {
 };
 
 const loadModelFromStorage = async (id: string) => {
-  const model = await storageWithErrHandling(
+  const artifacts = await storageWithErrHandling(
     () => storage.loadModel(id),
     false
   );
+  let model: TrainedModel | undefined;
+  if (artifacts) {
+    // Only the model artifacts are persisted; compile the machine code with
+    // the current ml4f as part of loading the model into the worker.
+    const loaded = await mlWorker.loadModel(artifacts);
+    if (loaded?.machineCode) {
+      model = { artifacts, machineCode: loaded.machineCode };
+    } else {
+      deployment.logging.error(
+        "Storage error",
+        new Error("Failed to load stored model in ML worker")
+      );
+    }
+  }
   useStore.setState({ model }, false, "loadModel");
 };
 
@@ -2005,7 +2069,7 @@ useStore.subscribe(async (state, prevState) => {
       broadcastChannel.postMessage(message);
     } else if (newModel) {
       await storageWriteWithErrHandling(
-        () => storage.saveModel(newId, newModel),
+        () => storage.saveModel(newId, newModel.artifacts),
         false
       );
     }
@@ -2086,46 +2150,6 @@ const getActionsFromProject = (project: MakeCodeProject): ActionData[] => {
   return migrateLegacyActionDataAndAssignNewIds(
     dataset.data as OldActionData[] | ActionData[]
   );
-};
-
-const getHint = (
-  actions: ActionData[],
-  suppressTrainAndAddActionHint: boolean
-): DataSamplesPageHint => {
-  const sufficientDataForTraining = hasSufficientDataForTraining(actions);
-
-  // We don't let you have zero. If you have > 2 you've seen it all before.
-  if (actions.length === 0 || actions.length > 2) {
-    if (sufficientDataForTraining && !suppressTrainAndAddActionHint) {
-      return "train";
-    }
-    return null;
-  }
-  const lastActionIdx = actions.length - 1;
-  const action = actions[lastActionIdx];
-  const isFirstAction = lastActionIdx === 0;
-
-  if (action.name.length === 0) {
-    if (action.recordings.length === 0) {
-      return isFirstAction ? "name-first-action" : "name-action";
-    } else {
-      return "name-action-with-samples";
-    }
-  }
-
-  if (action.recordings.length === 0) {
-    return isFirstAction ? "record-first-action" : "record-action";
-  }
-  if (action.recordings.length < 3) {
-    return "record-more-action";
-  }
-  if (isFirstAction && !suppressTrainAndAddActionHint) {
-    return "add-action";
-  }
-  if (sufficientDataForTraining && !suppressTrainAndAddActionHint) {
-    return "train";
-  }
-  return null;
 };
 
 const projectInHexIsEdited = (project: MakeCodeProject): boolean => {
@@ -2220,5 +2244,5 @@ export const getAllProjectsFromStorage = async (): Promise<boolean> => {
 
 export const loadSettingsFromStorage = async () => {
   const settings = await storage.getSettings();
-  useStore.setState({ settings });
+  useStore.setState({ settings, settingsLoaded: true });
 };

@@ -3,10 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Button } from "@chakra-ui/button";
-import { Flex, HStack, Text } from "@chakra-ui/layout";
 import { RiFeedbackFill } from "react-icons/ri";
 import { FormattedMessage } from "react-intl";
+import { Button, Flex, HStack, Text, darkSurface } from "@microbit/ui";
 import { useStore } from "../store";
 
 const PreReleaseNotice = () => {
@@ -14,6 +13,7 @@ const PreReleaseNotice = () => {
   return (
     <Flex
       w="100%"
+      {...darkSurface}
       bgColor="gray.800"
       color="white"
       p={1}
@@ -30,14 +30,11 @@ const PreReleaseNotice = () => {
       </Text>
       <HStack>
         <Button
-          leftIcon={<RiFeedbackFill />}
+          startIcon={<RiFeedbackFill />}
           variant="link"
-          color="white"
-          colorScheme="whiteAlpha"
-          fontWeight="bold"
           size="xs"
-          p={1}
-          onClick={feedbackOnOpen}
+          css={{ color: "white", fontWeight: "bold", p: 1 }}
+          onPress={feedbackOnOpen}
         >
           <FormattedMessage id="feedback" />
         </Button>

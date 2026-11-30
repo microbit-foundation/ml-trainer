@@ -4,12 +4,6 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import {
-  Button,
-  Flex,
-  HStack,
-  usePrefersReducedMotion,
-} from "@chakra-ui/react";
 import debounce from "lodash.debounce";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RiAddLine, RiArrowRightLine } from "react-icons/ri";
@@ -21,12 +15,12 @@ import DataSamplesTable from "../components/DataSamplesTable";
 import {
   AddActionHint,
   MoveMicrobitHint,
+  moveMicrobitHintTimeoutInSec,
   TrainHint,
 } from "../components/DataSamplesTableHints";
 import DefaultPageLayout, {
   ProjectToolbarItems,
 } from "../components/DefaultPageLayout";
-import { animations } from "../components/Emoji";
 import LiveGraphPanel from "../components/LiveGraphPanel";
 import TrainModelDialogs from "../components/TrainModelFlowDialogs";
 import WelcomeDialog from "../components/WelcomeDialog";
@@ -42,7 +36,14 @@ import {
   PostImportDialogState,
 } from "../model";
 import { projectSessionStorage } from "../session-storage";
-import { useHasSufficientDataForTraining, useStore } from "../store";
+import { Button, Flex, HStack, Icon } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
+import {
+  useHasSufficientDataForTraining,
+  useSettings,
+  useStore,
+} from "../store";
+import PageActionBar from "../components/PageActionBar";
 import { tourElClassname } from "../tours";
 import { createHomePageUrl, createTestingModelPageUrl } from "../urls";
 
@@ -50,15 +51,15 @@ const DataSamplesPage = () => {
   const actions = useStore((s) => s.actions);
   const addNewAction = useStore((s) => s.addNewAction);
   const model = useStore((s) => s.model);
-  const newSession = useStore((s) => s.newSession);
+  const projectId = useStore((s) => s.id);
   const [selectedActionIdx, setSelectedActionIdx] = useState<number>(0);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!projectSessionStorage.getProjectId()) {
-      return navigate(createHomePageUrl());
+    if (!projectSessionStorage.getProjectId() || !projectId) {
+      void navigate(createHomePageUrl());
     }
-  }, [navigate, newSession]);
+  }, [navigate, projectId]);
 
   const trainModelFlowStart = useStore((s) => s.trainModelFlowStart);
 
@@ -78,10 +79,10 @@ const DataSamplesPage = () => {
   const isAddNewActionDisabled = actions.some((a) => a.name.length === 0);
 
   const handleNavigateToModel = useCallback(() => {
-    navigate(createTestingModelPageUrl());
+    void navigate(createTestingModelPageUrl());
   }, [navigate]);
 
-  const trainButtonRef = useRef(null);
+  const trainButtonRef = useRef<HTMLButtonElement>(null);
   const handleAddNewAction = useCallback(async () => {
     setSelectedActionIdx(actions.length);
     await addNewAction();
@@ -99,11 +100,9 @@ const DataSamplesPage = () => {
     enabled: !isAddNewActionDisabled,
   });
   const intl = useIntl();
-  const prefersReducedMotion = usePrefersReducedMotion();
   const welcomeDialogDismissedForProject = useStore(
     (s) => s.welcomeDialogDismissedForProject
   );
-  const projectId = useStore((s) => s.id);
   const dismissWelcomeDialog = useStore((s) => s.dismissWelcomeDialog);
   const isWelcomeDialogOpen =
     !isConnected && welcomeDialogDismissedForProject !== projectId;
@@ -120,30 +119,36 @@ const DataSamplesPage = () => {
     dismissWelcomeDialog,
   ]);
   const hasMoved = useHasMoved();
-  const tourInProgress = useStore((s) => !!s.tourState);
+  const tourState = useStore((s) => s.tourState);
   const isRecordingDialogOpen = useStore((s) => !!s.isRecordingDialogOpen);
   const isPostImportDialogOpen = useStore(
     (s) => s.postImportDialogState !== PostImportDialogState.None
   );
+  const tourInProgress = !!tourState;
   const isDialogOpen =
     isWelcomeDialogOpen ||
     isConnectionDialogOpen ||
     tourInProgress ||
     isRecordingDialogOpen ||
     isPostImportDialogOpen;
+
   const hint = useStore((s) => s.hint);
   const setHint = useStore((s) => s.setHint);
   useEffect(() => {
     // Initialise hint on first load.
     setHint(true);
   }, [setHint]);
-  const dataSamplesHint: DataSamplesPageHint = isDialogOpen
-    ? null
-    : isConnected && !hasMoved
-    ? "move-microbit"
-    : hint;
+  const dataSamplesHint: DataSamplesPageHint = useMemo(
+    () =>
+      isDialogOpen
+        ? null
+        : isConnected && !hasMoved
+        ? { type: "move-microbit" }
+        : hint,
+    [hasMoved, hint, isConnected, isDialogOpen]
+  );
 
-  const pageRef = useRef(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const region = useLiveRegion(pageRef.current);
 
   // To avoid aria-live interruptions, particularly when inputting action name.
@@ -159,6 +164,21 @@ const DataSamplesPage = () => {
     [region]
   );
 
+  const setHasMoved = useStore((s) => s.setHasMoved);
+  const [settings] = useSettings();
+  useEffect(() => {
+    if (
+      dataSamplesHint?.type === "move-microbit" &&
+      settings.toursCompleted.includes("Connect")
+    ) {
+      const id = setTimeout(
+        () => setHasMoved(true),
+        moveMicrobitHintTimeoutInSec * 1000
+      );
+      return () => clearTimeout(id);
+    }
+  }, [dataSamplesHint?.type, setHasMoved, settings.toursCompleted]);
+
   useEffect(() => {
     if (!dataSamplesHint) {
       return;
@@ -171,7 +191,7 @@ const DataSamplesPage = () => {
       actionWithHint
     );
     debouncedSpeakHint(hintText);
-  }, [actions, dataSamplesHint, debouncedSpeakHint, intl, isConnected, region]);
+  }, [actions, dataSamplesHint, debouncedSpeakHint, intl, isConnected]);
 
   return (
     <>
@@ -190,68 +210,64 @@ const DataSamplesPage = () => {
         backUrl={createHomePageUrl()}
         bottomContent={
           <>
-            <HStack
-              role="region"
+            <PageActionBar
               aria-label={intl.formatMessage({
                 id: "data-samples-actions-region",
               })}
-              justifyContent="space-between"
-              px={5}
-              py={2}
-              w="full"
-              borderBottomWidth={3}
-              borderTopWidth={3}
-              borderColor="gray.200"
-              alignItems="center"
-              position="relative"
+              css={{ position: "relative" }}
             >
               <HStack gap={2} alignItems="center">
                 <Button
                   className={tourElClassname.addActionButton}
                   variant={hasSufficientData ? "secondary" : "primary"}
-                  leftIcon={<RiAddLine />}
-                  onClick={handleAddNewAction}
+                  startIcon={<Icon as={RiAddLine} />}
+                  onPress={handleAddNewAction}
                   isDisabled={isAddNewActionDisabled}
                 >
                   <FormattedMessage id="add-action-action" />
                 </Button>
               </HStack>
-              {dataSamplesHint === "add-action" && (
+              {dataSamplesHint?.type === "add-action" && (
                 <AddActionHint action={actions[0]} />
               )}
-              <HStack>
+              <HStack position="relative">
+                {dataSamplesHint?.type === "train" && <TrainHint />}
                 {model ? (
                   <Button
-                    onClick={handleNavigateToModel}
+                    onPress={handleNavigateToModel}
                     className={tourElClassname.trainModelButton}
                     variant="primary"
-                    rightIcon={<RiArrowRightLine />}
+                    endIcon={<Icon as={RiArrowRightLine} />}
                   >
                     <FormattedMessage id="testing-model-title" />
                   </Button>
                 ) : (
                   <Button
                     ref={trainButtonRef}
-                    className={tourElClassname.trainModelButton}
-                    onClick={() => trainModelFlowStart(handleNavigateToModel)}
+                    className={cx(
+                      tourElClassname.trainModelButton,
+                      hasSufficientData && !isRecordingDialogOpen
+                        ? css({
+                            animation: "tada 1s ease-in-out",
+                            _motionReduce: {
+                              animation: "none",
+                            },
+                          })
+                        : undefined
+                    )}
+                    onPress={() => trainModelFlowStart(handleNavigateToModel)}
                     variant={
                       hasSufficientData ? "primary" : "secondary-disabled"
-                    }
-                    animation={
-                      hasSufficientData &&
-                      !isRecordingDialogOpen &&
-                      !prefersReducedMotion
-                        ? animations.tada
-                        : undefined
                     }
                   >
                     <FormattedMessage id="train-model" />
                   </Button>
                 )}
               </HStack>
-              {dataSamplesHint === "train" && <TrainHint />}
-              {dataSamplesHint === "move-microbit" && <MoveMicrobitHint />}
-            </HStack>
+              {dataSamplesHint?.type === "move-microbit" && (
+                <MoveMicrobitHint />
+              )}
+            </PageActionBar>
             <LiveGraphPanel
               disconnectedTextId="connect-to-record"
               showDisconnectedOverlay={!isDialogOpen}
@@ -260,7 +276,14 @@ const DataSamplesPage = () => {
         }
         backLabelId="home-action"
       >
-        <Flex as="main" flexGrow={1} flexDir="column" ref={pageRef}>
+        <Flex
+          as="main"
+          flexGrow={1}
+          flexDir="column"
+          ref={pageRef}
+          w="max-content"
+          minWidth="100%"
+        >
           <DataSamplesTable
             selectedActionIdx={selectedActionIdx}
             setSelectedActionIdx={setSelectedActionIdx}
@@ -281,7 +304,7 @@ const getHintText = (
   if (!hint) {
     return "";
   }
-  switch (hint) {
+  switch (hint.type) {
     case "add-action": {
       return intl.formatMessage(
         { id: "add-action-hint-label" },
@@ -291,18 +314,15 @@ const getHintText = (
     case "move-microbit": {
       return intl.formatMessage({ id: "move-hint" });
     }
-    case "record-first-action":
     case "record-action": {
       return isConnected
-        ? intl
-            .formatMessage(
-              { id: "record-hint-button-b" },
-              { mark: (chunks: string[]) => chunks }
-            )
-            .toString()
+        ? intl.formatMessage(
+            { id: "record-hint-button-b" },
+            { mark: (chunks: string[]) => chunks.join("") }
+          )
         : intl.formatMessage({ id: "record-hint" });
     }
-    case "name-first-action":
+    case "name-action-short":
     case "name-action-with-samples":
     case "name-action": {
       return intl.formatMessage({ id: "name-action-hint" });

@@ -3,15 +3,17 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { AspectRatio, Image, Link, Text, VStack } from "@chakra-ui/react";
+import { Text, VStack } from "@microbit/ui";
+import { useCallback, useState } from "react";
 import { FormattedMessage } from "react-intl";
 import { BluetoothPairingMethod } from "../data-connection-flow/data-connection-types";
-import abReset from "../images/bluetooth-mode-a+b+reset.gif";
-import tripleReset from "../images/bluetooth-mode-triple-reset.gif";
+import { AnimationProvider } from "./AnimationProvider";
 import ConnectContainerDialog, {
   ConnectContainerDialogProps,
 } from "./ConnectContainerDialog";
-import { useCallback, useState } from "react";
+import DialogFooterLink from "./DialogFooterLink";
+import PairingModeAnimation from "./PairingModeAnimation";
+import PauseResumeLink from "./PauseResumeAnimationLink";
 
 export interface ResetToBluetoothModeDialogProps
   extends Omit<ConnectContainerDialogProps, "children" | "headingId"> {
@@ -28,49 +30,48 @@ const ResetToBluetoothModeDialog = ({
   const subtitleId = isTripleReset
     ? "reset-to-bluetooth-mode-subtitle"
     : "reset-to-bluetooth-mode-ab-subtitle";
-  const image = isTripleReset ? tripleReset : abReset;
 
   const onSwitchPairingMethod = useCallback(() => {
     setPairingMethod(isTripleReset ? "a-b-reset" : "triple-reset");
   }, [isTripleReset]);
 
   return (
-    <ConnectContainerDialog
-      {...props}
-      key={pairingMethod}
-      headingId="reset-to-bluetooth-mode-heading"
-      footerLeft={
-        <Link
-          as="button"
-          color="brand.600"
-          onClick={isTripleReset ? onSwitchPairingMethod : onTroubleshooting}
-          display="flex"
-          flexDirection="row"
-          gap={1}
-        >
-          {isTripleReset ? (
-            <FormattedMessage id="connect-try-another-way" />
-          ) : (
-            <FormattedMessage id="connect-unable-to-enter-bluetooth-mode" />
-          )}
-        </Link>
-      }
-    >
-      <VStack gap={5} width="100%">
-        <Text alignSelf="left" width="100%">
-          <FormattedMessage id={subtitleId} />
-        </Text>
-        <AspectRatio
-          ratio={3 / 2}
-          bgColor="black"
-          width="22rem"
-          rounded="md"
-          pt={isTripleReset ? 0 : 12}
-        >
-          <Image src={image} alt="" mt={-2.5} px={5} />
-        </AspectRatio>
-      </VStack>
-    </ConnectContainerDialog>
+    <AnimationProvider key={pairingMethod} removeAnimationIfReducedMotion>
+      <ConnectContainerDialog
+        {...props}
+        headingId="reset-to-bluetooth-mode-heading"
+        footerLeft={
+          <VStack alignItems="flex-start">
+            <DialogFooterLink
+              onClick={
+                isTripleReset ? onSwitchPairingMethod : onTroubleshooting
+              }
+            >
+              {isTripleReset ? (
+                <FormattedMessage id="connect-try-another-way" />
+              ) : (
+                <FormattedMessage id="connect-unable-to-enter-bluetooth-mode" />
+              )}
+            </DialogFooterLink>
+            <PauseResumeLink />
+          </VStack>
+        }
+      >
+        <VStack gap={5} width="100%">
+          <VStack width="100%">
+            <Text alignSelf="left" width="100%">
+              <FormattedMessage id={subtitleId} />
+            </Text>
+            {!isTripleReset && (
+              <Text alignSelf="left" width="100%">
+                <FormattedMessage id="reset-to-bluetooth-mode-ab-power-on-subtitle" />
+              </Text>
+            )}
+          </VStack>
+          <PairingModeAnimation pairingMethod={pairingMethod} />
+        </VStack>
+      </ConnectContainerDialog>
+    </AnimationProvider>
   );
 };
 

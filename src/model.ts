@@ -4,10 +4,23 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { PlacementWithLogical, ThemingProps } from "@chakra-ui/react";
 import { ReactNode } from "react";
+import type * as tf from "@tensorflow/tfjs";
 import { SpotlightStyle } from "./pages/TourOverlay";
+import { ModalSize } from "@microbit/ui";
 import { MakeCodeIcon } from "./utils/icons";
+
+/**
+ * A trained model as plain, structured-cloneable data. The live
+ * tf.LayersModel exists only in the ML worker; the main thread holds the
+ * serialised artifacts (for persistence and rehydration in the worker) and
+ * the ml4f machine code compiled from them (for MakeCode project
+ * generation).
+ */
+export interface TrainedModel {
+  artifacts: tf.io.ModelArtifacts;
+  machineCode: Uint8Array;
+}
 
 export interface XYZData {
   x: number[];
@@ -157,8 +170,10 @@ export interface TourStep {
   title: ReactNode;
   content: ReactNode;
   spotlightStyle?: SpotlightStyle;
-  modalSize?: ThemingProps<"Modal">["size"];
-  placement?: PlacementWithLogical;
+  /** Only used for steps without a selector (rendered as a centred modal). */
+  modalSize?: ModalSize;
+  /** Popover placement relative to the spotlighted element. */
+  placement?: "top" | "bottom" | "left" | "right";
 }
 
 export interface TourState {
@@ -219,15 +234,15 @@ export enum DataSamplesView {
 
 export type DataSamplesPageHint =
   | null
-  | "move-microbit"
-  | "name-first-action"
-  | "record-first-action"
-  | "record-more-action"
-  | "add-action"
-  | "name-action"
-  | "record-action"
-  | "train"
-  | "name-action-with-samples";
+  | { type: "move-microbit" | "record-more-action" | "add-action" | "train" }
+  | {
+      type:
+        | "name-action"
+        | "record-action"
+        | "name-action-with-samples"
+        | "name-action-short";
+      actionIdx: number;
+    };
 
 export enum PostImportDialogState {
   None = "none",

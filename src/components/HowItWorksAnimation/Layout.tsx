@@ -3,11 +3,12 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { HStack, Stack, StackProps } from "@chakra-ui/react";
-import { ReactNode, forwardRef, useImperativeHandle, useState } from "react";
+import { ReactNode, useImperativeHandle, useState, Ref } from "react";
+import { HStack, Stack } from "@microbit/ui";
 import { useAnimation } from "../AnimationProvider";
 
-interface LayoutProps extends StackProps {
+interface LayoutProps {
+  ref?: Ref<LayoutRef>;
   leftItems: ReactNode;
   middleItems: ReactNode;
   rightItems: ReactNode;
@@ -18,10 +19,7 @@ export interface LayoutRef {
   reset(): void;
 }
 
-const Layout = forwardRef<LayoutRef, LayoutProps>(function Layout(
-  { leftItems, middleItems, rightItems, ...props }: LayoutProps,
-  ref
-) {
+const Layout = ({ leftItems, middleItems, rightItems, ref }: LayoutProps) => {
   const { delayInSec } = useAnimation();
   const [centerLeftDuration, setCenterLeftDuration] = useState<number | null>(
     null
@@ -45,11 +43,12 @@ const Layout = forwardRef<LayoutRef, LayoutProps>(function Layout(
     <HStack
       alignItems="center"
       gap={centerLeftDuration ? 0 : { base: 1, md: 5 }}
-      transition={
-        centerLeftDuration ? `gap ${centerLeftDuration}s ease` : undefined
-      }
+      style={{
+        transition: centerLeftDuration
+          ? `gap ${centerLeftDuration}s ease`
+          : undefined,
+      }}
       justifyContent="center"
-      {...props}
     >
       {/* Left */}
       <Stack
@@ -59,11 +58,11 @@ const Layout = forwardRef<LayoutRef, LayoutProps>(function Layout(
             ? { base: "scale(1)", sm: "scale(1.2)" }
             : undefined
         }
-        transition={
-          centerLeftDuration
+        style={{
+          transition: centerLeftDuration
             ? `transform ${centerLeftDuration}s ease`
-            : undefined
-        }
+            : undefined,
+        }}
         alignItems={centerLeftDuration ? "center" : "end"}
         position="relative"
       >
@@ -72,25 +71,33 @@ const Layout = forwardRef<LayoutRef, LayoutProps>(function Layout(
       {/* Middle */}
       <Stack
         alignItems="center"
-        width={centerLeftDuration ? 0 : undefined}
-        transition={
-          centerLeftDuration ? `width ${centerLeftDuration}s ease` : undefined
-        }
+        // "0%" not 0: a percentage is treated as auto in the row's intrinsic
+        // width calculation, so the collapsed item still props up the row and
+        // the left stack's 45% resolves against the full-size row.
+        width={centerLeftDuration ? "0%" : undefined}
+        style={{
+          transition: centerLeftDuration
+            ? `width ${centerLeftDuration}s ease`
+            : undefined,
+        }}
       >
         {middleItems}
       </Stack>
       {/* Right */}
       <Stack
-        width={centerLeftDuration ? 0 : undefined}
-        transition={
-          centerLeftDuration ? `width ${centerLeftDuration}s ease` : undefined
-        }
+        // "0%" not 0 — see the middle stack's comment.
+        width={centerLeftDuration ? "0%" : undefined}
+        style={{
+          transition: centerLeftDuration
+            ? `width ${centerLeftDuration}s ease`
+            : undefined,
+        }}
         alignItems="start"
       >
         {rightItems}
       </Stack>
     </HStack>
   );
-});
+};
 
 export default Layout;

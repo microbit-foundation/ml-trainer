@@ -1,0 +1,1517 @@
+{
+  "aarhus-university-alt": {
+    "defaultMessage": "Aarhus University"
+  },
+  "about": {
+    "defaultMessage": "ກ່ຽວກັບ"
+  },
+  "about-dialog-alt": {
+    "defaultMessage": "ບອດ micro:bit ກຳລັງສະແດງຮູບຫົວໃຈໃນໜ້າຈໍ LED"
+  },
+  "about-dialog-title": {
+    "defaultMessage": "ພັດທະນາຮ່ວມກັນກັບ <link>Center for Computational Thinking and Design, Aarhus University</link>"
+  },
+  "accelerometer-image-alt": {
+    "defaultMessage": "micro:bit ສະແດງແກນ X ພາດຜ່ານດ້ານໜ້າ, ແກນ Y ຊີ້ຂຶ້ນ ແລະ ລົງ ແລະ ແກນ Z ຈາກດ້ານຫຼັງມາດ້ານໜ້າ"
+  },
+  "accessibility": {
+    "defaultMessage": "ການເຂົ້າເຖິງໄດ້ສຳລັບທຸກຄົນ"
+  },
+  "accessibility-resource-title": {
+    "defaultMessage": "ການເຂົ້າເຖິງໄດ້ສຳລັບທຸກຄົນ"
+  },
+  "action-label": {
+    "defaultMessage": "ການດຳເນີນການ"
+  },
+  "action-label-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳເມື່ອຊີ້ໃສ່ການດຳເນີນການ"
+  },
+  "action-length-error": {
+    "defaultMessage": "ຊື່ການດຳເນີນການຕ້ອງບໍ່ຍາວເກີນ {maxLen} ຕົວອັກສອນ."
+  },
+  "action-name-placeholder": {
+    "defaultMessage": "ຊື່ຂອງການດຳເນີນການ"
+  },
+  "action-region": {
+    "defaultMessage": "ການດຳເນີນການ \"{action}\""
+  },
+  "action-tooltip": {
+    "defaultMessage": "ປະເພດຂອງການເຄື່ອນໄຫວທີ່ທ່ານຕ້ອງການໃຫ້ {appNameFull} ຈົດຈຳໄດ້ ເຊັ່ນ: ‘ໂບກມື’ ຫຼື ‘ຕົບມື’."
+  },
+  "actions-label": {
+    "defaultMessage": "ການດຳເນີນການຕ່າງໆ"
+  },
+  "add-action-action": {
+    "defaultMessage": "ເພີ່ມການດຳເນີນການ"
+  },
+  "add-action-hint": {
+    "defaultMessage": "ບັນທຶກສຳລັບ {actionName} ສຳເລັດແລ້ວບໍ?<mark>ເພີ່ມການດຳເນີນການອື່ນ</mark>"
+  },
+  "add-action-hint-label": {
+    "defaultMessage": "ບັນທຶກສຳລັບ {actionName} ສຳເລັດແລ້ວບໍ? ກົດປຸ່ມ ‘ເພີ່ມການດຳເນີນການ’ ເພື່ອເພີ່ມການດຳເນີນການອື່ນ."
+  },
+  "ai-activity-timer-resource-title": {
+    "defaultMessage": "ໂຕນັບເວລາກິດຈະກຳ AI"
+  },
+  "ai-light-switch-resource-title": {
+    "defaultMessage": "ສະວິດໄຟ AI"
+  },
+  "ai-sports-data-logger-resource-title": {
+    "defaultMessage": "ຕົວບັນທຶກຂໍ້ມູນກິລາ AI"
+  },
+  "ai-storytelling-friend-resource-title": {
+    "defaultMessage": "ໝູ່ເລົ່າເລື່ອງ AI"
+  },
+  "analytics-consent-allow-action": {
+    "defaultMessage": "ອະນຸຍາດການວິເຄາະຂໍ້ມູນ"
+  },
+  "analytics-consent-analytics": {
+    "defaultMessage": "ພວກເຮົາຕ້ອງການເກັບຂໍ້ມູນແບບບໍ່ລະບຸຕົວຕົນກ່ຽວກັບວິທີທີ່ທ່ານໃຊ້ແອັບ ເພື່ອຊ່ວຍໃຫ້ພວກເຮົາປັບປຸງມັນໃຫ້ດີຂຶ້ນ. ພວກເຮົາບໍ່ແບ່ງປັນຂໍ້ມູນສ່ວນບຸກຄົນ ຫຼື ໃຊ້ໂຄສະນາຈາກບຸກຄົນທີສາມ."
+  },
+  "analytics-consent-change-later": {
+    "defaultMessage": "ທ່ານສາມາດປ່ຽນການຕັ້ງຄ່ານີ້ໄດ້ພາຍຫຼັງໃນການຕັ້ງຄ່າ."
+  },
+  "analytics-consent-decline-action": {
+    "defaultMessage": "ບໍ່, ຂອບໃຈຫຼາຍໆ"
+  },
+  "analytics-consent-learn-more": {
+    "defaultMessage": "ຮຽນຮູ້ເພີ່ມເຕີມ"
+  },
+  "analytics-consent-setting-helper": {
+    "defaultMessage": "ຊ່ວຍໃຫ້ພວກເຮົາປັບປຸງແອັບດ້ວຍຂໍ້ມູນການໃຊ້ງານແບບບໍ່ລະບຸຕົວຕົນ."
+  },
+  "analytics-consent-setting-label": {
+    "defaultMessage": "ແບ່ງປັນຂໍ້ມູນການໃຊ້ງານແບບບໍ່ລະບຸຕົວຕົນ"
+  },
+  "analytics-consent-title": {
+    "defaultMessage": "ຊ່ວຍປັບປຸງ {appNameFull} ໃຫ້ດີຂຶ້ນ"
+  },
+  "animation-bluetooth-mode-label": {
+    "defaultMessage": "ພາບເຄື່ອນໄຫວສາທິດວິທີຣີເຊັດໃຫ້ກັບໄປຢູ່ໂໝດ Bluetooth."
+  },
+  "animation-label": {
+    "defaultMessage": "ພາບເຄື່ອນໄຫວ ສາທິດຫ້າຂັ້ນຕອນຂອງຂະບວນການເຮັດວຽກ CreateAI: ເຊື່ອມຕໍ່, ເກັບຂໍ້ມູນ, ທົດສອບໂມເດວ, ຂຽນໂຄ້ດ ແລະ ນຳໃຊ້. ເຊື່ອມຕໍ່: ອຸປະກອນ micro:bit ຖືກເຊື່ອມຕໍ່ກັບຄອມພິວເຕີ ເພື່ອສ້າງການສື່ສານລະຫວ່າງທັງສອງ. ເກັບຂໍ້ມູນ: micro:bit ຖືກສວມໃສ່ຂໍ້ມື. ຂໍ້ມູນການເຄື່ອນໄຫວຖືກບັນທຶກສຳລັບສອງທ່າທາງ: ການໂບກມື (ສະແດງດ້ວຍໄອຄອນຮູບຫົວໃຈ) ແລະ ການສັ່ນ (ສະແດງດ້ວຍໄອຄອນຮູບກາກະບາດ). ມີການເກັບຕົວຢ່າງຫຼາຍຊຸດສຳລັບແຕ່ລະທ່າທາງເພື່ອຝຶກຝົນໂມເດວ. ທົດສອບໂມເດວ: ເມື່ອເກັບຕົວຢ່າງໄດ້ພຽງພໍແລ້ວ ຈະມີການຝຶກຝົນໂມເດວ ການຮຽນຮູ້ຂອງເຄື່ອງ. ຈາກນັ້ນ ຄອມພິວເຕີຈະພະຍາຍາມຈົດຈຳການໂບກມື ແລະ ການສັ່ນແບບເວລາຈິງ. ທ່ານສາມາດກັບໄປທີ່ຂັ້ນຕອນ ເກັບຂໍ້ມູນ ເພື່ອເກັບຕົວຢ່າງເພີ່ມເຕີມ ແລະ ທົດສອບຕໍ່ໄປໄດ້. ຂຽນໂຄດ: ທ່ານຂຽນໂປຣແກຣມໂດຍໃຊ້ບລັອກ MakeCode ທີ່ລວມເອົາໂມເດວທີ່ຝຶກຝົນແລ້ວ. ໂປຣແກຣມທີ່ສຳເລັດແລ້ວຈະຖືກດາວໂຫຼດລົງໃນ micro:bit. ນຳໃຊ້: micro:bit ຕອບສະໜອງຕໍ່ການເຄື່ອນໄຫວທາງຮ່າງກາຍຂອງທ່ານ ໂດຍສະແດງໄອຄອນທີ່ແຕກຕ່າງກັນໃນໜ້າຈໍ LED ຂອງມັນ ຂຶ້ນຢູ່ກັບວ່າກວດພົບການໂບກມື ຫຼື ການສັ່ນ."
+  },
+  "animation-pause-action": {
+    "defaultMessage": "ຢຸດພາບເຄື່ອນໄຫວຊົ່ວຄາວ"
+  },
+  "animation-resume-action": {
+    "defaultMessage": "ດຳເນີນພາບເຄື່ອນໄຫວຕໍ່ໄປ"
+  },
+  "animation-step-1": {
+    "defaultMessage": "ເຊື່ອມຕໍ່"
+  },
+  "animation-step-2": {
+    "defaultMessage": "ເກັບຂໍ້ມູນ"
+  },
+  "animation-step-3": {
+    "defaultMessage": "ທົດສອບໂມເດວ"
+  },
+  "animation-step-4": {
+    "defaultMessage": "ຂຽນໂຄ້ດ"
+  },
+  "animation-step-5": {
+    "defaultMessage": "ນຳໃຊ້"
+  },
+  "animation-training": {
+    "defaultMessage": "ການຝຶກຝົນໂມເດວ"
+  },
+  "back-action": {
+    "defaultMessage": "ກັບຄືນ"
+  },
+  "back-to-data-samples-action": {
+    "defaultMessage": "ແກ້ໄຂຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "blocks-preview-title": {
+    "defaultMessage": "ຕົວຢ່າງບລັອກໂຄ້ດ"
+  },
+  "bluetooth-disabled-body": {
+    "defaultMessage": "ກະລຸນາເປີດ Bluetooth ແລ້ວລອງອີກຄັ້ງ."
+  },
+  "bluetooth-disabled-heading": {
+    "defaultMessage": "Bluetooth ຖືກປິດຢູ່"
+  },
+  "bluetooth-permission-denied-body-android": {
+    "defaultMessage": "{appNameShort} ໃຊ້ Bluetooth ເພື່ອເຊື່ອມຕໍ່ກັບ micro:bit ຂອງທ່ານ. ກະລຸນາເປີດສິດອະນຸຍາດອຸປະກອນໃກ້ຄຽງໃນ <link>ການຕັ້ງຄ່າຂອງ {appNameShort}</link>."
+  },
+  "bluetooth-permission-denied-body-ios": {
+    "defaultMessage": "{appNameShort} ໃຊ້ Bluetooth ເພື່ອເຊື່ອມຕໍ່ກັບ micro:bit ຂອງທ່ານ. ກະລຸນາອະນຸຍາດໃຫ້ເຂົ້າເຖິງ Bluetooth ໃນ <link>ການຕັ້ງຄ່າຂອງ {appNameShort}</link>."
+  },
+  "bluetooth-permission-denied-heading": {
+    "defaultMessage": "ຕ້ອງການສິດອະນຸຍາດ Bluetooth"
+  },
+  "bluetooth-unsupported-advice": {
+    "defaultMessage": "ພວກເຮົາແນະນຳໃຫ້ໃຊ້ Google Chrome ຫຼື Microsoft Edge ເພື່ອໃຫ້ທ່ານສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ຂອງທ່ານໄດ້ໂດຍກົງ."
+  },
+  "bluetooth-unsupported-explain": {
+    "defaultMessage": "ໜ້າເສຍດາຍ, WebUSB ແລະ Web Bluetooth ບໍ່ຮອງຮັບໂດຍບຣາວເຊີນີ້. ນີ້ໝາຍຄວາມວ່າ ທ່ານບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ເພື່ອບັນທຶກຕົວຢ່າງຂໍ້ມູນທີ່ຈຳເປັນສຳລັບຝຶກຝົນໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກ."
+  },
+  "bluetooth-unsupported-header": {
+    "defaultMessage": "ບຣາວເຊີນີ້ບໍ່ຮອງຮັບ"
+  },
+  "cancel-action": {
+    "defaultMessage": "ຍົກເລີກ"
+  },
+  "cancel-recording-action": {
+    "defaultMessage": "ຍົກເລີກການບັນທຶກ"
+  },
+  "certainty-label": {
+    "defaultMessage": "ຄວາມແນ່ນອນ"
+  },
+  "certainty-label-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳຄວາມແນ່ນອນ"
+  },
+  "certainty-percentage-label": {
+    "defaultMessage": "ຄວາມແນ່ນອນສຳລັບ {action}: {currentConfidence} ເປີເຊັນ"
+  },
+  "certainty-tooltip": {
+    "defaultMessage": "ຄວາມແນ່ໃຈທີ່ໂມເດວຄິດວ່າມັນກຳລັງດຳເນີນແຕ່ລະການກະທຳຢູ່ໃນຂະນະນີ້ແນວໃດ"
+  },
+  "click-to-reload-page-action": {
+    "defaultMessage": "ຄລິກເພື່ອໂຫຼດໜ້າໃໝ່"
+  },
+  "close-action": {
+    "defaultMessage": "ປິດໜ້າ"
+  },
+  "code-download-error": {
+    "defaultMessage": "ຜິດພາດໃນການດາວໂຫຼດໂຄດໂປຣເຈັກ"
+  },
+  "code-label": {
+    "defaultMessage": "ຂຽນໂຄດ"
+  },
+  "code-label-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳໂຄດ"
+  },
+  "code-tooltip": {
+    "defaultMessage": "ເຫຼົ່ານີ້ແມ່ນບລັອກ MakeCode ສຳລັບແຕ່ລະການກະທຳທີ່ຖືກກວດພົບ ເມື່ອທ່ານໂອນໂມເດວ ML ແລະໂຄດໄປຍັງ micro:bit"
+  },
+  "confirm-action": {
+    "defaultMessage": "ຢືນຢັນ"
+  },
+  "confirm-save-action": {
+    "defaultMessage": "ຢືນຢັນ ແລະ ບັນທຶກ"
+  },
+  "confirm-share-action": {
+    "defaultMessage": "ຢືນຢັນ ແລະ ແບ່ງປັນ"
+  },
+  "connect-action": {
+    "defaultMessage": "ເຊື່ອມຕໍ່"
+  },
+  "connect-action-aria": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit"
+  },
+  "connect-battery-heading": {
+    "defaultMessage": "ຖອດສາຍ USB ອອກ ແລະ ເຊື່ອມຕໍ່ຊຸດແບັດເຕີຣີ"
+  },
+  "connect-battery-holder": {
+    "defaultMessage": "ຕົວຍຶດແບັດເຕີຣີ"
+  },
+  "connect-battery-link": {
+    "defaultMessage": "ທ່ານສາມາດຕິດ micro:bit ໄວ້ກັບຂໍ້ມື ຫຼື ວັດຖຸອື່ນໆໄດ້"
+  },
+  "connect-battery-subtitle": {
+    "defaultMessage": "ຖອດ micro:bit ອອກຈາກຄອມພິວເຕີ ແລະ ເຊື່ອມຕໍ່ຊຸດແບັດເຕີຣີ"
+  },
+  "connect-bluetooth-cancelled-connection": {
+    "defaultMessage": "ທ່ານຍັງບໍ່ໄດ້ເລືອກ micro:bit ເທື່ອ. ທ່ານຢາກລອງອີກຄັ້ງບໍ?"
+  },
+  "connect-bluetooth-enabled": {
+    "defaultMessage": "ເປີດ Bluetooth ແລ້ວ"
+  },
+  "connect-bluetooth-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ໂດຍໃຊ້ Web Bluetooth"
+  },
+  "connect-bluetooth-invalid-pattern": {
+    "defaultMessage": "ຮູບແບບທີ່ທ່ານວາດໃຊ້ບໍ່ໄດ້."
+  },
+  "connect-bluetooth-start-heading": {
+    "defaultMessage": "ສິ່ງທີ່ທ່ານຕ້ອງໃຊ້ເພື່ອເຊື່ອມໂດຍໃຊ້ Web Bluetooth"
+  },
+  "connect-bluetooth-start-requirements1": {
+    "defaultMessage": "1 micro:bit"
+  },
+  "connect-bluetooth-start-requirements2-subtitle": {
+    "defaultMessage": "ມີອິນເຕີເນັດ, ຜອດ USB ແລະ Web Bluetooth"
+  },
+  "connect-bluetooth-start-switch-radio": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ໂດຍໃຊ້ວິທະຍຸ micro:bit ແທນ"
+  },
+  "connect-cable-alt": {
+    "defaultMessage": "ອະນິເມຊັນສະແດງສາຍ USB ກຳລັງຖືກເຊື່ອມຕໍ່ເຂົ້າທາງດ້ານເທິງຂອງ micro:bit"
+  },
+  "connect-cable-download-project-subtitle": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ເຂົ້າກັບຄອມພິວເຕີນີ້ດ້ວຍສາຍ USB ເພື່ອດາວໂຫຼດໂປຣແກຣມ MakeCode ການຮຽນຮູ້ຂອງເຄື່ອງຈັກລົງໄປໃນອຸປະກອນນັ້ນ."
+  },
+  "connect-cable-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ສາຍ USB ເຂົ້າກັບ micro:bit"
+  },
+  "connect-cable-skip": {
+    "defaultMessage": "ຂ້າມ: ໂປຣແກຣມໄດ້ຖືກດາວໂຫຼດແລ້ວບໍ?"
+  },
+  "connect-cable-subtitle": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ເຂົ້າກັບຄອມພິວເຕີນີ້ດ້ວຍສາຍ USB ເພື່ອໃຫ້ໂປຣແກຣມເກັບຂໍ້ມູນສາມາດດາວໂຫຼດລົງໄປໃນອຸປະກອນນັ້ນໄດ້."
+  },
+  "connect-cannot-see-pattern": {
+    "defaultMessage": "ຂ້ອຍບໍ່ເຫັນຮູບແບບ"
+  },
+  "connect-computer": {
+    "defaultMessage": "ຄອມພິວເຕີ"
+  },
+  "connect-data-collection-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ສາຍ USB ເຂົ້າກັບ micro:bit 1"
+  },
+  "connect-data-collection-subtitle": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ອັນທຳອິດເຂົ້າກັບຄອມພິວເຕີນີ້ດ້ວຍສາຍ USB ເພື່ອໃຫ້ໂປຣແກຣມເກັບຂໍ້ມູນສາມາດດາວໂຫຼດລົງໄປໃນອຸປະກອນນັ້ນໄດ້ ນີ້ແມ່ນ micro:bit ທີ່ທ່ານຈະໃຊ້ເພື່ອເກັບຕົວຢ່າງຂໍ້ມູນ."
+  },
+  "connect-failed-bluetooth-heading": {
+    "defaultMessage": "ລົ້ມເຫຼວໃນການເຊື່ອມຕໍ່ micro:bit"
+  },
+  "connect-failed-bluetooth1": {
+    "defaultMessage": "ບໍ່ສາມາດສ້າງການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນໄດ້."
+  },
+  "connect-failed-bridge-heading": {
+    "defaultMessage": "ລົ້ມເຫຼວໃນການເຊື່ອມຕໍ່ລິ້ງວິທະຍຸ micro:bit"
+  },
+  "connect-failed-bridge1": {
+    "defaultMessage": "ບໍ່ສາມາດສ້າງການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ເຊື່ອມກັບຄອມພິວເຕີຂອງທ່ານໄດ້."
+  },
+  "connect-failed-remote-heading": {
+    "defaultMessage": "ລົ້ມເຫຼວໃນການເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນ"
+  },
+  "connect-failed-remote1": {
+    "defaultMessage": "ບໍ່ສາມາດສ້າງການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນໄດ້."
+  },
+  "connect-help-alt": {
+    "defaultMessage": "ກ່ອງໂຕ້ຕອບການເຊື່ອມຕໍ່ WebUSB ທີ່ມີລາຍການ BBC micro:bit ຖືກຕິດປ້າຍເລກ 1 ແລະ ປຸ່ມ “Connect” ຖືກຕິດປ້າຍເລກ 2"
+  },
+  "connect-micro-usb-cable": {
+    "defaultMessage": "ສາຍ Micro USB"
+  },
+  "connect-native-change-pattern": {
+    "defaultMessage": "ຮູບແບບຂອງຂ້ອຍບໍ່ຄືກັນ"
+  },
+  "connect-native-pattern-heading": {
+    "defaultMessage": "ຢືນຢັນວ່າ ຮູບແບບນີ້ຕົງກັບ micro:bit ຂອງທ່ານ"
+  },
+  "connect-native-pattern-subtitle": {
+    "defaultMessage": "ຖ້າຈຳເປັນ, ປ່ຽນຮູບແບບດ້ານລຸ່ມໃຫ້ກົງກັນ."
+  },
+  "connect-native-start-battery-check": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ຊຸດແບັດເຕີຣີ ຈາກນັ້ນກວດເບິ່ງວ່າ ໄຟຢູ່ດ້ານຫຼັງຂອງ micro:bit ເປີດຢູ່."
+  },
+  "connect-native-start-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ຊຸດແບັດເຕີຣີຂອງ micro:bit"
+  },
+  "connect-pattern-heading": {
+    "defaultMessage": "ຄັດລອກຮູບແບບ"
+  },
+  "connect-pattern-input-label": {
+    "defaultMessage": "ຖັນ {colNum} - ຈຳນວນ LED ທີ່ຕິດຢູ່ໃນໜ້າຈໍຂອງ micro:bit"
+  },
+  "connect-pattern-label": {
+    "defaultMessage": "ຈຳນວນ LED ທີ່ຕິດຢູ່ໃນແຕ່ລະຖັນຂອງໜ້າຈໍ micro:bit ຈາກຊ້າຍໄປຂວາ ແມ່ນ {numLedsOnCol1}, {numLedsOnCol2}, {numLedsOnCol3}, {numLedsOnCol4}, ແລະ {numLedsOnCol5}."
+  },
+  "connect-pattern-subtitle": {
+    "defaultMessage": "ຄັດລອກຮູບແບບທີ່ສະແດງຢູ່ໃນ micro:bit."
+  },
+  "connect-popup": {
+    "defaultMessage": "ເລືອກ micro:bit"
+  },
+  "connect-popup-bluetooth-alt": {
+    "defaultMessage": "ກ່ອງໂຕ້ຕອບການເຊື່ອມຕໍ່ Web Bluetooth ທີ່ມີລາຍການ micro:bit ຕິດປ້າຍໝາຍເລກ 1 ແລະ ປຸ່ມ Pair ຕິດປ້າຍໝາຍເລກ 2"
+  },
+  "connect-popup-bluetooth-instruction2": {
+    "defaultMessage": "ເລືອກ 'ຈັບຄູ່'"
+  },
+  "connect-popup-bluetooth-title": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ກັບ micro:bit ໂດຍໃຊ້ Web Bluetooth"
+  },
+  "connect-popup-instruction-heading": {
+    "defaultMessage": "ໃນໜ້າຕ່າງປັອບອັບຖັດໄປ"
+  },
+  "connect-popup-instruction1": {
+    "defaultMessage": "ເລືອກ micro:bit ຂອງທ່ານ"
+  },
+  "connect-popup-usb-bluetooth-data-collection-title": {
+    "defaultMessage": "ດາວໂຫຼດໂປຣແກຣມເກັບຂໍ້ມູນລົງໃນ micro:bit"
+  },
+  "connect-popup-usb-radio-data-collection-title": {
+    "defaultMessage": "ດາວໂຫຼດໂປຣແກຣມເກັບຂໍ້ມູນລົງໃນ micro:bit 1"
+  },
+  "connect-popup-usb-radio-link-title": {
+    "defaultMessage": "ດາວໂຫຼດໂປຣແກຣມເຊື່ອມຕໍ່ວິທະຍຸລົງໃນ micro:bit 2"
+  },
+  "connect-popup-webusb-instruction2": {
+    "defaultMessage": "ເລືອກ 'ເຊື່ອມຕໍ່'"
+  },
+  "connect-radio-data-collection-microbit-description": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນກັບຄອມພິວເຕີນີ້ ເພື່ອດາວໂຫຼດໂປຣແກຣມ MakeCode ການຮຽນຮູ້ຂອງເຄື່ອງຈັກຂອງທ່ານລົງໃນມັນ. ຖ້າທ່ານກຳລັງສວມ micro:bit ສຳລັບເກັບຂໍ້ມູນຢູ່ ທ່ານອາດຈະຕ້ອງຖອດມັນອອກກ່ອນ."
+  },
+  "connect-radio-data-collection-microbit-title": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ສາຍ USB ກັບ micro:bit ສຳລັບເກັບຂໍ້ມູນ"
+  },
+  "connect-radio-heading": {
+    "defaultMessage": "ກຳລັງເຊື່ອມຕໍ່ micro:bits"
+  },
+  "connect-radio-link-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ສາຍ USB ກັບ micro:bit 2"
+  },
+  "connect-radio-link-subtitle": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ອັນທີສອງກັບຄອມພິວເຕີນີ້ດ້ວຍສາຍ USB ເພື່ອໃຫ້ສາມາດດາວໂຫຼດໂປຣແກຣມເຊື່ອມຕໍ່ວິທະຍຸລົງໃນມັນໄດ້. micro:bit ສຳລັບເຊື່ອມຕໍ່ວິທະຍຸນີ້ຈະສື່ສານກັບ micro:bit ສຳລັບເກັບຂໍ້ມູນ."
+  },
+  "connect-radio-start-heading": {
+    "defaultMessage": "ສິ່ງທີ່ທ່ານຕ້ອງການ ເພື່ອເຊື່ອມຕໍ່ໂດຍໃຊ້ວິທະຍຸ micro:bit\n"
+  },
+  "connect-radio-start-requirements1": {
+    "defaultMessage": "2 micro:bits"
+  },
+  "connect-radio-start-requirements1-subtitle": {
+    "defaultMessage": "V2 ເທົ່ານັ້ນ"
+  },
+  "connect-radio-start-requirements2-subtitle": {
+    "defaultMessage": "ພ້ອມອິນເຕີເນັດ ແລະ ພອດ USB"
+  },
+  "connect-radio-start-switch-bluetooth": {
+    "defaultMessage": "ໃຊ້ Web Bluetooth ເພື່ອເຊື່ອມຕໍ່ແທນ"
+  },
+  "connect-to-record": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ເພື່ອບັນທຶກຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "connect-to-record-body": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ micro:bit ເພື່ອບັນທຶກຕົວຢ່າງຂໍ້ມູນ."
+  },
+  "connect-to-test-model": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ເພື່ອທົດສອບໂມເດວ ML ຂອງທ່ານ"
+  },
+  "connect-to-tour-body": {
+    "defaultMessage": "ທ່ານຕ້ອງເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນ ເພື່ອເບິ່ງການແນະນຳນີ້."
+  },
+  "connect-troubleshoot": {
+    "defaultMessage": "ແກ້ໄຂບັນຫາໃນການເຊື່ອມຕໍ່ກັບ micro:bit ຂອງທ່ານ"
+  },
+  "connect-troubleshooting": {
+    "defaultMessage": "ການແກ້ໄຂບັນຫາ"
+  },
+  "connect-try-another-way": {
+    "defaultMessage": "ລອງວິທີອື່ນເບິ່ງ"
+  },
+  "connect-unable-to-enter-bluetooth-mode": {
+    "defaultMessage": "ບໍ່ສາມາດເຂົ້າສູ່ໂໝດ Bluetooth ໄດ້ແມ່ນບໍ?"
+  },
+  "connect-unable-to-enter-bluetooth-mode-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຂົ້າສູ່ໂໝດ Bluetooth ໄດ້ແມ່ນບໍ?"
+  },
+  "connect-unable-to-enter-bluetooth-mode-troubleshooting": {
+    "defaultMessage": "ລອງເຮັດຕາມຂັ້ນຕອນຕໍ່ໄປນີ້:"
+  },
+  "connect-unable-to-enter-bluetooth-mode-troubleshooting-1": {
+    "defaultMessage": "ຖອດ micro:bit ອອກຈາກແຫຼ່ງຈ່າຍໄຟ ແລ້ວເຊື່ອມຕໍ່ມັນຄືນໃໝ່."
+  },
+  "connect-unable-to-enter-bluetooth-mode-troubleshooting-2": {
+    "defaultMessage": "ຖ້າ micro:bit ຂອງທ່ານສະແດງໄອຄອນ ‘+’, ໃຫ້ເຊື່ອມຕໍ່ micro:bit ກັບຄອມພິວເຕີດ້ວຍສາຍ USB ແລະ ດາວໂຫຼດໂປຣແກຣມງ່າຍໆໜຶ່ງລົງໃນມັນ. ຍົກເລີກການຈັບຄູ່/ລືມ micro:bit ໃນແອັບ ການຕັ້ງຄ່າ ກ່ອນທີ່ຈະລອງອີກຄັ້ງ."
+  },
+  "connect-with-batteries": {
+    "defaultMessage": "ພ້ອມແບັດເຕີຣີ"
+  },
+  "connect-with-web-bluetooth": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ດ້ວຍ Web Bluetooth"
+  },
+  "connecting": {
+    "defaultMessage": "ກຳລັງເຊື່ອມຕໍ່…"
+  },
+  "connecting-data-collection-microbit-heading": {
+    "defaultMessage": "ກຳລັງເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບເກັບຂໍ້ມູນ"
+  },
+  "continue-makecode-action": {
+    "defaultMessage": "ດຳເນີນຕໍ່ໄປທີ່ MakeCode"
+  },
+  "cookies-action": {
+    "defaultMessage": "ຄຸກກີ້"
+  },
+  "copied": {
+    "defaultMessage": "ຄັດລອກແລ້ວ"
+  },
+  "copy-action": {
+    "defaultMessage": "ຄັດລອກ"
+  },
+  "create-project": {
+    "defaultMessage": "ສ້າງໂຄງການ"
+  },
+  "create-project-dialog-heading": {
+    "defaultMessage": "ສ້າງໂຄງການໜຶ່ງ"
+  },
+  "createai-taster-lessons-resource-title": {
+    "defaultMessage": "ບົດຮຽນທົດລອງຮຽນ"
+  },
+  "data-actions-menu": {
+    "defaultMessage": "ການກະທຳຂໍ້ມູນ"
+  },
+  "data-collection-microbit": {
+    "defaultMessage": "micro:bit ສຳລັບເກັບຂໍ້ມູນ"
+  },
+  "data-collection-microbit-label": {
+    "defaultMessage": "ຮູບສະແດງການເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນ ກັບຂໍ້ມືຂອງຄົນ"
+  },
+  "data-connection-region": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ຂໍ້ມູນ micro:bit"
+  },
+  "data-features-hide-action": {
+    "defaultMessage": "ເຊື່ອງຄຸນສົມບັດຂໍ້ມູນ"
+  },
+  "data-features-show-action": {
+    "defaultMessage": "ສະແດງຄຸນສົມບັດຂໍ້ມູນ"
+  },
+  "data-preview-title": {
+    "defaultMessage": "ເບິ່ງຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "data-samples-actions-region": {
+    "defaultMessage": "ແຖບເຄື່ອງມືຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "data-samples-label": {
+    "defaultMessage": "ຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "data-samples-label-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "data-samples-status-count": {
+    "defaultMessage": "ໄດ້ບັນທຶກຕົວຢ່າງ {numSamples} ຕົວແລ້ວ"
+  },
+  "data-samples-status-not-enough": {
+    "defaultMessage": "ຕ້ອງການຢ່າງນ້ອຍ 3 ອັນ"
+  },
+  "data-samples-title": {
+    "defaultMessage": "ຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "data-samples-tooltip": {
+    "defaultMessage": "ການເກັບຂໍ້ມູນການເຄື່ອນໄຫວແບບສັ້ນ ໃຊ້ເວລາ 1 ວິນາທີ. ຕົວຢ່າງຂໍ້ມູນຂອງທ່ານຖືກເກັບໄວ້ແຕ່ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ ແລະ ບໍ່ໄດ້ຖືກສົ່ງໄປຫາໃຜອື່ນທັງສິ້ນ."
+  },
+  "default-project-name": {
+    "defaultMessage": "ບໍ່ມີຊື່ (ຍັງບໍ່ໄດ້ຕັ້ງຊື່)"
+  },
+  "delete-action-aria": {
+    "defaultMessage": "ລຶບການກະທຳ \"{action}\""
+  },
+  "delete-action-confirm-heading": {
+    "defaultMessage": "ຢືນຢັນການລຶບການກະທຳ"
+  },
+  "delete-action-confirm-text": {
+    "defaultMessage": "ທ່ານແນ່ໃຈບໍວ່າຕ້ອງການລຶບການກະທຳ \"{action}\"?"
+  },
+  "delete-data-samples-action": {
+    "defaultMessage": "ລຶບຕົວຢ່າງຂໍ້ມູນທັງໝົດ"
+  },
+  "delete-data-samples-confirm-heading": {
+    "defaultMessage": "ຢືນຢັນການລຶບຕົວຢ່າງຂໍ້ມູນທັງໝົດ"
+  },
+  "delete-data-samples-confirm-text": {
+    "defaultMessage": "ທ່ານແນ່ໃຈບໍວ່າຕ້ອງການລຶບຕົວຢ່າງຂໍ້ມູນທັງໝົດ?"
+  },
+  "delete-recording-aria": {
+    "defaultMessage": "ລຶບການບັນທຶກ {sample} ຈາກທັງໝົດ {numSamples} ສຳລັບການກະທຳ \"{action}\""
+  },
+  "disconnect-action": {
+    "defaultMessage": "ຕັດການເຊື່ອມຕໍ່"
+  },
+  "disconnected-during-recording": {
+    "defaultMessage": "micro:bit ຖືກຖອດອອກລະຫວ່າງການບັນທຶກ"
+  },
+  "disconnected-warning-bluetooth-heading": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນຂາດຫາຍ"
+  },
+  "disconnected-warning-bluetooth1": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບເກັບຂໍ້ມູນໄດ້ຂາດຫາຍໄປແລ້ວ."
+  },
+  "disconnected-warning-bluetooth2": {
+    "defaultMessage": "ກະລຸນາກວດສອບວ່າ micro:bit:"
+  },
+  "disconnected-warning-bluetooth3": {
+    "defaultMessage": "ເປີດຢູ່ (ໄຟສີແດງທາງດ້ານຫຼັງຂອງ micro:bit ຄວນຈະເປີດຢູ່)"
+  },
+  "disconnected-warning-bluetooth4": {
+    "defaultMessage": "ຢູ່ໃກ້ກັບຄອມພິວເຕີ"
+  },
+  "disconnected-warning-bridge-heading": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ micro:bit ຜ່ານລິ້ງວິທະຍຸຂາດຫາຍ"
+  },
+  "disconnected-warning-bridge1": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ເຊື່ອມກັບຄອມພິວເຕີຂອງທ່ານໄດ້ຂາດຫາຍໄປແລ້ວ."
+  },
+  "disconnected-warning-remote-heading": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ micro:bit ສຳລັບເກັບຂໍ້ມູນຂາດຫາຍ"
+  },
+  "disconnected-warning-remote1": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບເກັບຂໍ້ມູນໄດ້ຂາດຫາຍໄປແລ້ວ."
+  },
+  "dont-show-again": {
+    "defaultMessage": "ຢ່າສະແດງອັນນີ້ອີກ"
+  },
+  "download-data-samples-action": {
+    "defaultMessage": "ດາວໂຫຼດຕົວຢ່າງຂໍ້ມູນທັງໝົດ"
+  },
+  "download-project-choose-microbit-subtitle": {
+    "defaultMessage": "ການດາວໂຫຼດໂຄງການຂອງທ່ານໄປຍັງ micro:bit ອັນດຽວກັນ ຈະເຮັດໃຫ້ micro:bit ຖືກຕັດອອກຈາກເຄື່ອງມືນີ້. ຖ້າທ່ານຕ້ອງການບັນທຶກຕົວຢ່າງຂໍ້ມູນເພີ່ມ ທ່ານຈະຕ້ອງເຊື່ອມຕໍ່ micro:bit ໃໝ່ອີກຄັ້ງ."
+  },
+  "download-project-choose-microbit-title": {
+    "defaultMessage": "ທ່ານຕ້ອງການໃຊ້ micro:bit ອັນໃດ?"
+  },
+  "download-project-different-microbit-option": {
+    "defaultMessage": "micro:bit ອີກອັນໜຶ່ງ"
+  },
+  "download-project-intro-description": {
+    "defaultMessage": "ໂປຣແກຣມຂອງທ່ານມີໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກທີ່ທ່ານສ້າງໄວ້ຢູ່ດ້ວຍ. ໂມເດວນີ້ຈະຮັນຢູ່ໃນ micro:bit ເພື່ອໃຫ້ທ່ານໃຊ້ໄດ້ໂດຍບໍ່ຕ້ອງເຊື່ອມຕໍ່ກັບ {appNameFull}."
+  },
+  "download-project-intro-title": {
+    "defaultMessage": "ດາວໂຫຼດໂຄງການ MakeCode ການຮຽນຮູ້ຂອງເຄື່ອງຈັກຂອງທ່ານ"
+  },
+  "download-project-same-microbit-option": {
+    "defaultMessage": "micro:bit ອັນເດີມ"
+  },
+  "downloading-data-collection-header": {
+    "defaultMessage": "ກຳລັງດາວໂຫຼດໂປຣແກຣມເກັບຂໍ້ມູນ"
+  },
+  "downloading-data-collection-microbit-header": {
+    "defaultMessage": "ກຳລັງດາວໂຫຼດໂປຣແກຣມເກັບຂໍ້ມູນໄປຍັງ micro:bit"
+  },
+  "downloading-header": {
+    "defaultMessage": "ກຳລັງດາວໂຫຼດໂປຣແກຣມໄປຍັງ micro:bit"
+  },
+  "downloading-radio-link-header": {
+    "defaultMessage": "ກຳລັງດາວໂຫຼດໂປຣແກຣມລິ້ງວິທະຍຸ"
+  },
+  "downloading-stage-checking-bond": {
+    "defaultMessage": "ຖ້າຖືກຖາມ, ໃຫ້ເລືອກ ‘ຈັບຄູ່’\n"
+  },
+  "downloading-stage-connecting": {
+    "defaultMessage": "ກຳລັງເຊື່ອມຕໍ່ກັບ micro:bit…"
+  },
+  "downloading-stage-finding-device": {
+    "defaultMessage": "ກຳລັງຊອກຫາ micro:bit…"
+  },
+  "downloading-stage-flashing-native": {
+    "defaultMessage": "ກະລຸນາຢ່າໂຕ້ຕອບກັບ micro:bit ກ່ອນທີ່ການດາວໂຫຼດຈະສຳເລັດ."
+  },
+  "downloading-stage-resetting-device": {
+    "defaultMessage": "ກຳລັງລໍຖ້າໃຫ້ micro:bit ເລີ່ມຕົ້ນໃໝ່..."
+  },
+  "downloading-subtitle": {
+    "defaultMessage": "ກະລຸນາລໍຖ້າ. ກຳລັງດາວໂຫຼດໂປຣແກຣມລົງໃນ micro:bit."
+  },
+  "edit-in-makecode-action": {
+    "defaultMessage": "ແກ້ໄຂໃນ MakeCode"
+  },
+  "estimated-action-aria": {
+    "defaultMessage": "ການດຳເນີນການທີ່ຄາດຄະເນ: \"{action}\""
+  },
+  "estimated-action-label": {
+    "defaultMessage": "ການດຳເນີນການທີ່ຄາດຄະເນ"
+  },
+  "estimated-action-label-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳຂອງການດຳເນີນການທີ່ຄາດຄະເນ"
+  },
+  "estimated-action-tooltip": {
+    "defaultMessage": "ນີ້ແມ່ນການດຳເນີນການທີ່ໂມເດວຄິດວ່າທ່ານກຳລັງເຮັດຢູ່ໃນຂະນະນີ້."
+  },
+  "feedback": {
+    "defaultMessage": "ຄຳຕິຊົມຄືນ"
+  },
+  "fingerprint-acc-x-tooltip": {
+    "defaultMessage": "ຜົນລວມຂອງຂໍ້ມູນໃນທິດທາງ x"
+  },
+  "fingerprint-acc-y-tooltip": {
+    "defaultMessage": "ຜົນລວມຂອງຂໍ້ມູນໃນທິດທາງ y"
+  },
+  "fingerprint-acc-z-tooltip": {
+    "defaultMessage": "ຜົນລວມຂອງຂໍ້ມູນໃນທິດທາງ z"
+  },
+  "fingerprint-max-x-tooltip": {
+    "defaultMessage": "ຄ່າສູງສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ x ທັງໝົດ"
+  },
+  "fingerprint-max-y-tooltip": {
+    "defaultMessage": "ຄ່າສູງສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ y ທັງໝົດ"
+  },
+  "fingerprint-max-z-tooltip": {
+    "defaultMessage": "ຄ່າສູງສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ z ທັງໝົດ"
+  },
+  "fingerprint-mean-x-tooltip": {
+    "defaultMessage": "ຄ່າສະເລ່ຍຂອງຂໍ້ມູນທິດທາງ x"
+  },
+  "fingerprint-mean-y-tooltip": {
+    "defaultMessage": "ຄ່າສະເລ່ຍຂອງຂໍ້ມູນທິດທາງ y"
+  },
+  "fingerprint-mean-z-tooltip": {
+    "defaultMessage": "ຄ່າສະເລ່ຍຂອງຂໍ້ມູນທິດທາງ z"
+  },
+  "fingerprint-min-x-tooltip": {
+    "defaultMessage": "ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ x ທັງໝົດ"
+  },
+  "fingerprint-min-y-tooltip": {
+    "defaultMessage": "ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ y ທັງໝົດ\n"
+  },
+  "fingerprint-min-z-tooltip": {
+    "defaultMessage": "ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ z ທັງໝົດ"
+  },
+  "fingerprint-peaks-x-tooltip": {
+    "defaultMessage": "ຈຳນວນຄ່າສູງສຸດ ແລະ ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ x ທັງໝົດ"
+  },
+  "fingerprint-peaks-y-tooltip": {
+    "defaultMessage": "ຈຳນວນຄ່າສູງສຸດ ແລະ ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ y ທັງໝົດ"
+  },
+  "fingerprint-peaks-z-tooltip": {
+    "defaultMessage": "ຈຳນວນຄ່າສູງສຸດ ແລະ ຄ່າຕ່ຳສຸດໃນບັນດາຈຸດຂໍ້ມູນທິດທາງ z ທັງໝົດ"
+  },
+  "fingerprint-rms-x-tooltip": {
+    "defaultMessage": "ຄ່າຮາກສະເລ່ຍກຳລັງສອງຂອງຈຸດຂໍ້ມູນທິດທາງ x ທັງໝົດ"
+  },
+  "fingerprint-rms-y-tooltip": {
+    "defaultMessage": "ຄ່າຮາກສະເລ່ຍກຳລັງສອງຂອງຈຸດຂໍ້ມູນທິດທາງ y ທັງໝົດ"
+  },
+  "fingerprint-rms-z-tooltip": {
+    "defaultMessage": "ຄ່າຮາກສະເລ່ຍກຳລັງສອງຂອງຈຸດຂໍ້ມູນທິດທາງ z ທັງໝົດ"
+  },
+  "fingerprint-std-x-tooltip": {
+    "defaultMessage": "ຄ່າຄວາມຜັນຜວນສະເລ່ຍຈາກ 0 ຂອງຈຸດຂໍ້ມູນທິດທາງ x ທັງໝົດ"
+  },
+  "fingerprint-std-y-tooltip": {
+    "defaultMessage": "ຄ່າຄວາມຜັນຜວນສະເລ່ຍຈາກ 0 ຂອງຈຸດຂໍ້ມູນທິດທາງ y ທັງໝົດ"
+  },
+  "fingerprint-std-z-tooltip": {
+    "defaultMessage": "ຄ່າຄວາມຜັນຜວນສະເລ່ຍຈາກ 0 ຂອງຈຸດຂໍ້ມູນທິດທາງ z ທັງໝົດ"
+  },
+  "fingerprint-zcr-x-tooltip": {
+    "defaultMessage": "ອັດຕາທີ່ຄວາມເລັ່ງປ່ຽນຜ່ານລະຫວ່າງຄ່າບວກ ແລະ ຄ່າລົບ ສຳລັບຈຸດຂໍ້ມູນທິດທາງ x"
+  },
+  "fingerprint-zcr-y-tooltip": {
+    "defaultMessage": "ອັດຕາທີ່ຄວາມເລັ່ງປ່ຽນຜ່ານລະຫວ່າງຄ່າບວກ ແລະ ຄ່າລົບ ສຳລັບຈຸດຂໍ້ມູນທິດທາງ y"
+  },
+  "fingerprint-zcr-z-tooltip": {
+    "defaultMessage": "ອັດຕາທີ່ຄວາມເລັ່ງປ່ຽນຜ່ານລະຫວ່າງຄ່າບວກ ແລະ ຄ່າລົບ ສຳລັບຈຸດຂໍ້ມູນທິດທາງ z"
+  },
+  "firmware-outdated-content1": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ກັບ micro:bit ລົ້ມເຫຼວ ເນື່ອງຈາກ firmware ໃນ micro:bit ຂອງທ່ານເກົ່າເກີນໄປ."
+  },
+  "firmware-outdated-content2": {
+    "defaultMessage": "ທ່ານຕ້ອງ <link>ອັບເດດ firmware ຂອງທ່ານ</link> ກ່ອນທີ່ຈະສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ນີ້ໄດ້."
+  },
+  "firmware-outdated-heading": {
+    "defaultMessage": "ຕ້ອງອັບເດດກ່ອນໃຊ້ງານ"
+  },
+  "first-lessons-with-microbit-createai-resource-title": {
+    "defaultMessage": "ບົດຮຽນທຳອິດ"
+  },
+  "go-action": {
+    "defaultMessage": "ໄປ"
+  },
+  "graph-color-scheme": {
+    "defaultMessage": "ຊຸດສີຂອງກຣາຟ"
+  },
+  "graph-color-scheme-color-blind-1": {
+    "defaultMessage": "ທາງເລືອກສຳລັບຜູ້ຕາບອດສີ 1"
+  },
+  "graph-color-scheme-color-blind-2": {
+    "defaultMessage": "ທາງເລືອກສຳລັບຜູ້ຕາບອດສີ 2"
+  },
+  "graph-color-scheme-default": {
+    "defaultMessage": "ຄ່າເລີ່ມຕົ້ນ (ສີແດງ, ສີຟ້າ, ສີຂຽວ)"
+  },
+  "graph-line-scheme": {
+    "defaultMessage": "ຮູບແບບເສັ້ນກຣາຟ"
+  },
+  "graph-line-scheme-accessible": {
+    "defaultMessage": "ເສັ້ນທີ່ເຂົ້າເຖິງງ່າຍ (ເສັ້ນທຶບ, ເສັ້ນປະ, ຈຸດ)"
+  },
+  "graph-line-scheme-solid": {
+    "defaultMessage": "ເສັ້ນທຶບ"
+  },
+  "graph-line-weight": {
+    "defaultMessage": "ຄວາມໜາຂອງເສັ້ນກຣາຟ"
+  },
+  "graph-line-weight-default": {
+    "defaultMessage": "ຄ່າເລີ່ມຕົ້ນ"
+  },
+  "graph-line-weight-thick": {
+    "defaultMessage": "ໜາ"
+  },
+  "graph-preview": {
+    "defaultMessage": "ເບິ່ງຕົວຢ່າງກຣາຟ"
+  },
+  "help-label": {
+    "defaultMessage": "ຊ່ວຍເຫຼືອ"
+  },
+  "help-resources-row-title": {
+    "defaultMessage": "ຊ່ວຍເຫຼືອ"
+  },
+  "help-support": {
+    "defaultMessage": "ຊ່ວຍເຫຼືອ ແລະ ສະໜັບສະໜູນ"
+  },
+  "home-action": {
+    "defaultMessage": "ໜ້າຫຼັກ"
+  },
+  "homepage": {
+    "defaultMessage": "ໜ້າຫຼັກ"
+  },
+  "homepage-banner-heading": {
+    "defaultMessage": "ໃໝ່ກັບ {appName} ບໍ?"
+  },
+  "homepage-banner-subtitle": {
+    "defaultMessage": "ການຮຽນຮູ້ເຄື່ອງຈັກດ້ວຍການເຄື່ອນໄຫວ ແລະ micro:bit"
+  },
+  "import-data-samples-action": {
+    "defaultMessage": "ນຳເຂົ້າຕົວຢ່າງຂໍ້ມູນ"
+  },
+  "import-error-dialog-content": {
+    "defaultMessage": "ໄຟລ໌ MakeCode ແບບ .hex ຫຼື ໄຟລ໌ຕົວຢ່າງຂໍ້ມູນ (.json) ເທົ່ານັ້ນທີ່ {appNameFull} ສາມາດເປີດໄດ້."
+  },
+  "import-error-dialog-title": {
+    "defaultMessage": "ປະເພດໄຟລ໌ບໍ່ຮອງຮັບ"
+  },
+  "import-file-action": {
+    "defaultMessage": "ນຳເຂົ້າ"
+  },
+  "incompatible-device-body-alt": {
+    "defaultMessage": "ກັບຄືນໄປເພື່ອເລືອກ micro:bit ອື່ນ ຫຼື <link>ບັນທຶກໄຟລ໌ໂປຣເຈັກ hex</link> ເພື່ອສາມາດດາວໂຫຼດໃສ່ micro:bit V2 ໃນພາຍຫຼັງໄດ້."
+  },
+  "incompatible-device-body1": {
+    "defaultMessage": "ສືບຕໍ່ໄປທີ່ MakeCode ເພື່ອແກ້ໄຂໂປຣແກຣມ. ຈາກນັ້ນທ່ານສາມາດບັນທຶກໄຟລ໌ໂປຣເຈັກ hex ເພື່ອນຳໄປດາວໂຫຼດໃສ່ micro:bit V2 ໄດ້."
+  },
+  "incompatible-device-body2": {
+    "defaultMessage": "ອີກທາງເລືອກໜຶ່ງ, <link>ບັນທຶກໄຟລ໌ໂຄງການ hex</link> ໂດຍບໍ່ຕ້ອງໃຊ້ MakeCode."
+  },
+  "incompatible-device-heading": {
+    "defaultMessage": "ອຸປະກອນບໍ່ຮອງຮັບ"
+  },
+  "incompatible-device-subtitle": {
+    "defaultMessage": "ທ່ານກຳລັງໃຊ້ micro:bit V1, ແຕ່ໂຄງການການຮຽນຮູ້ເຄື່ອງຈັກຕ້ອງໃຊ້ຕົວປະມວນຜົນທີ່ໄວກວ່າໃນ micro:bit V2. <link>ຮຽນຮູ້ເພີ່ມເຕີມກ່ຽວກັບລຸ້ນ micro:bit</link>"
+  },
+  "insufficient-data-body": {
+    "defaultMessage": "ທ່ານຕ້ອງມີຕົວຢ່າງຂໍ້ມູນຢ່າງນ້ອຍ 3 ອັນ ສຳລັບ 2 ການກະທຳ ເພື່ອຝຶກໂມເດວໄດ້."
+  },
+  "insufficient-data-title": {
+    "defaultMessage": "ທ່ານມີຂໍ້ມູນບໍ່ພຽງພໍ"
+  },
+  "language": {
+    "defaultMessage": "ພາສາ"
+  },
+  "learn-about-firewall-requirements-action": {
+    "defaultMessage": "ຮຽນຮູ້ກ່ຽວກັບຄວາມຕ້ອງການຂອງ firewall"
+  },
+  "learn-more-action": {
+    "defaultMessage": "ຮຽນຮູ້ເພີ່ມເຕີມ"
+  },
+  "led-icon-option-angry": {
+    "defaultMessage": "ໂມໂຫ"
+  },
+  "led-icon-option-asleep": {
+    "defaultMessage": "ນອນຫຼັບ"
+  },
+  "led-icon-option-butterfly": {
+    "defaultMessage": "ຜີເສື້ອ"
+  },
+  "led-icon-option-chessboard": {
+    "defaultMessage": "ກະດານໝາກເສິກ"
+  },
+  "led-icon-option-confused": {
+    "defaultMessage": "ສັບສົນ"
+  },
+  "led-icon-option-cow": {
+    "defaultMessage": "ງົວ"
+  },
+  "led-icon-option-diamond": {
+    "defaultMessage": "ເພັດ"
+  },
+  "led-icon-option-duck": {
+    "defaultMessage": "ເປັດ"
+  },
+  "led-icon-option-eighthnote": {
+    "defaultMessage": "ໂນດຕົວທີ່ແປດ"
+  },
+  "led-icon-option-fabulous": {
+    "defaultMessage": "ດີເລີດຫຼາຍ"
+  },
+  "led-icon-option-ghost": {
+    "defaultMessage": "ຜີ"
+  },
+  "led-icon-option-giraffe": {
+    "defaultMessage": "ຍີຣາຟ"
+  },
+  "led-icon-option-happy": {
+    "defaultMessage": "ມີຄວາມສຸກ"
+  },
+  "led-icon-option-heart": {
+    "defaultMessage": "ຫົວໃຈ"
+  },
+  "led-icon-option-house": {
+    "defaultMessage": "ເຮືອນ"
+  },
+  "led-icon-option-lefttriangle": {
+    "defaultMessage": "ສາມຫຼ່ຽມທາງຊ້າຍ"
+  },
+  "led-icon-option-meh": {
+    "defaultMessage": "ບໍ່ຄ່ອຍສົນໃຈ"
+  },
+  "led-icon-option-no": {
+    "defaultMessage": "ບໍ່ໄດ້"
+  },
+  "led-icon-option-off": {
+    "defaultMessage": "ປິດ"
+  },
+  "led-icon-option-pitchfork": {
+    "defaultMessage": "ໂກຍ"
+  },
+  "led-icon-option-quarternote": {
+    "defaultMessage": "ໂນດໄຕມາດ"
+  },
+  "led-icon-option-rabbit": {
+    "defaultMessage": "ກະຕ່າຍ"
+  },
+  "led-icon-option-rollerskate": {
+    "defaultMessage": "ລໍ້ສະເກັດ"
+  },
+  "led-icon-option-sad": {
+    "defaultMessage": "ເສົ້າ"
+  },
+  "led-icon-option-scissors": {
+    "defaultMessage": "ມີດຕັດ"
+  },
+  "led-icon-option-silly": {
+    "defaultMessage": "ຂີ້ຫຼິ້ນ"
+  },
+  "led-icon-option-skull": {
+    "defaultMessage": "ກະໂຫຼກ"
+  },
+  "led-icon-option-smalldiamond": {
+    "defaultMessage": "ເພັດນ້ອຍ"
+  },
+  "led-icon-option-smallheart": {
+    "defaultMessage": "ຫົວໃຈນ້ອຍ"
+  },
+  "led-icon-option-smallsquare": {
+    "defaultMessage": "ສີ່ຫຼ່ຽມນ້ອຍ"
+  },
+  "led-icon-option-snake": {
+    "defaultMessage": "ງູ"
+  },
+  "led-icon-option-square": {
+    "defaultMessage": "ສີ່ຫຼ່ຽມ"
+  },
+  "led-icon-option-stickfigure": {
+    "defaultMessage": "ຮູບຄົນແບບຂີດ"
+  },
+  "led-icon-option-surprised": {
+    "defaultMessage": "ຕົກໃຈ"
+  },
+  "led-icon-option-sword": {
+    "defaultMessage": "ດາບ"
+  },
+  "led-icon-option-target": {
+    "defaultMessage": "ເປົ້າໝາຍ"
+  },
+  "led-icon-option-tortoise": {
+    "defaultMessage": "ເຕົ່າ"
+  },
+  "led-icon-option-triangle": {
+    "defaultMessage": "ສາມຫຼ່ຽມ"
+  },
+  "led-icon-option-tshirt": {
+    "defaultMessage": "ເສື້ອຍືດ"
+  },
+  "led-icon-option-umbrella": {
+    "defaultMessage": "ຮົ່ມ"
+  },
+  "led-icon-option-yes": {
+    "defaultMessage": "ແມ່ນແລ້ວ"
+  },
+  "live-data-graph": {
+    "defaultMessage": "ກຣາຟຂໍ້ມູນສົດ"
+  },
+  "live-graph": {
+    "defaultMessage": "ກຣາຟສົດ"
+  },
+  "live-graph-tooltip": {
+    "defaultMessage": "ກຣາຟນີ້ສະແດງຂໍ້ມູນການເຄື່ອນໄຫວຈາກເຊັນເຊີແອັກເຊເລໂຣເມັດ micro:bit's ໃນເວລາຈິງ. ລອງເຄື່ອນອຸປະກອນເກັບຂໍ້ມູນ micro:bit ຂອງທ່ານເພື່ອເບິ່ງແກນ X, Y ແລະ Z ປ່ຽນແປງ. ເສັ້ນສີແຕ່ລະເສັ້ນແທນທິດທາງທີ່ແຕກຕ່າງ (ມິຕິ) ທີ່ທ່ານກຳລັງຍ້າຍອຸປະກອນ micro:bit ຢູ່."
+  },
+  "live-graph-tooltip-aria": {
+    "defaultMessage": "ຄຳແນະນຳກຣາຟສົດ"
+  },
+  "loading": {
+    "defaultMessage": "ກຳລັງໂຫຼດ"
+  },
+  "location-disabled-body": {
+    "defaultMessage": "ຕ້ອງເປີດບໍລິການຕຳແໜ່ງ ເພື່ອໃຊ້ Bluetooth ໃນອຸປະກອນນີ້. ກະລຸນາເປີດບໍລິການຕຳແໜ່ງ (Location Services) ໃນ<link>Settings</link> ແລ້ວລອງອີກຄັ້ງ."
+  },
+  "location-disabled-heading": {
+    "defaultMessage": "ຈຳເປັນຕ້ອງເປີດບໍລິການຕຳແໜ່ງ"
+  },
+  "main-menu": {
+    "defaultMessage": "ເມນູຫຼັກ"
+  },
+  "makecode-back-alt": {
+    "defaultMessage": "ໄອຄອນລູກສອນຊ້າຍສຳລັບກັບຄືນໃນ MakeCode"
+  },
+  "makecode-block-alt-prefix": {
+    "defaultMessage": "ບລັອກ MakeCode:"
+  },
+  "makecode-block-show-icon": {
+    "defaultMessage": "ສະແດງໄອຄອນ"
+  },
+  "makecode-load-error-dialog-body": {
+    "defaultMessage": "{appNameFull} ບໍ່ສາມາດໂຫຼດ MakeCode ໄດ້. ກະລຸນາກວດສອບການເຊື່ອມຕໍ່ອິນເຕີເນັດ, ໂຫຼດໜ້າໃໝ່ ແລ້ວລອງອີກຄັ້ງ."
+  },
+  "makecode-load-error-dialog-title": {
+    "defaultMessage": "ບໍ່ສາມາດໂຫຼດ Microsoft MakeCode ໄດ້"
+  },
+  "microbit-name-label": {
+    "defaultMessage": "ຊື່ micro:bit: {name}"
+  },
+  "microbit-not-connected": {
+    "defaultMessage": "micro:bit ຂອງທ່ານຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່"
+  },
+  "ml.onStart|block": {
+    "defaultMessage": "ໃນ ML ເມື່ອ $event ເລີ່ມຕົ້ນ"
+  },
+  "more-edit-in-makecode-options": {
+    "defaultMessage": "ຕົວເລືອກແກ້ໄຂເພີ່ມເຕີມໃນ MakeCode"
+  },
+  "move-hint": {
+    "defaultMessage": "ເຄື່ອນ micro:bit ເພື່ອສຳຫຼວດວ່າການກະທຳຕ່າງໆປ່ຽນແປງກຣາຟແນວໃດ"
+  },
+  "my-projects-row-title": {
+    "defaultMessage": "ໂຄງການຂອງຂ້ອຍ"
+  },
+  "name-action-hint": {
+    "defaultMessage": "ຕັ້ງຊື່ການກະທຳທີ່ທ່ານຕ້ອງການໃຫ້ CreateAI ຈຳແນກ ເຊັ່ນ: ‘ໂບກມື’ ຫຼື ‘ກະໂດດ’"
+  },
+  "name-text": {
+    "defaultMessage": "ຊື່"
+  },
+  "name-used-when": {
+    "defaultMessage": "ຊື່ນີ້ຈະຖືກໃຊ້ເມື່ອທ່ານບັນທຶກໄຟລ໌."
+  },
+  "native-bluetooth-error-body": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ກັບ micro:bit ລົ້ມເຫຼວ."
+  },
+  "native-bluetooth-error-check": {
+    "defaultMessage": "ກະລຸນາກວດສອບວ່າ:"
+  },
+  "native-bluetooth-error-check-distance": {
+    "defaultMessage": "micro:bit ຢູ່ໃກ້ກັບອຸປະກອນນີ້"
+  },
+  "native-bluetooth-error-check-mode": {
+    "defaultMessage": "micro:bit ຢູ່ໃນໂໝດ Bluetooth (ສະແດງຮູບແບບການຈັບຄູ່)"
+  },
+  "native-bluetooth-error-check-pattern": {
+    "defaultMessage": "ຮູບແບບທີ່ທ່ານໃສ່ຖືກຕ້ອງແລ້ວ"
+  },
+  "native-bluetooth-error-forget-device": {
+    "defaultMessage": "ກະລຸນາລຶບອຸປະກອນນີ້ອອກຈາກການຕັ້ງຄ່າ Bluetooth ຂອງທ່ານ ແລ້ວລອງອີກຄັ້ງ"
+  },
+  "native-bluetooth-error-forget-device-step-1": {
+    "defaultMessage": "ໄປທີ່ Bluetooth ໃນແອັບ Settings"
+  },
+  "native-bluetooth-error-forget-device-step-2": {
+    "defaultMessage": "ກົດ <infoIcon>ຂໍ້ມູນ</infoIcon> ໄອຄອນຂໍ້ມູນ ທີ່ຢູ່ຂ້າງອຸປະກອນ BBC micro:bit"
+  },
+  "native-bluetooth-error-forget-device-step-3": {
+    "defaultMessage": "ແຕະ ‘ລືມອຸປະກອນນີ້’"
+  },
+  "native-bluetooth-error-forget-device-step-4": {
+    "defaultMessage": "ກັບຄືນໄປທີ່ແອັບນີ້ເພື່ອລອງໃໝ່ອີກຄັ້ງ"
+  },
+  "native-bluetooth-error-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ໄດ້"
+  },
+  "new-project-setup-title": {
+    "defaultMessage": "ການຕັ້ງຄ່າໂຄງການໃໝ່"
+  },
+  "newpage-new-project-title": {
+    "defaultMessage": "ໂຄງການໃໝ່"
+  },
+  "next-action": {
+    "defaultMessage": "ຕໍ່ໄປ"
+  },
+  "no-projects": {
+    "defaultMessage": "ບໍ່ມີໂຄງການໃຫ້ສະແດງ"
+  },
+  "not-create-ai-hex-import-dialog-content": {
+    "defaultMessage": "ໂຄງການນີ້ບໍ່ມີຕົວຢ່າງຂໍ້ມູນ, ດັ່ງນັ້ນ ໄດ້ເປີດແຕ່ໂຄດເທົ່ານັ້ນ. ທ່ານຈຳເປັນຕ້ອງຝຶກໂມເດວກ່ອນ ເພື່ອຈະໃຊ້ໂຄດນີ້ໄດ້."
+  },
+  "not-create-ai-hex-import-dialog-title": {
+    "defaultMessage": "ໂຄງການ MakeCode ຂອງທ່ານໄດ້ຖືກນຳເຂົ້າແລ້ວ"
+  },
+  "open-file-dropped": {
+    "defaultMessage": "ເປີດໄຟລ໌ເມື່ອຖືກວາງ"
+  },
+  "open-shared-project-action": {
+    "defaultMessage": "ເປີດໂຄງການ"
+  },
+  "open-shared-project-blocks-preview-description": {
+    "defaultMessage": "ຕົວຢ່າງການເບິ່ງໂຄດ MakeCode ທີ່ຢູ່ໃນໂຄງການນີ້."
+  },
+  "open-shared-project-data-preview-description": {
+    "defaultMessage": "ຕົວຢ່າງການເບິ່ງການກະທຳ ແລະ ຂໍ້ມູນທີ່ຢູ່ໃນໂຄງການນີ້."
+  },
+  "open-shared-project-description": {
+    "defaultMessage": "ນີ້ແມ່ນໂຄງການທີ່ແບ່ງປັນຈາກ Microsoft MakeCode ທີ່ສາມາດໃຊ້ກັບ CreateAI ໄດ້."
+  },
+  "open-shared-project-error-description": {
+    "defaultMessage": "ກວດສອບວ່າລິ້ງທີ່ທ່ານກົດເຂົ້າມາຖືກຕ້ອງຫຼືບໍ່ ແລະກວດວ່າທ່ານເຊື່ອມຕໍ່ອິນເທີເນັດຢູ່ກ່ອນຈະລອງໃໝ່ອີກຄັ້ງ."
+  },
+  "open-shared-project-title": {
+    "defaultMessage": "ເປີດໂຄງການ CreateAI ທີ່ຖືກແບ່ງປັນ"
+  },
+  "other-tabs-body1": {
+    "defaultMessage": "ມີຂະບວນການອື່ນກຳລັງເຊື່ອມກັບອຸປະກອນນີ້ຢູ່."
+  },
+  "other-tabs-body2": {
+    "defaultMessage": "ປິດແທັບອື່ນໆທີ່ອາດກຳລັງໃຊ້ WebUSB (ເຊັ່ນ: MakeCode, Python Editor, {appNameShort}) ຫຼື ຖອດສາຍ micro:bit ແລ້ວຕໍ່ໃໝ່ ກ່ອນລອງອີກຄັ້ງ."
+  },
+  "other-tabs-heading": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ຜ່ານ WebUSB"
+  },
+  "privacy": {
+    "defaultMessage": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ"
+  },
+  "project-ideas-row-title": {
+    "defaultMessage": "ໄອເດຍໂຄງການ"
+  },
+  "project-label": {
+    "defaultMessage": "ໂຄງການ"
+  },
+  "project-loaded": {
+    "defaultMessage": "ໂຄງການຖືກໂຫຼດແລ້ວ"
+  },
+  "project-name-text": {
+    "defaultMessage": "ຊື່ໂຄງການ"
+  },
+  "project-name-tooltip": {
+    "defaultMessage": "ຄລິກເພື່ອແກ້ໄຂຊື່ໂຄງການ"
+  },
+  "project-storage-tooltip": {
+    "defaultMessage": "ຂໍ້ມູນຂອງທ່ານຖືກບັນທຶກໄວ້ໃນບຣາວເຊີນີ້ໃນອຸປະກອນນີ້. ການລຶບຄຸກກີ້ ຫຼື ຂໍ້ມູນເວັບໄຊທ໌ຂອງບຣາວເຊີຈະເຮັດໃຫ້ຂໍ້ມູນນີ້ຖືກລຶບໄປນຳ. ມັນອາດຈະຖືກລຶບອອກອັດຕະໂນມັດໂດຍບຣາວເຊີ ຖ້າອຸປະກອນຂອງທ່ານມີພື້ນທີ່ຈັດເກັບເຫຼືອນ້ອຍລົງ.\n"
+  },
+  "projects-page-title": {
+    "defaultMessage": "ໂຄງການທັງໝົດ"
+  },
+  "radio-link-microbit": {
+    "defaultMessage": "ລິ້ງວິທະຍຸຂອງ micro:bit"
+  },
+  "radio-link-microbit-label": {
+    "defaultMessage": "ແຜນວາດສະແດງລິ້ງວິທະຍຸ micro:bit ທີ່ຖືກເຊື່ອມຕໍ່ກັບຄອມພິວເຕີ"
+  },
+  "recognition-point-label": {
+    "defaultMessage": "ຈຸດການຮັບຮູ້:"
+  },
+  "reconnect-action": {
+    "defaultMessage": "ເຊື່ອມຕໍ່ໃໝ່"
+  },
+  "reconnect-failed-bluetooth-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບການເກັບຂໍ້ມູນໄດ້ໃໝ່"
+  },
+  "reconnect-failed-bluetooth1": {
+    "defaultMessage": "ບໍ່ສາມາດກູ້ການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນໄດ້ອີກຄັ້ງ."
+  },
+  "reconnect-failed-bridge-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ micro:bit ໄດ້ໃໝ່"
+  },
+  "reconnect-failed-bridge1": {
+    "defaultMessage": "ບໍ່ສາມາດກູ້ການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ເຊື່ອມກັບຄອມພິວເຕີຂອງທ່ານໄດ້ອີກຄັ້ງ."
+  },
+  "reconnect-failed-native-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບການເກັບຂໍ້ມູນໄດ້ໃໝ່"
+  },
+  "reconnect-failed-radio-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ micro:bits ໄດ້ໃໝ່"
+  },
+  "reconnect-failed-remote-heading": {
+    "defaultMessage": "ບໍ່ສາມາດເຊື່ອມຕໍ່ກັບ micro:bit ສຳລັບການເກັບຂໍ້ມູນໄດ້ໃໝ່"
+  },
+  "reconnect-failed-remote1": {
+    "defaultMessage": "ບໍ່ສາມາດກູ້ການເຊື່ອມຕໍ່ກັບ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນໄດ້ອີກຄັ້ງ."
+  },
+  "reconnect-failed-subtitle": {
+    "defaultMessage": "ກະລຸນາປະຕິບັດຕາມຄຳແນະນຳເຫຼົ່ານີ້ເພື່ອເລີ່ມຂັ້ນຕອນການເຊື່ອມຕໍ່ໃໝ່."
+  },
+  "reconnecting": {
+    "defaultMessage": "ກຳລັງເຊື່ອມຕໍ່ຄືນ…"
+  },
+  "record-action": {
+    "defaultMessage": "ບັນທຶກ"
+  },
+  "record-action-aria": {
+    "defaultMessage": "ບັນທຶກຂໍ້ມູນສຳລັບການກະທຳ \"{action}\""
+  },
+  "record-hint": {
+    "defaultMessage": "ກົດບັນທຶກ ເພື່ອເກັບຕົວຢ່າງຂໍ້ມູນການເຄື່ອນໄຫວ."
+  },
+  "record-hint-button-b": {
+    "defaultMessage": "ກົດບັນທຶກ <mark>ຫຼື</mark> ປຸ່ມ B ຢູ່ micro:bit ເພື່ອເກັບຕົວຢ່າງຂໍ້ມູນການເຄື່ອນໄຫວ."
+  },
+  "record-more-hint": {
+    "defaultMessage": "ບັນທຶກຢ່າງນ້ອຍ {numSamples, plural, one {{numSamples} ຕົວຢ່າງຂໍ້ມູນເພີ່ມ} other {{numSamples} ຕົວຢ່າງຂໍ້ມູນເພີ່ມ}}"
+  },
+  "record-more-hint-label": {
+    "defaultMessage": "ບັນທຶກຢ່າງນ້ອຍ {numSamples, plural, one {{numSamples} ຕົວຢ່າງຂໍ້ມູນເພີ່ມ} other {{numSamples} ຕົວຢ່າງຂໍ້ມູນເພີ່ມ}} ສຳລັບ {actionName}"
+  },
+  "record-samples": {
+    "defaultMessage": "ບັນທຶກ {numSamples} ຕົວຢ່າງ"
+  },
+  "record-samples-help": {
+    "defaultMessage": "ແຕ່ລະຕົວຢ່າງມີການນັບຖອຍຫຼັງຂອງຕົວເອງ"
+  },
+  "record-seconds": {
+    "defaultMessage": "ບັນທຶກເປັນເວລາ {numSeconds} ວິນາທີ"
+  },
+  "record-seconds-help": {
+    "defaultMessage": "ເຄື່ອນໄຫວຢ່າງຕໍ່ເນື່ອງເພື່ອຮັບເອົາ {numSamples} ຕົວຢ່າງ"
+  },
+  "recording": {
+    "defaultMessage": "ກຳລັງບັນທຶກ"
+  },
+  "recording-complete": {
+    "defaultMessage": "ສຳເລັດແລ້ວ"
+  },
+  "recording-data-for": {
+    "defaultMessage": "ບັນທຶກຂໍ້ມູນສຳລັບການກະທຳ \"{action}\""
+  },
+  "recording-data-for-numbered": {
+    "defaultMessage": "ບັນທຶກ {sample} ຈາກທັງໝົດ {numSamples} ສຳລັບການກະທຳ \"{action}\""
+  },
+  "recording-fingerprint-label": {
+    "defaultMessage": "ຮູບສະແດງແຜນທີ່ຄວາມຮ້ອນ (heatmap) ທີ່ສະແດງຄຸນສົມບັດຂໍ້ມູນມາດວັດການເລັ່ງ x, y, z ຂອງ micro:bit ສຳລັບການບັນທຶກໜຶ່ງຄັ້ງ"
+  },
+  "recording-graph-label": {
+    "defaultMessage": "ກຣາຟທີ່ສະແດງຂໍ້ມູນມາດວັດການເລັ່ງ x, y, z ຈາກ micro:bit ສຳລັບການບັນທຶກດຽວ"
+  },
+  "recording-options-aria": {
+    "defaultMessage": "ຕົວເລືອກການບັນທຶກເພີ່ມເຕີມສຳລັບການກະທຳ \"{action}\""
+  },
+  "reload-action": {
+    "defaultMessage": "ໂຫຼດໃໝ່"
+  },
+  "reset-to-bluetooth-mode-ab-subtitle": {
+    "defaultMessage": "ກົດ A + B ແລ້ວກົດ RESET ຄ້າງໄວ້. ໃຫ້ສືບຕໍ່ກົດ A + B ຄ້າງໄວ້ຈົນກວ່າໄອຄອນ Bluetooth ຈະປາກົດ."
+  },
+  "reset-to-bluetooth-mode-heading": {
+    "defaultMessage": "ຣີເຊັດໄປໂໝດ Bluetooth"
+  },
+  "reset-to-bluetooth-mode-subtitle": {
+    "defaultMessage": "ກະລຸນາກົດ RESET ສາມຄັ້ງ."
+  },
+  "reset-to-default-action": {
+    "defaultMessage": "ຣີເຊັດໄປຫາບລັອກຄ່າເລີ່ມຕົ້ນ"
+  },
+  "restore-defaults-action": {
+    "defaultMessage": "ກູ້ຄືນຄ່າເລີ່ມຕົ້ນສຳລັບການຕັ້ງຄ່າທັງໝົດ"
+  },
+  "restore-defaults-confirm-action": {
+    "defaultMessage": "ກູ້ຄືນຄ່າເລີ່ມຕົ້ນ"
+  },
+  "restore-defaults-confirm-body": {
+    "defaultMessage": "ທ່ານແນ່ໃຈບໍວ່າຕ້ອງການກູ້ຄືນຄ່າເລີ່ມຕົ້ນຂອງການຕັ້ງຄ່າທັງໝົດ?"
+  },
+  "restore-defaults-confirm-heading": {
+    "defaultMessage": "ກູ້ຄືນການຕັ້ງຄ່າເລີ່ມຕົ້ນ"
+  },
+  "restore-defaults-helper": {
+    "defaultMessage": "ເນື້ອຫາຊ່ວຍເຫຼືອທີ່ເຄີຍຖືກປິດໄວ້ອາດຈະຖືກສະແດງອີກຄັ້ງ."
+  },
+  "save-action": {
+    "defaultMessage": "ບັນທຶກ"
+  },
+  "save-hex-dialog-heading": {
+    "defaultMessage": "ບັນທຶກໂຄງການເປັນໄຟລ໌ hex"
+  },
+  "save-hex-dialog-message1": {
+    "defaultMessage": "ການດາວໂຫຼດນີ້ມີການກະທຳຂອງທ່ານ, ຕົວຢ່າງຂໍ້ມູນ ແລະ ໂຄງການ MakeCode ຂອງທ່ານ. ເປີດມັນໃນ {appNameFull} ເພື່ອສືບຕໍ່ເຮັດວຽກ."
+  },
+  "save-hex-dialog-message2": {
+    "defaultMessage": "ທ່ານຍັງສາມາດເປີດມັນດ້ວຍ Microsoft MakeCode ໄດ້ ຖ້າທ່ານບໍ່ຈຳເປັນຕ້ອງແກ້ໄຂການກະທຳ ແລະ ຕົວຢ່າງຂໍ້ມູນ."
+  },
+  "save-to-files-action": {
+    "defaultMessage": "ບັນທຶກໄປທີ່ໄຟລ໌"
+  },
+  "saving-dataset-toast-title": {
+    "defaultMessage": "ຕົວຢ່າງຂໍ້ມູນຂອງທ່ານໄດ້ຖືກດາວໂຫຼດແລ້ວ"
+  },
+  "saving-description": {
+    "defaultMessage": "ການດາວໂຫຼດຂອງທ່ານຈະພ້ອມໃຊ້ໃນໄວໆນີ້."
+  },
+  "saving-title": {
+    "defaultMessage": "ກຳລັງບັນທຶກ…"
+  },
+  "saving-toast-title": {
+    "defaultMessage": "ໄຟລ໌ hex ຂອງທ່ານໄດ້ຖືກດາວໂຫຼດແລ້ວ"
+  },
+  "select-icon-action-aria": {
+    "defaultMessage": "ເລືອກໄອຄອນສຳລັບການກະທຳ \"{action}\""
+  },
+  "select-icon-action-untitled-aria": {
+    "defaultMessage": "ເລືອກໄອຄອນສຳລັບການກະທຳທີ່ຍັງບໍ່ມີຊື່"
+  },
+  "select-icon-option-action-aria": {
+    "defaultMessage": "ເລືອກໄອຄອນ “{iconName}”"
+  },
+  "settings": {
+    "defaultMessage": "ການຕັ້ງຄ່າ"
+  },
+  "settings-menu-action": {
+    "defaultMessage": "ເມນູການກະທຳການຕັ້ງຄ່າ"
+  },
+  "share-action": {
+    "defaultMessage": "ແບ່ງປັນ"
+  },
+  "share-file-description": {
+    "defaultMessage": "ໂຄງການ {appNameFull}: {name}"
+  },
+  "share-hex-dialog-heading": {
+    "defaultMessage": "ແບ່ງປັນໂຄງການເປັນໄຟລ໌ hex"
+  },
+  "share-hex-dialog-message1": {
+    "defaultMessage": "ໄຟລ໌ hex ມີການກະທຳຂອງທ່ານ, ຕົວຢ່າງຂໍ້ມູນ ແລະໂຄງການ MakeCode ຂອງທ່ານ. ເປີດມັນໃນ {appNameFull} ເພື່ອສືບຕໍ່ເຮັດວຽກ."
+  },
+  "share-named-file": {
+    "defaultMessage": "ແບ່ງປັນ {name}"
+  },
+  "sharing-description": {
+    "defaultMessage": "ໂຄງການຂອງທ່ານຈະພ້ອມໃຫ້ແບ່ງປັນໃນໄວໆນີ້."
+  },
+  "sharing-title": {
+    "defaultMessage": "ກຳລັງແບ່ງປັນ…"
+  },
+  "show-graphs-checkbox-label-text": {
+    "defaultMessage": "ສະແດງກຣາຟ"
+  },
+  "simple-ai-exercise-timer-resource-title": {
+    "defaultMessage": "ໂມງຈັບເວລາອອກກຳລັງກາຍແບບ AI ງ່າຍດາຍ"
+  },
+  "skip-tour-action": {
+    "defaultMessage": "ຂ້າມການນຳທ່ຽວ"
+  },
+  "software-versions": {
+    "defaultMessage": "ເວີຊັນຂອງຊອບແວ"
+  },
+  "start-training-action": {
+    "defaultMessage": "ເລີ່ມຝຶກອົບຮົມ"
+  },
+  "steps-code": {
+    "defaultMessage": "ຂຽນໂຄດ"
+  },
+  "steps-collect-data": {
+    "defaultMessage": "ເກັບຂໍ້ມູນ"
+  },
+  "steps-improve": {
+    "defaultMessage": "ປັບປຸງ"
+  },
+  "steps-test-model": {
+    "defaultMessage": "ທົດສອບໂມເດວ"
+  },
+  "steps-train": {
+    "defaultMessage": "ຝຶກ"
+  },
+  "stop-recording-action": {
+    "defaultMessage": "ຢຸດການບັນທຶກ"
+  },
+  "storage-error-device-other": {
+    "defaultMessage": "ບັນທຶກໂຄງການຂອງທ່ານໄປຍັງພື້ນທີ່ເກັບຂໍ້ມູນອຸປະກອນບໍ່ສຳເລັດ"
+  },
+  "storage-error-other": {
+    "defaultMessage": "ບັນທຶກໂຄງການຂອງທ່ານໄປຍັງພື້ນທີ່ເກັບຂໍ້ມູນໃນບຣາວເຊີບໍ່ສຳເລັດ"
+  },
+  "storage-error-quota-description": {
+    "defaultMessage": "ການແກ້ໄຂໂຄງການຂອງທ່ານອາດຈະບໍ່ຖືກບັນທຶກ."
+  },
+  "storage-error-quota-title": {
+    "defaultMessage": "ພື້ນທີ່ເກັບຂໍ້ມູນໃນບຣາວເຊີເຕັມແລ້ວ"
+  },
+  "teacher-resources-row-title": {
+    "defaultMessage": "ຊັບພະຍາກອນສຳລັບຄູ"
+  },
+  "terms": {
+    "defaultMessage": "ເງື່ອນໄຂການໃຊ້ງານ"
+  },
+  "testing-model-actions-region": {
+    "defaultMessage": "ແຖບເຄື່ອງມືການທົດສອບໂມເດວ"
+  },
+  "testing-model-title": {
+    "defaultMessage": "ການທົດສອບໂມເດວ"
+  },
+  "third-party-content-description": {
+    "defaultMessage": "ໂຄງການນີ້ຖືກສະໜອງໂດຍຜູ້ໃຊ້ ແລະ ບໍ່ໄດ້ຮັບການຮັບຮອງໂດຍ Microsoft ຫຼື Micro:bit Educational Foundation. ເຂົ້າໄປທີ່ <link>ໂຄງການທີ່ແບ່ງປັນຂອງ MakeCode</link> ເພື່ອລາຍງານການໃຊ້ງານທີ່ບໍ່ເໝາະສົມກັບ Microsoft MakeCode ຖ້າທ່ານຄິດວ່າມັນບໍ່ເໝາະສົມ."
+  },
+  "tour-action": {
+    "defaultMessage": "ການນຳທ່ຽວ"
+  },
+  "tour-collect-addActions-content": {
+    "defaultMessage": "ຕັດສິນໃຈວ່າ ການກະທຳອື່ນໆຂອງທ່ານຈະເປັນຫຍັງ ແລະ ຈະຕັ້ງຊື່ມັນວ່າຫຍັງ. ທ່ານຈຳເປັນຕ້ອງມີຢ່າງນ້ອຍ 2 ການກະທຳ ແລະ 3 ຕົວຢ່າງຂໍ້ມູນ ເພື່ອຝຶກໂມເດວ. ຕົວຢ່າງຂໍ້ມູນຂອງທ່ານຖືກເກັບໄວ້ໃນຄອມພິວເຕີຂອງທ່ານເທົ່ານັ້ນ ແລະ ບໍ່ຖືກສົ່ງໄປຫາຜູ້ອື່ນໃດໆ."
+  },
+  "tour-collect-addActions-title": {
+    "defaultMessage": "ເພີ່ມການກະທຳເພີ່ມເຕີມ"
+  },
+  "tour-collect-afterFirst-content": {
+    "defaultMessage": "ເພື່ອຝຶກໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກ ທ່ານຈຳເປັນຕ້ອງມີຢ່າງນ້ອຍ 3 ຕົວຢ່າງຂໍ້ມູນ ສຳລັບ 2 ການກະທຳທີ່ແຕກຕ່າງກັນ."
+  },
+  "tour-collect-afterFirst-title": {
+    "defaultMessage": "ທ່ານໄດ້ບັນທຶກຕົວຢ່າງທຳອິດແລ້ວ {recordingCount, plural, one {ຕົວຢ່າງ} other {ຕົວຢ່າງ}}!"
+  },
+  "tour-collect-collectMore-explanation-content": {
+    "defaultMessage": "ການເກັບຕົວຢ່າງເພີ່ມເຕີມຈະຊ່ວຍໃຫ້ໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກມີຄວາມແມ່ນຍຳດີຂຶ້ນ."
+  },
+  "tour-collect-collectMore-hasRecordings-content": {
+    "defaultMessage": "ບັນທຶກຕົວຢ່າງຂໍ້ມູນສຳລັບການກະທຳຂອງທ່ານ."
+  },
+  "tour-collect-collectMore-noRecordings-content": {
+    "defaultMessage": "ບັນທຶກຕົວຢ່າງເພີ່ມເຕີມສຳລັບການກະທຳນີ້."
+  },
+  "tour-collect-collectMore-title": {
+    "defaultMessage": "ເກັບຕົວຢ່າງຂໍ້ມູນເພີ່ມເຕີມ"
+  },
+  "tour-collect-trainModel-content": {
+    "defaultMessage": "ເມື່ອທ່ານເກັບຕົວຢ່າງຂໍ້ມູນພຽງພໍແລ້ວ ທ່ານສາມາດຝຶກໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກໄດ້. ທ່ານສາມາດກັບມາພາຍຫຼັງເພື່ອລຶບ ຫຼື ເພີ່ມຂໍ້ມູນ ແລະ ຝຶກໃໝ່ເພື່ອໃຫ້ໂມເດວມີຄວາມເຊື່ອຖືໄດ້ຫຼາຍຂຶ້ນ."
+  },
+  "tour-dataSamples-actions-common-content": {
+    "defaultMessage": "ການກະທຳ ແມ່ນປະເພດການເຄື່ອນໄຫວທີ່ທ່ານຕ້ອງການໃຫ້ໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກຈຳແນກ ເຊັ່ນ: ‘ໂບກມື’ ຫຼື ‘ຕົບມື’."
+  },
+  "tour-dataSamples-actions-noRecordings-content": {
+    "defaultMessage": "ຕັດສິນໃຈວ່າ ການກະທຳທຳອິດຂອງທ່ານຈະເປັນຫຍັງ ຕັ້ງຊື່ມັນແລ້ວເລີ່ມບັນທຶກຕົວຢ່າງຂໍ້ມູນ."
+  },
+  "tour-dataSamples-connected-content": {
+    "defaultMessage": "ຕອນນີ້ ທ່ານສາມາດເລີ່ມເກັບຕົວຢ່າງຂໍ້ມູນ ເພື່ອຝຶກໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກ (ML) ໃຫ້ຈຳແນກການເຄື່ອນໄຫວ ຫຼື ການກະທຳທີ່ແຕກຕ່າງກັນໄດ້."
+  },
+  "tour-dataSamples-connected-title": {
+    "defaultMessage": "micro:bit ສຳລັບເກັບຂໍ້ມູນຂອງທ່ານໄດ້ເຊື່ອມຕໍ່ແລ້ວ!"
+  },
+  "tour-dataSamples-liveGraph-content": {
+    "defaultMessage": "ເສັ້ນກຣາຟສະແດງຂໍ້ມູນການເຄື່ອນໄຫວຈາກມາດວັດການເລັ່ງຂອງ micro:bit. ຍ້າຍ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນຂອງທ່ານ ແລະ ເບິ່ງວ່າກຣາຟປ່ຽນແປງແນວໃດ."
+  },
+  "tour-makecode-intro-content1": {
+    "defaultMessage": "ດາວໂຫຼດໂມເດວ ແລະ ໂຄດເພື່ອທົດສອບໂຄງການຂອງທ່ານໃນ micro:bit ໄດ້. ທ່ານຍັງສາມາດເພີ່ມບລັອກໂຄດເພີ່ມເຕີມ ເພື່ອສ້າງໂປຣແກຣມຂອງທ່ານເອງຈາກໂມເດວນີ້ໄດ້."
+  },
+  "tour-makecode-intro-content2": {
+    "defaultMessage": "ຕ້ອງການປັບປຸງໂມເດວ ML ບໍ? "
+  },
+  "tour-makecode-intro-content3": {
+    "defaultMessage": "ໃຊ້ປຸ່ມກັບຄືນຢູ່ມຸມຊ້າຍເທິງ."
+  },
+  "tour-makecode-intro-title": {
+    "defaultMessage": "Microsoft MakeCode"
+  },
+  "tour-trainModel-afterTrain-alreadyConnected-title": {
+    "defaultMessage": "ທ່ານໄດ້ຝຶກໂມເດວ ML ສຳເລັດແລ້ວ!"
+  },
+  "tour-trainModel-afterTrain-content": {
+    "defaultMessage": "ຕອນນີ້ໃຫ້ທົດສອບໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກຂອງທ່ານ. ລອງແຕ່ລະການກະທຳໂດຍການຍ້າຍ micro:bit ທີ່ໃຊ້ເກັບຂໍ້ມູນ. ໂມເດວສາມາດປະເມີນການກະທຳໄດ້ຖືກຕ້ອງບໍ?"
+  },
+  "tour-trainModel-afterTrain-delayedUntilConnected-title": {
+    "defaultMessage": "ທົດສອບໂມເດວ ML ຂອງທ່ານ"
+  },
+  "tour-trainModel-certaintyRecognition-content": {
+    "defaultMessage": "ແຜນວາດແທ່ງສະແດງຄວາມໝັ້ນໃຈຂອງໂມເດວວ່າທ່ານກຳລັງເຮັດແຕ່ລະການກະທຳໃດ. ເລື່ອນຕົວສະໄລ້ເພື່ອປັບຈຸດ ຫຼື ເກນຂອງການຮັບຮູ້.\n\n\n"
+  },
+  "tour-trainModel-certaintyRecognition-title": {
+    "defaultMessage": "ຄວາມແນ່ໃຈ ແລະ ຈຸດການຮັບຮູ້"
+  },
+  "tour-trainModel-editInMakeCode-content": {
+    "defaultMessage": "ເປີດໂຄງການຂອງທ່ານໃນ MakeCode ເພື່ອດາວໂຫຼດໂປຣແກຣມ ແລະ ໂມເດວການຮຽນຮູ້ຂອງເຄື່ອງຈັກໄປຍັງ micro:bit. ທ່ານສາມາດເພີ່ມບລັອກເພື່ອສ້າງໂປຣແກຣມຂອງທ່ານເອງໂດຍໃຊ້ໂມເດວນີ້ໄດ້."
+  },
+  "tour-trainModel-estimatedAction-content": {
+    "defaultMessage": "ການກະທຳທີ່ໂມເດວຄາດຄະເນວ່າທ່ານກຳລັງເຮັດ ຈະຖືກສະແດງຢູ່ຂ້າງລຸ່ມໄອຄອນ micro:bit ຂອງການກະທຳນັ້ນ."
+  },
+  "tour-trainModel-makeCodeBlocks-content": {
+    "defaultMessage": "ບລັອກ MakeCode ເຫຼົ່ານີ້ຈະສະແດງໄອຄອນສຳລັບແຕ່ລະການກະທຳທີ່ຖືກຈຳແນກ ເມື່ອທ່ານໂອນໂຄດ ແລະ ໂມເດວໄປຍັງ micro:bit."
+  },
+  "tour-trainModel-makeCodeBlocks-title": {
+    "defaultMessage": "ບລັອກ Microsoft MakeCode"
+  },
+  "train-description": {
+    "defaultMessage": "ໂປຣແກຣມໃນຄອມພິວເຕີຈະຄົ້ນຫາຮູບແບບ ຫຼື ຄວາມແຕກຕ່າງໃນຕົວຢ່າງຂໍ້ມູນຂອງທ່ານ ແລະນຳມາໃຊ້ເພື່ອສ້າງໂມເດວທາງຄະນິດສາດ ທີ່ເຮັດໃຫ້ {appNameFull} ສາມາດຈຳແນກການກະທຳຕ່າງໆໄດ້ ເມື່ອທ່ານຍ້າຍ micro:bit ຂອງທ່ານ."
+  },
+  "train-error-body": {
+    "defaultMessage": "ການຝຶກບໍ່ໄດ້ຜົນເປັນໂມເດວທີ່ໃຊ້ງານໄດ້. ເຫດຜົນອາດເປັນເພາະຂໍ້ມູນທີ່ໃຊ້ຝຶກ. ຖ້າຕົວຢ່າງຂໍ້ມູນຂອງແຕ່ລະການກະທຳຄ້າຍກັນເກີນໄປ ອາດເຮັດໃຫ້ມີບັນຫາໃນຂະບວນການຝຶກໄດ້."
+  },
+  "train-error-header": {
+    "defaultMessage": "ການຝຶກໂມເດວລົ້ມເຫຼວ"
+  },
+  "train-error-todo": {
+    "defaultMessage": "ກັບໄປທີ່ໜ້າ Add data ແລະ ປ່ຽນຂໍ້ມູນຂອງທ່ານ."
+  },
+  "train-header": {
+    "defaultMessage": "ກຳລັງຝຶກໂມເດວ"
+  },
+  "train-hint": {
+    "defaultMessage": "ບັນທຶກເສັດແລ້ວບໍ? <mark>ຝຶກໂມເດວ</mark>"
+  },
+  "train-hint-label": {
+    "defaultMessage": "ບັນທຶກເສັດແລ້ວບໍ? ກົດປຸ່ມ “ຝຶກໂມເດວ” ເພື່ອຝຶກໂມເດວ"
+  },
+  "train-model": {
+    "defaultMessage": "ຝຶກໂມເດວ"
+  },
+  "training-model": {
+    "defaultMessage": "ກຳລັງຝຶກໂມເດວ…"
+  },
+  "transfer-hex-alt": {
+    "defaultMessage": "ອະນິເມຊັນສະແດງການລາກໄຟລ໌ hex ຈາກໂຟນເດີຕາວໂຫຼດໄປວາງໃສ່ໄດຣຟ micro:bit ຫຼື ອຸປະກອນທີ່ສະແດງຢູ່ໃນຕົວສຳຫຼວດໄຟລ໌"
+  },
+  "transfer-hex-heading": {
+    "defaultMessage": "ໂອນໄຟລ໌ hex ທີ່ບັນທຶກໄວ້ໄປຍັງ micro:bit"
+  },
+  "transfer-hex-manual-download": {
+    "defaultMessage": "ຖ້າໄຟລ໌ບໍ່ໄດ້ດາວໂຫຼດອັດຕະໂນມັດ <link>ກະລຸນາດາວໂຫຼດໄຟລ໌ທີ່ນີ້</link>."
+  },
+  "transfer-hex-message": {
+    "defaultMessage": "ລາກໄຟລ໌ hex ຈາກໂຟນເດີ Downloads ໄປວາງໃສ່ໄດຣຟ MICROBIT."
+  },
+  "troubleshooting-resource-title": {
+    "defaultMessage": "ການແກ້ໄຂບັນຫາ"
+  },
+  "try-again-action": {
+    "defaultMessage": "ລອງໃໝ່ອີກຄັ້ງ"
+  },
+  "unknown": {
+    "defaultMessage": "ບໍ່ຮູ້ຈັກ"
+  },
+  "unplug-radio-link-microbit-description": {
+    "defaultMessage": "ຖອດ micro:bit ທີ່ໃຊ້ລິ້ງວິທະຍຸອອກຈາກຄອມພິວເຕີ. ຖ້າທ່ານຕ້ອງການເກັບຂໍ້ມູນຕົວຢ່າງເພີ່ມ ຈະຕ້ອງເຊື່ອມຕໍ່ micro:bit ໃໝ່ອີກຄັ້ງ."
+  },
+  "unplug-radio-link-microbit-label": {
+    "defaultMessage": "ອະນິເມຊັນສະແດງການຖອດສາຍ USB ອອກຈາກດ້ານເທິງຂອງ micro:bit"
+  },
+  "unplug-radio-link-microbit-title": {
+    "defaultMessage": "ຖອດ micro:bit ທີ່ໃຊ້ລິ້ງວິທະຍຸອອກ"
+  },
+  "unsupported-device-explain": {
+    "defaultMessage": "ຂໍໂທດ, ພວກເຮົາຮອງຮັບການໃຊ້ micro:bit V2 ເທົ່ານັ້ນໃນການເຊື່ອມຕໍ່ຜ່ານວິທະຍຸ micro:bit. ທ່ານໄດ້ເຊື່ອມຕໍ່ <link>micro:bit V1</link> ແລ້ວ."
+  },
+  "unsupported-device-header": {
+    "defaultMessage": "ການເຊື່ອມຕໍ່ຜ່ານ micro:bit ວິທະຍຸ ບໍ່ຮອງຮັບ micro:bit V1"
+  },
+  "unsupported-device-with-bluetooth": {
+    "defaultMessage": "ກະລຸນາໃຊ້ Web Bluetooth ເພື່ອເຊື່ອມຕໍ່ກັບ micro:bit V1 ຂອງທ່ານແທນ."
+  },
+  "unsupported-device-without-bluetooth": {
+    "defaultMessage": "ທ່ານສາມາດເຊື່ອມຕໍ່ micro:bit V1 ໂດຍໃຊ້ Web Bluetooth ໄດ້, ແຕ່ບຣາວເຊີ ຫຼື ອຸປະກອນນີ້ບໍ່ໄດ້ເປີດ Bluetooth ໃຊ້ງານຢູ່. <link>ວິທີເປີດໃຊ້ງານ Bluetooth</link>."
+  },
+  "user-guide": {
+    "defaultMessage": "ຄູ່ມືຜູ້ໃຊ້"
+  },
+  "view-all-projects": {
+    "defaultMessage": "ເບິ່ງທັງໝົດ"
+  },
+  "webusb-retry-no-select": {
+    "defaultMessage": "ທ່ານຍັງບໍ່ໄດ້ເລືອກ micro:bit. ທ່ານຕ້ອງການລອງອີກຄັ້ງບໍ?"
+  },
+  "webusb-retry-replug1": {
+    "defaultMessage": "ເກີດຂໍ້ຜິດພາດ WebUSB."
+  },
+  "webusb-retry-replug2": {
+    "defaultMessage": "ກະລຸນາ:"
+  },
+  "webusb-retry-replug3": {
+    "defaultMessage": "ກວດສອບວ່າ micro:bit ນີ້ບໍ່ໄດ້ຕໍ່ກັບຊຸດແບດເຕີຣີ"
+  },
+  "webusb-retry-replug4": {
+    "defaultMessage": "ຖອດສາຍ USB ອອກ ແລ້ວສຽບກັບເຂົ້າໃໝ່"
+  },
+  "welcome-title": {
+    "defaultMessage": "CreateAI ເຮັດວຽກແນວໃດ"
+  }
+}

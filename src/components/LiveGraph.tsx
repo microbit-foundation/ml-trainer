@@ -4,8 +4,8 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Box, useToken } from "@chakra-ui/react";
-import { useSize } from "@chakra-ui/react-use-size";
+import { useElementSize } from "../hooks/use-element-size";
+import { Box } from "@microbit/ui";
 import { AccelerometerData } from "@microbit/microbit-connection";
 import { useCallback, useEffect, useRef } from "react";
 import { useAccelerometerListener } from "../hooks/use-accelerometer-listener";
@@ -349,12 +349,11 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
   const [{ graphColorScheme, graphLineScheme, graphLineWeight }] =
     useSettings();
 
-  const [fontFamily] = useToken("fonts", ["body"]);
   const colors = useGraphColors(graphColorScheme);
   const lineStyles = useGraphLineStyles(graphLineScheme);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef(null);
-  const { width, height } = useSize(containerRef) ?? {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { width, height } = useElementSize(containerRef) ?? {
     width: 100,
     height: 100,
   };
@@ -370,8 +369,6 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
   lineStylesRef.current = lineStyles;
   const lineWidthRef = useRef(lineWidth);
   lineWidthRef.current = lineWidth;
-  const fontFamilyRef = useRef(fontFamily);
-  fontFamilyRef.current = fontFamily;
 
   // Recording region tracking.
   const isRecording = useStore((s) => s.isRecording);
@@ -409,6 +406,8 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    // Canvas text can't use CSS variables, so use the inherited font.
+    const fontFamily = getComputedStyle(canvas).fontFamily;
 
     let frameId: number;
     let lastRenderTime = 0;
@@ -484,7 +483,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
         axisConfigs,
         c,
         prevFirstVisible,
-        fontFamilyRef.current
+        fontFamily
       );
     };
 

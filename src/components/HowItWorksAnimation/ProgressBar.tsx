@@ -3,22 +3,16 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Box, keyframes } from "@chakra-ui/react";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { useImperativeHandle, useState, Ref } from "react";
+import { Box } from "@microbit/ui";
 import { useAnimation } from "../AnimationProvider";
-
-const progressBar = keyframes({
-  "0%": { width: "10%" },
-  "90%": { width: "100%" },
-  "100%": { width: "100%" },
-});
 
 export interface ProgressBarRef {
   play(duration?: number): Promise<void>;
   reset(): void;
 }
 
-const ProgressBar = forwardRef<ProgressBarRef>(function ProgressBar(_, ref) {
+const ProgressBar = ({ ref }: { ref?: Ref<ProgressBarRef> }) => {
   const { delayInSec, withPlayState } = useAnimation();
   const [durationInSecs, setDuration] = useState<null | number>(null);
   useImperativeHandle(
@@ -41,25 +35,27 @@ const ProgressBar = forwardRef<ProgressBarRef>(function ProgressBar(_, ref) {
     <Box
       height="0.75em"
       width="5em"
-      rounded="full"
-      background="gray.500"
+      borderRadius="full"
+      background="gray.200"
       position="relative"
     >
       <Box
         position="absolute"
         height="100%"
-        rounded="full"
+        borderRadius="full"
         zIndex={1}
         background="brand2.500"
-        animation={withPlayState(
-          `${progressBar} ${durationInSecs}s ease-in-out forwards`
-        )}
+        style={{
+          animation: withPlayState(
+            `trainingProgress ${durationInSecs}s ease-in-out forwards`
+          ),
+        }}
         bottom={0}
         display="block"
         left={0}
       />
     </Box>
   );
-});
+};
 
 export default ProgressBar;

@@ -3,14 +3,13 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Grid, Heading, HStack, VStack } from "@chakra-ui/react";
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { useImperativeHandle, useState, Ref } from "react";
+import { Grid, Heading, HStack, VStack } from "@microbit/ui";
 import Tick from "./Tick";
 
 interface StepTickPillProps {
+  ref?: Ref<StepTickPillRef>;
   text: string;
-  inactiveColor: string | object;
-  activeColor: string | object;
 }
 
 type StepState = { active: boolean; completed: boolean };
@@ -18,90 +17,100 @@ export interface StepTickPillRef {
   setState(newState: Partial<StepState>): void;
 }
 
-const StepTickPill = forwardRef<StepTickPillRef, StepTickPillProps>(
-  function StepTickPill(
-    { text, inactiveColor, activeColor }: StepTickPillProps,
-    ref
-  ) {
-    const [state, setState] = useState<StepState>({
-      active: false,
-      completed: false,
-    });
-    useImperativeHandle(
-      ref,
-      () => {
-        return {
-          setState(newState) {
-            setState((prev) => ({ ...prev, ...newState }));
-          },
-        };
-      },
-      []
-    );
-    const color = state.active ? activeColor : inactiveColor;
-    return (
-      <>
-        <VStack
-          gap={3}
-          alignItems="center"
-          display={{ base: "none", md: "flex" }}
+// Colours are written out as literals per state so Panda can extract them
+// (active = brand2.500; inactive = gray.700, gray.500 from md up).
+const StepTickPill = ({ text, ref }: StepTickPillProps) => {
+  const [state, setState] = useState<StepState>({
+    active: false,
+    completed: false,
+  });
+  useImperativeHandle(
+    ref,
+    () => {
+      return {
+        setState(newState) {
+          setState((prev) => ({ ...prev, ...newState }));
+        },
+      };
+    },
+    []
+  );
+  return (
+    <>
+      <VStack
+        gap={3}
+        alignItems="center"
+        display={{ base: "none", md: "flex" }}
+      >
+        <Tick
+          css={{
+            width: "30px",
+            height: "30px",
+            color: !state.completed
+              ? "transparent"
+              : state.active
+              ? "brand2.500"
+              : { base: "gray.700", md: "gray.200" },
+          }}
+        />
+        <HStack
+          backgroundColor={
+            state.active ? "brand2.500" : { base: "gray.700", md: "gray.200" }
+          }
+          color="white"
+          border="none"
+          px="1em"
+          py="0.5em"
+          borderRadius="full"
         >
-          <Tick size="30px" color={state.completed ? color : "transparent"} />
-          <HStack
-            backgroundColor={color}
-            textColor="white"
-            border="none"
-            px="1em"
-            py="0.5em"
-            rounded="full"
-          >
-            <Heading variant="marketing" fontSize="lg">
+          <Heading variant="marketing" fontSize="lg">
+            {text}
+          </Heading>
+        </HStack>
+      </VStack>
+      <HStack
+        gap={5}
+        m="auto"
+        display={{ base: "flex", md: "none" }}
+        backgroundColor={state.active ? "brand2.500" : "transparent"}
+        width="100%"
+        borderRadius="full"
+      >
+        <Grid
+          // Panda's Grid pattern defaults gap to 8px; none wanted here.
+          gap={0}
+          gridTemplateColumns="1fr 2fr 1fr"
+          backgroundColor={state.active ? "brand2.500" : "transparent"}
+          color={state.active ? "white" : { base: "gray.700", md: "gray.200" }}
+          border="none"
+          width="100%"
+          borderRadius="full"
+          py="0.4em"
+          px="1em"
+        >
+          <HStack />
+          <HStack justifyContent="center">
+            <Heading variant="marketing" fontSize="sm">
               {text}
             </Heading>
           </HStack>
-        </VStack>
-        <HStack
-          gap={5}
-          m="auto"
-          display={{ base: "flex", md: "none" }}
-          w="100%"
-          backgroundColor={state.active ? activeColor : "transparent"}
-          width="100%"
-          rounded="full"
-        >
-          <Grid
-            templateColumns="1fr 2fr 1fr"
-            backgroundColor={state.active ? activeColor : "transparent"}
-            textColor={state.active ? "white" : inactiveColor}
-            border="none"
-            width="100%"
-            rounded="full"
-            py="0.4em"
-            px="1em"
-          >
-            <HStack />
-            <HStack justifyContent="center">
-              <Heading variant="marketing" fontSize="sm">
-                {text}
-              </Heading>
-            </HStack>
-            <HStack justifyContent="center">
-              <Tick
-                size="15px"
-                color={
-                  state.completed
-                    ? state.active
-                      ? "white"
-                      : inactiveColor
-                    : "transparent"
-                }
-              />
-            </HStack>
-          </Grid>
-        </HStack>
-      </>
-    );
-  }
-);
+          <HStack justifyContent="center">
+            <Tick
+              css={{
+                width: "15px",
+                height: "15px",
+                color: !state.completed
+                  ? "transparent"
+                  : state.active
+                  ? "white"
+                  : { base: "gray.700", md: "gray.200" },
+              }}
+            />
+          </HStack>
+        </Grid>
+      </HStack>
+    </>
+  );
+};
 
 export default StepTickPill;

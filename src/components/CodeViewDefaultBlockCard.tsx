@@ -3,29 +3,36 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Card } from "@chakra-ui/react";
 import { memo } from "react";
 import { ActionData } from "../model";
+import { Card } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 import { tourElClassname } from "../tours";
 import CodeViewDefaultBlock from "./CodeViewDefaultBlock";
 
 interface CodeViewDefaultBlockCardProps {
   action: ActionData;
+  className?: string;
 }
 
 const CodeViewDefaultBlockCard = ({
   action,
+  className,
 }: CodeViewDefaultBlockCardProps) => {
   return (
     <Card
-      px={5}
-      h="120px"
-      display="flex"
-      borderColor="brand.500"
-      minW="400px"
-      width="fit-content"
-      justifyContent="center"
-      className={tourElClassname.makeCodeCodeView}
+      className={cx(
+        tourElClassname.makeCodeCodeView,
+        css({
+          px: 5,
+          h: "120px",
+          display: "flex",
+          borderColor: "brand.500",
+          maxW: "100%",
+          justifyContent: "center",
+        }),
+        className
+      )}
     >
       <CodeViewDefaultBlock actionName={action.name} icon={action.icon} />
     </Card>

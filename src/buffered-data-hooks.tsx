@@ -9,7 +9,7 @@ import {
   ReactNode,
   createContext,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useRef,
 } from "react";
@@ -28,14 +28,12 @@ interface ConnectProviderProps {
 export const BufferedDataProvider = ({ children }: ConnectProviderProps) => {
   const bufferedData = useBufferedDataInternal();
   return (
-    <BufferedDataContext.Provider value={bufferedData}>
-      {children}
-    </BufferedDataContext.Provider>
+    <BufferedDataContext value={bufferedData}>{children}</BufferedDataContext>
   );
 };
 
 export const useBufferedData = (): BufferedData => {
-  const value = useContext(BufferedDataContext);
+  const value = use(BufferedDataContext);
   if (!value) {
     throw new Error("Missing provider");
   }
@@ -44,7 +42,7 @@ export const useBufferedData = (): BufferedData => {
 
 const useBufferedDataInternal = (): BufferedData => {
   const dataWindow = useStore((s) => s.dataWindow);
-  const bufferRef = useRef<BufferedData>();
+  const bufferRef = useRef<BufferedData>(undefined);
   const getBuffer = useCallback(() => {
     if (bufferRef.current) {
       return bufferRef.current;
@@ -77,20 +75,13 @@ export const useHasMoved = (): boolean => {
   const isConnected = useDataConnected();
   const connection = useDataConnection();
   useEffect(() => {
-    if (!isConnected) {
-      setHasMoved(false);
-    }
     let ignore = false;
     const delta: AccelerometerData = { x: 0, y: 0, z: 0 };
     let lastSample: AccelerometerData | undefined;
     const threshold = 40_000;
     const minDelta = 100;
-    const skipSamples = 10;
-    let skipped = 0;
     const listener = (e: AccelerometerData) => {
-      if (skipped < skipSamples) {
-        skipped++;
-      } else if (lastSample) {
+      if (lastSample) {
         const deltaX = Math.abs(lastSample.x - e.x);
         if (deltaX > minDelta) {
           delta.x += deltaX;
@@ -109,7 +100,7 @@ export const useHasMoved = (): boolean => {
         (delta.x > threshold ? 1 : 0) +
           (delta.y > threshold ? 1 : 0) +
           (delta.z > threshold ? 1 : 0) >
-        1
+        0
       ) {
         connection.removeEventListener("accelerometerdatachanged", listener);
         if (!ignore) {

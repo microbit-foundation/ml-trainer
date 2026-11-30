@@ -4,22 +4,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import {
-  Button,
-  Card,
-  CardBody,
-  Heading,
-  HStack,
-  Icon,
-  IconButton,
-  LinkBox,
-  LinkOverlay,
-  Text,
-  useBreakpointValue,
-  VStack,
-} from "@chakra-ui/react";
-import orderBy from "lodash.orderby";
-import { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { IconType } from "react-icons/lib";
 import {
   RiAddLine,
@@ -28,39 +13,60 @@ import {
   RiUpload2Line,
 } from "react-icons/ri";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useNavigate } from "react-router";
-import { ButtonWithLoading } from "../components/ButtonWithLoading";
-import CarouselRow from "../components/Carousel/CarouselRow";
-import ClickableTooltip from "../components/ClickableTooltip";
-import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { CarouselRow } from "@microbit/ui-carousel";
+import {
+  ProjectCard,
+  sortProjects,
+  useProjectActions,
+} from "@microbit/ui-patterns";
 import DefaultPageLayout, {
   HomeToolbarItem,
 } from "../components/DefaultPageLayout";
 import { createHelpCards } from "../components/HelpCards";
 import HomepageBanner from "../components/HomepageBanner";
+import HomepageFooter from "../components/HomepageFooter";
 import { createLessonCards } from "../components/LessonCards";
-import Link from "../components/Link";
 import LoadProjectInput, {
   LoadProjectInputRef,
 } from "../components/LoadProjectInput";
 import { NameProjectDialog } from "../components/NameProjectDialog";
-import ProjectCard from "../components/ProjectCard";
+import ProjectIcon from "../components/ProjectIcon";
 import { createProjectIdeaCards } from "../components/ProjectIdeaCards";
-import { useProjectCardActions } from "../hooks/use-project-card-actions";
 import { useLogging } from "../logging/logging-hooks";
 import { isNativePlatform } from "../platform";
-import { untitledProjectName } from "../project-utils";
-import { shortScreenHeightBreakpoint } from "../responsive";
+import {
+  Button,
+  Card,
+  CardBody,
+  Flex,
+  Icon,
+  IconButton,
+  darkSurface,
+  LinkBox,
+  LinkOverlayButton,
+  Text,
+  TooltipButton,
+  useBreakpointValue,
+  VisuallyHidden,
+  VStack,
+} from "@microbit/ui";
+import { css } from "styled-system/css";
 import {
   loadProjectAndModelFromStorage,
   useSettings,
   useStore,
 } from "../store";
 import { createDataSamplesPageUrl, createProjectsPageUrl } from "../urls";
+import { useDeployment } from "../deployment";
+import { useDefaultProjectName } from "../hooks/project-hooks";
+
+const carouselRowClassName = css({ _shortHeight: { py: 4 } });
 
 const HomePage = () => {
   const intl = useIntl();
   const [{ languageId }] = useSettings();
+  const { appNameFull } = useDeployment();
   const resetWelcomeDialog = useStore((s) => s.resetWelcomeDialog);
   useEffect(() => {
     resetWelcomeDialog();
@@ -68,23 +74,30 @@ const HomePage = () => {
 
   return (
     <DefaultPageLayout toolbarItemsRight={<HomeToolbarItem />}>
-      <HomepageBanner />
-      <ProjectRow />
-      <CarouselRow
-        containerMessageId="project-ideas-row-carousel"
-        carouselItems={createProjectIdeaCards(intl, languageId)}
-        titleId="project-ideas-row-title"
-      />
-      <CarouselRow
-        containerMessageId="teacher-resources-row-carousel"
-        carouselItems={createLessonCards(intl)}
-        titleId="teacher-resources-row-title"
-      />
-      <CarouselRow
-        containerMessageId="help-resources-row-carousel"
-        carouselItems={createHelpCards(intl)}
-        titleId="help-resources-row-title"
-      />
+      <Flex as="main" flexDir="column">
+        <VisuallyHidden as="h1">{appNameFull}</VisuallyHidden>
+        <HomepageBanner />
+        <ProjectRow />
+        <CarouselRow
+          carouselItems={createProjectIdeaCards(intl, languageId)}
+          title={<FormattedMessage id="project-ideas-row-title" />}
+          navigation={!isNativePlatform()}
+          className={carouselRowClassName}
+        />
+        <CarouselRow
+          carouselItems={createLessonCards(intl)}
+          title={<FormattedMessage id="teacher-resources-row-title" />}
+          navigation={!isNativePlatform()}
+          className={carouselRowClassName}
+        />
+        <CarouselRow
+          carouselItems={createHelpCards(intl)}
+          title={<FormattedMessage id="help-resources-row-title" />}
+          navigation={!isNativePlatform()}
+          className={carouselRowClassName}
+        />
+      </Flex>
+      <HomepageFooter />
     </DefaultPageLayout>
   );
 };
@@ -96,82 +109,46 @@ const ProjectRow = () => {
     sm: "right",
   });
   const navigate = useNavigate();
-  const intl = useIntl();
   const allProjectData = useStore((s) => s.allProjectData);
+  const renameProject = useStore((s) => s.setProjectName);
+  const duplicateProject = useStore((s) => s.duplicateProject);
+  const deleteProjects = useStore((s) => s.deleteProjects);
+  const logging = useLogging();
 
   const handleOpenProject = useCallback(
-    async (id?: string) => {
-      if (id) {
-        await loadProjectAndModelFromStorage(id);
-        navigate(createDataSamplesPageUrl());
-      }
+    async (id: string) => {
+      logging.event({
+        type: "project_open",
+        detail: { surface: "home" },
+      });
+      await loadProjectAndModelFromStorage(id);
+      void navigate(createDataSamplesPageUrl());
     },
-    [navigate]
+    [logging, navigate]
   );
 
-  const {
-    projectName,
-    projectNameReason,
-    nameDialogIsOpen,
-    confirmDialogIsOpen,
-    finalFocusRef,
-    setFinalFocusRef,
-    clearFinalFocusRef,
-    handleOpenNameProjectDialog,
-    handleNameProjectDialogClose,
-    handleNameProjectSave,
-    handleOpenConfirmDialog,
-    handleCloseConfirmDialog,
-    handleDeleteProject,
-  } = useProjectCardActions();
+  const actions = useProjectActions({
+    projects: allProjectData,
+    onRename: async (id, name) => {
+      logging.event({ type: "project_rename", detail: { surface: "home" } });
+      await renameProject(name, id);
+    },
+    onDuplicate: async (id, name) => {
+      logging.event({ type: "project_duplicate", detail: { surface: "home" } });
+      await duplicateProject(id, name);
+    },
+    onDelete: async (ids) => {
+      logging.event({
+        type: "project_delete",
+        detail: { surface: "home", count: ids.length },
+      });
+      await deleteProjects(ids);
+    },
+  });
 
   return (
     <>
-      <NameProjectDialog
-        projectName={projectName}
-        isOpen={nameDialogIsOpen}
-        onClose={handleNameProjectDialogClose}
-        onCloseComplete={clearFinalFocusRef}
-        onSave={handleNameProjectSave}
-        finalFocusRef={finalFocusRef}
-        heading={
-          <FormattedMessage
-            id={
-              projectNameReason === "rename"
-                ? "rename-project-heading"
-                : "duplicate-project-heading"
-            }
-          />
-        }
-        helperText={null}
-        confirmText={
-          <FormattedMessage
-            id={
-              projectNameReason === "rename"
-                ? "rename-project-action"
-                : "duplicate-project-action"
-            }
-          />
-        }
-      />
-      <ConfirmDialog
-        isOpen={confirmDialogIsOpen}
-        heading={intl.formatMessage({
-          id: "delete-project-confirm-heading",
-        })}
-        body={
-          <Text>
-            <FormattedMessage
-              id="delete-project-confirm-text"
-              values={{ project: projectName }}
-            />
-          </Text>
-        }
-        onConfirm={() => handleDeleteProject()}
-        onCancel={handleCloseConfirmDialog}
-        onCloseComplete={clearFinalFocusRef}
-        finalFocusRef={finalFocusRef}
-      />
+      {actions.dialogs}
       <CarouselRow
         actions={[
           <ImportProjectButton key="importProject" />,
@@ -180,52 +157,51 @@ const ProjectRow = () => {
         carouselItems={
           [
             <NewProjectCard key="new-project" />,
-            ...orderBy(allProjectData, "timestamp", "desc")
+            ...sortProjects(allProjectData, "timestamp", "desc")
               .map((projectData) => (
                 <ProjectCard
                   key={projectData.id}
-                  short
-                  projectData={projectData}
-                  onDeleteProject={handleOpenConfirmDialog}
-                  onRenameDuplicateProject={handleOpenNameProjectDialog}
-                  onOpenProject={handleOpenProject}
-                  setFinalFocusRef={setFinalFocusRef}
-                />
+                  project={projectData}
+                  description={projectData.actions
+                    .map((a) => a.name)
+                    .join(", ")}
+                  bodyCss={{ _shortHeight: { p: 3 } }}
+                  onDelete={actions.delete}
+                  onRename={actions.rename}
+                  onDuplicate={actions.duplicate}
+                  onOpen={handleOpenProject}
+                >
+                  <ProjectIcon short />
+                </ProjectCard>
               ))
               .slice(0, numCardsDisplayed),
             allProjectData.length > numCardsDisplayed ? (
               <ViewAllProjectsCard key="view-all" />
             ) : undefined,
-          ].filter(Boolean) as JSX.Element[]
+          ].filter(Boolean) as React.JSX.Element[]
         }
-        containerMessageId="my-projects-row-carousel"
-        titleElement={
-          <HStack spacing={3}>
-            <Heading as="h2" size="lg">
-              <FormattedMessage id="my-projects-row-title" />
-            </Heading>
-            {!isNativePlatform() && (
-              <ClickableTooltip
-                isFocusable
-                hasArrow
-                placement={tooltipPlacement}
-                label={
-                  <VStack
-                    textAlign="left"
-                    alignContent="left"
-                    alignItems="left"
-                    m={3}
-                  >
-                    <Text>
-                      <FormattedMessage id="project-storage-tooltip" />
-                    </Text>
-                  </VStack>
-                }
-              >
-                <Icon opacity={0.7} h={5} w={5} as={RiInformationLine} />
-              </ClickableTooltip>
-            )}
-          </HStack>
+        navigation={!isNativePlatform()}
+        className={carouselRowClassName}
+        title={<FormattedMessage id="my-projects-row-title" />}
+        titleSuffix={
+          !isNativePlatform() && (
+            <TooltipButton
+              hasArrow
+              placement={tooltipPlacement}
+              label={
+                <VStack textAlign="left" alignItems="flex-start" m={3}>
+                  <Text>
+                    <FormattedMessage id="project-storage-tooltip" />
+                  </Text>
+                </VStack>
+              }
+            >
+              <Icon
+                as={RiInformationLine}
+                css={{ opacity: 0.7, width: 5, height: 5 }}
+              />
+            </TooltipButton>
+          )
         }
       />
     </>
@@ -234,17 +210,21 @@ const ProjectRow = () => {
 
 const ViewAllProjectsLink = () => {
   return (
-    <Link
-      href={createProjectsPageUrl()}
-      color="brand.700"
-      fontWeight="semibold"
-      borderRadius="md"
-      px={2}
-      py={1}
-      _focusVisible={{ boxShadow: "outline", outline: "none" }}
+    <RouterLink
+      to={createProjectsPageUrl()}
+      className={css({
+        color: "brand.700",
+        fontWeight: "semibold",
+        borderRadius: "md",
+        px: 2,
+        py: 1,
+        textDecoration: "none",
+        _hover: { textDecoration: "underline" },
+        _focusVisible: { focusRing: "outline" },
+      })}
     >
       <FormattedMessage id="view-all-projects" />
-    </Link>
+    </RouterLink>
   );
 };
 
@@ -258,36 +238,42 @@ const ActionCard = ({ onClick, icon, textId }: ActionCardProps) => {
   return (
     <LinkBox h="100%" display="flex">
       <Card
-        flexGrow={1}
-        overflow="hidden"
-        minH="233px"
-        sx={{ [shortScreenHeightBreakpoint]: { minH: "160px" } }}
+        css={{
+          flexGrow: 1,
+          overflow: "hidden",
+          minH: "233px",
+          _shortHeight: { minH: "160px" },
+        }}
       >
         <CardBody
-          display="flex"
-          backgroundColor="brand.500"
-          color="white"
-          sx={{ [shortScreenHeightBreakpoint]: { p: 3 } }}
+          {...darkSurface}
+          css={{
+            display: "flex",
+            backgroundColor: "brand.500",
+            color: "white",
+            _shortHeight: { p: 3 },
+          }}
         >
-          <VStack h="100%" w="100%" spacing={0} justifyContent="space-evenly">
+          <VStack h="100%" w="100%" gap={0} justifyContent="space-evenly">
             <VStack>
               <Icon
                 as={icon}
-                h={20}
-                w={20}
-                sx={{ [shortScreenHeightBreakpoint]: { h: 10, w: 10 } }}
+                css={{
+                  width: 20,
+                  height: 20,
+                  _shortHeight: { width: 10, height: 10 },
+                }}
               />
             </VStack>
-            <LinkOverlay
-              as={Button}
-              h={8}
-              fontSize="xl"
+            <LinkOverlayButton
               onClick={onClick}
-              variant="unstyled"
-              _focusVisible={{ boxShadow: "outlineLight", outline: "none" }}
+              css={{
+                h: 8,
+                fontSize: "xl",
+              }}
             >
               <FormattedMessage id={textId} />
-            </LinkOverlay>
+            </LinkOverlayButton>
           </VStack>
         </CardBody>
       </Card>
@@ -305,10 +291,11 @@ const NewProjectCard = () => {
     async (projectName: string) => {
       setIsOpen(false);
       logging.event({
-        type: "session-open-new",
+        type: "project_create",
+        detail: { surface: "home" },
       });
       await newSession(projectName);
-      navigate(createDataSamplesPageUrl());
+      void navigate(createDataSamplesPageUrl());
     },
     [logging, newSession, navigate]
   );
@@ -321,10 +308,12 @@ const NewProjectCard = () => {
     setIsOpen(false);
   }, []);
 
+  const projectName = useDefaultProjectName();
+
   return (
     <>
       <NameProjectDialog
-        projectName={untitledProjectName}
+        projectName={projectName}
         isOpen={isOpen}
         onClose={handleCloseNameDialog}
         onSave={handleNameProjectSave}
@@ -347,42 +336,24 @@ const ImportProjectButton = () => {
   const handleContinueSessionFromFile = useCallback(() => {
     loadProjectRef.current?.chooseFile("replaceProject");
   }, []);
-  const [isLoading, setLoading] = useState<boolean>(false);
-  const loadingTimeoutRef = useRef<NodeJS.Timeout>();
-  const handleSetLoading = useCallback((loading: boolean) => {
-    if (loading && loadingTimeoutRef.current === undefined) {
-      loadingTimeoutRef.current = setTimeout(() => {
-        setLoading(loading);
-      }, 500); // Only show loading state if it takes > 500 ms.
-    }
-    if (!loading) {
-      setLoading(loading);
-      clearTimeout(loadingTimeoutRef.current);
-      loadingTimeoutRef.current = undefined;
-    }
-  }, []);
   return (
     <>
-      <LoadProjectInput
-        ref={loadProjectRef}
-        accept=".json,.hex"
-        setLoading={handleSetLoading}
-      />
+      <LoadProjectInput ref={loadProjectRef} accept=".json,.hex" />
       <IconButton
-        icon={<RiUpload2Line />}
-        onClick={handleContinueSessionFromFile}
-        aria-label={intl.formatMessage({ id: "import-file-action" })}
         variant="ghost"
-        display={{ base: "inline-flex", sm: "none" }}
-      />
-      <ButtonWithLoading
-        leftIcon={<RiUpload2Line />}
-        onClick={handleContinueSessionFromFile}
-        display={{ base: "none", sm: "inline-flex" }}
-        isLoading={isLoading}
+        aria-label={intl.formatMessage({ id: "import-file-action" })}
+        onPress={handleContinueSessionFromFile}
+        css={{ display: { base: "inline-flex", sm: "none" } }}
+      >
+        <Icon as={RiUpload2Line} />
+      </IconButton>
+      <Button
+        startIcon={<Icon as={RiUpload2Line} />}
+        onPress={handleContinueSessionFromFile}
+        css={{ display: { base: "none", sm: "inline-flex" } }}
       >
         <FormattedMessage id="import-file-action" />
-      </ButtonWithLoading>
+      </Button>
     </>
   );
 };
@@ -390,7 +361,7 @@ const ImportProjectButton = () => {
 const ViewAllProjectsCard = () => {
   const navigate = useNavigate();
   const handleClick = useCallback(() => {
-    navigate(createProjectsPageUrl());
+    void navigate(createProjectsPageUrl());
   }, [navigate]);
   return (
     <ActionCard

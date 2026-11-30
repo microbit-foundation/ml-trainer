@@ -4,15 +4,6 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import {
-  Box,
-  Grid,
-  GridItem,
-  GridProps,
-  HStack,
-  Icon,
-  VStack,
-} from "@chakra-ui/react";
 import { MakeCodeRenderBlocksProvider } from "@microbit/makecode-embed/react";
 import { useRef } from "react";
 import { RiArrowRightLine } from "react-icons/ri";
@@ -27,12 +18,9 @@ import ActionNameCard, { ActionCardNameViewMode } from "./ActionNameCard";
 import CodeViewCard from "./CodeViewCard";
 import CodeViewDefaultBlockCard from "./CodeViewDefaultBlockCard";
 import HeadingGrid from "./HeadingGrid";
-
-const gridCommonProps: Partial<GridProps> = {
-  gridTemplateColumns: "290px 360px 40px auto",
-  gap: 3,
-  w: "100%",
-};
+import { Box, Flex, Grid, GridItem, Icon, VStack } from "@microbit/ui";
+import { css } from "styled-system/css";
+import { useResizeObserverContentRect } from "../hooks/use-resize-observer";
 
 const headings = [
   {
@@ -58,82 +46,129 @@ const TestingModelTable = () => {
   const isConnected = useDataConnected();
   const [{ languageId }] = useSettings();
   const makeCodeLang = getMakeCodeLang(languageId);
-  const scrollableAreaRef = useRef<HTMLDivElement>(null);
+  const gridAreaRef = useRef<HTMLDivElement>(null);
   const intl = useIntl();
+
+  const scrollableAreaRef = useRef<HTMLDivElement>(null);
+  const contentRect = useResizeObserverContentRect(scrollableAreaRef);
+  const scrollbarWidth = scrollableAreaRef.current
+    ? scrollableAreaRef.current.offsetWidth -
+      (contentRect?.width ?? scrollableAreaRef.current.offsetWidth)
+    : 0;
+
   return (
     <MakeCodeRenderBlocksProvider key={makeCodeLang} lang={makeCodeLang}>
-      <HeadingGrid {...gridCommonProps} px={5} headings={headings} />
-      <VStack
-        px={5}
-        w="full"
-        h={0}
-        justifyContent="start"
+      <Flex
         flexGrow={1}
-        alignItems="start"
+        flexDir="column"
         overflow="auto"
-        flexShrink={1}
         ref={scrollableAreaRef}
       >
-        <HStack gap={0} h="min-content" w="full">
-          <Grid
-            {...gridCommonProps}
-            {...(projectEdited ? { w: "fit-content", pr: 0 } : {})}
-            py={2}
-            autoRows="max-content"
-            h="fit-content"
-            alignSelf="start"
-          >
-            {actions.map((action) => {
-              const { requiredConfidence: threshold } = action;
-              return (
-                <Box
-                  key={action.id}
-                  role="region"
-                  aria-label={intl.formatMessage(
-                    {
-                      id: "action-region",
-                    },
-                    { action: action.name }
-                  )}
-                  display="contents"
-                >
-                  <GridItem>
-                    <ActionNameCard
-                      value={action}
-                      viewMode={ActionCardNameViewMode.ReadOnly}
-                      disabled={!isConnected}
-                    />
-                  </GridItem>
-                  <GridItem>
-                    <ActionCertaintyCard
-                      actionName={action.name}
-                      actionId={action.id}
-                      onThresholdChange={(val) =>
-                        setRequiredConfidence(action.id, val)
-                      }
-                      requiredConfidence={
-                        threshold ?? mlSettings.defaultRequiredConfidence
-                      }
-                      disabled={!isConnected}
-                    />
-                  </GridItem>
-                  <VStack justifyContent="center" h="full">
-                    <Icon as={RiArrowRightLine} boxSize={10} color="gray.600" />
-                  </VStack>
-                  <GridItem>
-                    {!projectEdited && (
-                      <CodeViewDefaultBlockCard action={action} />
-                    )}
-                  </GridItem>
-                </Box>
-              );
+        <Flex flexGrow={1} flexDir="column" w="max-content">
+          <HeadingGrid
+            className={css({
+              gridTemplateColumns: "290px 360px 40px minmax(400px, 1fr)",
+              gap: 3,
+              w: "100%",
+              px: 5,
             })}
-          </Grid>
-          {projectEdited && (
-            <CodeViewCard parentRef={scrollableAreaRef} project={project} />
-          )}
-        </HStack>
-      </VStack>
+            headings={headings}
+          />
+          <VStack
+            // Scrollbar-compensated width; inline style (computed value).
+            style={{ width: `calc(100vw - ${scrollbarWidth}px)` }}
+            h={0}
+            justifyContent="start"
+            flexGrow={1}
+            alignItems="start"
+            flexShrink={1}
+            ref={gridAreaRef}
+          >
+            <Grid
+              gridTemplateColumns="290px 360px 40px minmax(400px, 1fr)"
+              gap={3}
+              w="100%"
+              py={2}
+              px={5}
+              gridAutoRows="max-content"
+              h="fit-content"
+              alignSelf="start"
+            >
+              {actions.map((action, actionIdx) => {
+                const { requiredConfidence: threshold } = action;
+                return (
+                  <Box
+                    key={action.id}
+                    role="region"
+                    aria-label={intl.formatMessage(
+                      {
+                        id: "action-region",
+                      },
+                      { action: action.name }
+                    )}
+                    display="contents"
+                  >
+                    <GridItem>
+                      <ActionNameCard
+                        value={action}
+                        viewMode={ActionCardNameViewMode.ReadOnly}
+                        disabled={!isConnected}
+                      />
+                    </GridItem>
+                    <GridItem>
+                      <ActionCertaintyCard
+                        actionName={action.name}
+                        actionId={action.id}
+                        onThresholdChange={(val) =>
+                          setRequiredConfidence(action.id, val)
+                        }
+                        requiredConfidence={
+                          threshold ?? mlSettings.defaultRequiredConfidence
+                        }
+                        disabled={!isConnected}
+                      />
+                    </GridItem>
+                    <VStack justifyContent="center" h="full">
+                      <Icon
+                        as={RiArrowRightLine}
+                        css={{ width: 10, height: 10, color: "gray.500" }}
+                      />
+                    </VStack>
+                    {!projectEdited && (
+                      <GridItem position="relative" w="100%">
+                        <CodeViewDefaultBlockCard
+                          action={action}
+                          className={css({ position: "absolute" })}
+                        />
+                      </GridItem>
+                    )}
+
+                    {projectEdited && actionIdx === 0 && (
+                      <GridItem
+                        minW={0}
+                        h="100%"
+                        maxW="100%"
+                        position="relative"
+                        // Extra row to extend beyond the grid. Dynamic value,
+                        // so an inline style (Panda can't extract computed
+                        // spans).
+                        style={{ gridRow: `span ${actions.length + 1}` }}
+                      >
+                        <CodeViewCard
+                          parentRef={gridAreaRef}
+                          project={project}
+                          // To remove extra gap for extra row.
+                          className={css({ mb: 3 })}
+                        />
+                      </GridItem>
+                    )}
+                  </Box>
+                );
+              })}
+            </Grid>
+          </VStack>
+        </Flex>
+      </Flex>
     </MakeCodeRenderBlocksProvider>
   );
 };
