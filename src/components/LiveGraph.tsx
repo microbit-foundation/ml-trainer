@@ -387,16 +387,13 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
   // Accelerometer data listener — single path for both graph and labels.
   const smoothedRef = useRef({ x: 0, y: 0, z: 0 });
-  const accelerometerListener = useCallback(
-    (data: AccelerometerData) => {
-      const s = smoothedRef.current;
-      s.x = smoothenDataPoint(s.x, data.x);
-      s.y = smoothenDataPoint(s.y, data.y);
-      s.z = smoothenDataPoint(s.z, data.z);
-      appendToBuffer(bufferRef.current, Date.now(), s.x, s.y, s.z);
-    },
-    []
-  );
+  const accelerometerListener = useCallback((data: AccelerometerData) => {
+    const s = smoothedRef.current;
+    s.x = smoothenDataPoint(s.x, data.x);
+    s.y = smoothenDataPoint(s.y, data.y);
+    s.z = smoothenDataPoint(s.z, data.z);
+    appendToBuffer(bufferRef.current, Date.now(), s.x, s.y, s.z);
+  }, []);
   useAccelerometerListener(accelerometerListener);
 
   // Animation loop.
