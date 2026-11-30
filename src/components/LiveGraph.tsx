@@ -511,12 +511,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
   return (
     <Box ref={containerRef} width="100%" height="100%" overflow="hidden">
-      <canvas
-        ref={canvasRef}
-        width={width}
-        height={height}
-        id="smoothie-chart"
-      />
+      <canvas ref={canvasRef} width={width} height={height} />
     </Box>
   );
 };
