@@ -15,7 +15,7 @@ env:
   # renovate: datasource=npm depName=npm
   NPM_VERSION: "11"
   # renovate: datasource=npm depName=@microbit-foundation/ml-trainer-microbit registryUrl=https://npm.pkg.github.com
-  ML_THEME_VERSION: 0.4.3
+  ML_THEME_VERSION: 0.4.4
 
 jobs:
   stages:
@@ -81,7 +81,7 @@ jobs:
       - name: Run Playwright tests
         if: matrix.playwright
         timeout-minutes: 10
-        uses: docker://mcr.microsoft.com/playwright:v1.65.0-noble
+        uses: docker://mcr.microsoft.com/playwright:v1.65.1-noble
         with:
           args: npx playwright test
       - name: Store reports
