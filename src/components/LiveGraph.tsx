@@ -7,7 +7,8 @@
 import { useElementSize } from "../hooks/use-element-size";
 import { Box } from "@microbit/ui";
 import { AccelerometerData } from "@microbit/microbit-connection";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { css } from "styled-system/css";
 import { useAccelerometerListener } from "../hooks/use-accelerometer-listener";
 import { useDataConnected } from "../data-connection-flow";
 import { useGraphColors } from "../hooks/use-graph-colors";
@@ -21,7 +22,8 @@ export const smoothenDataPoint = (curr: number, next: number) => {
   return (next / 1000) * 0.25 + curr * 0.75;
 };
 
-const bufferCapacity = 1024;
+const initialBufferCapacity = 1024;
+const maxBufferCapacity = 16384;
 const millisPerPixel = 7;
 const gridMillisPerLine = 3000;
 const gridStroke = "rgba(48,48,48,0.20)";
@@ -40,6 +42,7 @@ interface RecordingRegion {
 }
 
 interface RingBuffer {
+  capacity: number;
   timestamps: Float64Array;
   valuesX: Float64Array;
   valuesY: Float64Array;
@@ -53,12 +56,13 @@ interface RingBuffer {
   total: number;
 }
 
-function createRingBuffer(): RingBuffer {
+function createRingBuffer(capacity = initialBufferCapacity): RingBuffer {
   return {
-    timestamps: new Float64Array(bufferCapacity),
-    valuesX: new Float64Array(bufferCapacity),
-    valuesY: new Float64Array(bufferCapacity),
-    valuesZ: new Float64Array(bufferCapacity),
+    capacity,
+    timestamps: new Float64Array(capacity),
+    valuesX: new Float64Array(capacity),
+    valuesY: new Float64Array(capacity),
+    valuesZ: new Float64Array(capacity),
     head: 0,
     count: 0,
     total: 0,
@@ -76,14 +80,37 @@ function appendToBuffer(
   buf.valuesX[buf.head] = x;
   buf.valuesY[buf.head] = y;
   buf.valuesZ[buf.head] = z;
-  buf.head = (buf.head + 1) % bufferCapacity;
-  if (buf.count < bufferCapacity) buf.count++;
+  buf.head = (buf.head + 1) % buf.capacity;
+  if (buf.count < buf.capacity) buf.count++;
   buf.total++;
 }
 
 /** Read the i-th point (0 = oldest). */
 function bufferIndex(buf: RingBuffer, i: number): number {
-  return (buf.head - buf.count + i + bufferCapacity) % bufferCapacity;
+  return (buf.head - buf.count + i + buf.capacity) % buf.capacity;
+}
+
+/**
+ * Double the capacity, keeping all points. The points needed to fill the
+ * graph depend on both its width and the sample rate, so grow on demand.
+ */
+function growBuffer(buf: RingBuffer) {
+  const grown = createRingBuffer(buf.capacity * 2);
+  for (let i = 0; i < buf.count; i++) {
+    const idx = bufferIndex(buf, i);
+    grown.timestamps[i] = buf.timestamps[idx];
+    grown.valuesX[i] = buf.valuesX[idx];
+    grown.valuesY[i] = buf.valuesY[idx];
+    grown.valuesZ[i] = buf.valuesZ[idx];
+  }
+  grown.head = buf.count;
+  grown.count = buf.count;
+  grown.total = buf.total;
+  Object.assign(buf, grown);
+}
+
+function axisValues(buf: RingBuffer): Float64Array[] {
+  return [buf.valuesX, buf.valuesY, buf.valuesZ];
 }
 
 function valueToY(value: number, height: number): number {
@@ -206,7 +233,8 @@ function render(
   axes: AxisConfig[],
   colors: { x: string; y: string; z: string },
   prevAnchorSeq: number,
-  fontFamily: string
+  fontFamily: string,
+  showLabels: boolean
 ): number {
   // Clear.
   ctx.clearRect(0, 0, width, height);
@@ -217,16 +245,21 @@ function render(
 
   // Find the point the line starts from: the last one before the left edge,
   // so the first segment crosses the edge and the clip trims it.
-  let firstVisible = buf.count;
-  for (let i = 0; i < buf.count; i++) {
-    if (buf.timestamps[bufferIndex(buf, i)] >= oldestVisibleTime) {
-      firstVisible = i;
-      break;
+  // Search back from the newest point as the buffer may hold far more than
+  // is visible. If nothing is visible there's nothing to draw.
+  let anchor = buf.count;
+  if (
+    buf.count > 0 &&
+    buf.timestamps[bufferIndex(buf, buf.count - 1)] >= oldestVisibleTime
+  ) {
+    anchor = buf.count - 1;
+    while (
+      anchor > 0 &&
+      buf.timestamps[bufferIndex(buf, anchor)] >= oldestVisibleTime
+    ) {
+      anchor--;
     }
   }
-  // If nothing is visible there's nothing to draw.
-  const anchor =
-    firstVisible < buf.count ? Math.max(0, firstVisible - 1) : buf.count;
 
   // Accumulate dash offsets for segments before the anchor that have
   // scrolled off since the previous frame. This keeps the dash pattern fixed
@@ -319,12 +352,7 @@ function render(
 
     ctx.strokeStyle = axis.color;
     ctx.lineWidth = axis.lineWidth;
-    if (axis.lineDash) {
-      ctx.setLineDash(axis.lineDash);
-    } else {
-      ctx.setLineDash([]);
-    }
-
+    ctx.setLineDash(axis.lineDash ?? []);
     if (axis.lineDash) {
       ctx.lineDashOffset = axis.dashOffset;
     }
@@ -346,8 +374,8 @@ function render(
       lastY = y;
     }
     // Extend to right edge at last known value to avoid stick-then-jump.
-    // Skip for dashed lines as the changing extension length causes dash jitter.
-    if (started && !axis.lineDash) {
+    // The dash phase is anchored at the line's start so this doesn't shift it.
+    if (started) {
       ctx.lineTo(graphWidth, lastY);
     }
     ctx.stroke();
@@ -356,7 +384,9 @@ function render(
   ctx.restore();
 
   // Labels in the reserved right area.
-  drawLabels(ctx, buf, width, height, colors, fontFamily);
+  if (showLabels) {
+    drawLabels(ctx, buf, width, height, colors, fontFamily);
+  }
 
   return anchorSeq;
 }
@@ -381,15 +411,10 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
   const lineWidth = graphLineWeight === "default" ? 2 : 3;
 
-  // Stable refs for render loop access without re-creating the loop.
+  // Timestamps use performance.now(): monotonic, sub-millisecond, and the
+  // same clock as requestAnimationFrame's frame time.
   const bufferRef = useRef<RingBuffer>(createRingBuffer());
   const regionsRef = useRef<RecordingRegion[]>([]);
-  const colorsRef = useRef(colors);
-  colorsRef.current = colors;
-  const lineStylesRef = useRef(lineStyles);
-  lineStylesRef.current = lineStyles;
-  const lineWidthRef = useRef(lineWidth);
-  lineWidthRef.current = lineWidth;
 
   // Recording region tracking.
   const isRecording = useStore((s) => s.isRecording);
@@ -398,11 +423,11 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
     const wasRecording = wasRecordingRef.current;
     wasRecordingRef.current = isRecording;
     if (isRecording && !wasRecording) {
-      regionsRef.current.push({ start: Date.now(), end: null });
+      regionsRef.current.push({ start: performance.now(), end: null });
     } else if (!isRecording && wasRecording) {
       const regions = regionsRef.current;
       const open = regions.find((r) => r.end === null);
-      if (open) open.end = Date.now();
+      if (open) open.end = performance.now();
     }
   }, [isRecording]);
 
@@ -413,105 +438,105 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
     s.x = smoothenDataPoint(s.x, data.x);
     s.y = smoothenDataPoint(s.y, data.y);
     s.z = smoothenDataPoint(s.z, data.z);
-    appendToBuffer(bufferRef.current, Date.now(), s.x, s.y, s.z);
+    appendToBuffer(bufferRef.current, performance.now(), s.x, s.y, s.z);
   }, []);
   useAccelerometerListener(accelerometerListener);
 
-  // Animation loop.
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !isConnected || paused) return;
+  // Kept across loop restarts (resize, settings, pause) so the dash pattern
+  // doesn't jump and a stopped graph is redrawn as it was last shown.
+  const dashOffsetsRef = useRef([0, 0, 0]);
+  const prevAnchorSeqRef = useRef(-1);
+  const lastNowRef = useRef<number | null>(null);
 
+  // A layout effect so that when stopped, a canvas cleared by a resize is
+  // redrawn before it's painted.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     // Canvas text can't use CSS variables, so use the inherited font.
     const fontFamily = getComputedStyle(canvas).fontFamily;
+    const buf = bufferRef.current;
+    const axisColors = [colors.x, colors.y, colors.z];
+    const axisDashes = [lineStyles.x, lineStyles.y, lineStyles.z];
+    const axisConfigs: AxisConfig[] = axisValues(buf).map((values, i) => ({
+      values,
+      color: axisColors[i],
+      lineWidth,
+      lineDash: axisDashes[i],
+      dashOffset: dashOffsetsRef.current[i],
+    }));
 
-    let frameId: number;
-    let lastRenderTime = 0;
-    let prevAnchorSeq = -1;
-    const axisConfigs: AxisConfig[] = [
-      {
-        values: null!,
-        color: "",
-        lineWidth: 0,
-        lineDash: undefined,
-        dashOffset: 0,
-      },
-      {
-        values: null!,
-        color: "",
-        lineWidth: 0,
-        lineDash: undefined,
-        dashOffset: 0,
-      },
-      {
-        values: null!,
-        color: "",
-        lineWidth: 0,
-        lineDash: undefined,
-        dashOffset: 0,
-      },
-    ];
-
-    const animate = () => {
-      frameId = requestAnimationFrame(animate);
-
-      const now = Date.now();
-      // Skip if less than one pixel of movement since last render.
-      if (now - lastRenderTime < millisPerPixel) return;
-      lastRenderTime = now;
-
+    const draw = (now: number) => {
       const w = canvas.width;
       const h = canvas.height;
       if (w === 0 || h === 0) return;
+      lastNowRef.current = now;
 
-      const buf = bufferRef.current;
-      const c = colorsRef.current;
-      const ls = lineStylesRef.current;
-      const lw = lineWidthRef.current;
+      const oldestVisibleTime = now - (w - labelAreaWidth) * millisPerPixel;
+      if (
+        buf.count === buf.capacity &&
+        buf.capacity < maxBufferCapacity &&
+        buf.timestamps[bufferIndex(buf, 0)] >= oldestVisibleTime
+      ) {
+        growBuffer(buf);
+        axisValues(buf).forEach((v, i) => (axisConfigs[i].values = v));
+      }
 
-      // Clean up off-screen recording regions.
-      const oldestVisible = now - w * millisPerPixel;
-      regionsRef.current = regionsRef.current.filter(
-        (r) => r.end === null || r.end > oldestVisible
-      );
+      // Regions are in time order so expired ones are at the front.
+      const regions = regionsRef.current;
+      while (
+        regions.length > 0 &&
+        regions[0].end !== null &&
+        regions[0].end < oldestVisibleTime
+      ) {
+        regions.shift();
+      }
 
-      // Update channel configs in place to preserve dashOffset across frames.
-      axisConfigs[0].values = buf.valuesX;
-      axisConfigs[0].color = c.x;
-      axisConfigs[0].lineWidth = lw;
-      axisConfigs[0].lineDash = ls.x;
-      axisConfigs[1].values = buf.valuesY;
-      axisConfigs[1].color = c.y;
-      axisConfigs[1].lineWidth = lw;
-      axisConfigs[1].lineDash = ls.y;
-      axisConfigs[2].values = buf.valuesZ;
-      axisConfigs[2].color = c.z;
-      axisConfigs[2].lineWidth = lw;
-      axisConfigs[2].lineDash = ls.z;
-
-      prevAnchorSeq = render(
+      prevAnchorSeqRef.current = render(
         ctx,
         buf,
         w,
         h,
         now,
-        regionsRef.current,
+        regions,
         axisConfigs,
-        c,
-        prevAnchorSeq,
-        fontFamily
+        colors,
+        prevAnchorSeqRef.current,
+        fontFamily,
+        isConnected
       );
+      axisConfigs.forEach((a, i) => (dashOffsetsRef.current[i] = a.dashOffset));
     };
 
+    if (!isConnected || paused) {
+      draw(lastNowRef.current ?? performance.now());
+      return;
+    }
+
+    let frameId: number;
+    let lastRenderTime = 0;
+    const animate = (frameTime: number) => {
+      frameId = requestAnimationFrame(animate);
+      // Frame time rather than performance.now() so the scroll distance per
+      // frame stays even when the callback runs late.
+      if (frameTime - lastRenderTime < millisPerPixel) return;
+      lastRenderTime = frameTime;
+      draw(frameTime);
+    };
     frameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frameId);
-  }, [isConnected, paused]);
+  }, [isConnected, paused, width, height, colors, lineStyles, lineWidth]);
 
   return (
     <Box ref={containerRef} width="100%" height="100%" overflow="hidden">
-      <canvas ref={canvasRef} width={width} height={height} />
+      <canvas
+        ref={canvasRef}
+        width={width}
+        height={height}
+        className={css({ display: "block" })}
+      />
     </Box>
   );
 };
