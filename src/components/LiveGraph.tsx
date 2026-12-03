@@ -7,7 +7,13 @@
 import { useElementSize } from "../hooks/use-element-size";
 import { Box } from "@microbit/ui";
 import { AccelerometerData } from "@microbit/microbit-connection";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { css } from "styled-system/css";
 import { useAccelerometerListener } from "../hooks/use-accelerometer-listener";
 import { useDataConnected } from "../data-connection-flow";
@@ -33,8 +39,50 @@ const recordingFill = "rgba(0, 0, 255, 0.03)";
 const recordingStroke = "rgba(64, 64, 255, 0.27)";
 const recordingLineWidth = 2;
 const labelAreaWidth = 38;
-const labelFontSize = "20px";
 const labelMinSpacing = 24;
+const labelArrowHeight = 16;
+const labelTextHeight = 24;
+/**
+ * Slack for redraws landing later than scheduled (waiting for a frame, timer
+ * lateness). Content is drawn this far beyond what a redraw interval needs.
+ */
+const redrawMarginMs = 25;
+/**
+ * The scroll animation's coordinates grow with time; re-base them well before
+ * float precision in the compositor matters.
+ */
+const rebaseAfterMs = 10 * 60 * 1000;
+const scrollAnimationMs = 60 * 60 * 1000;
+
+/**
+ * Experimental tuning, from the URL and remembered in local storage as in-app
+ * navigation drops the query string.
+ *
+ * graphRedrawMs: how often the canvas is redrawn. 0 redraws every frame with
+ * no compositor scrolling (the previous behaviour).
+ *
+ * graphLag: "delay" shows the graph redrawMs + margin behind real time so new
+ * data is drawn before it scrolls into view; "tail" shows real time and
+ * extends the newest value flat to the edge until the next redraw.
+ */
+const tuning = (() => {
+  const read = (name: string, fallback: string) => {
+    const fromUrl = new URLSearchParams(window.location.search).get(name);
+    try {
+      if (fromUrl !== null) localStorage.setItem(name, fromUrl);
+      return localStorage.getItem(name) ?? fallback;
+    } catch {
+      return fromUrl ?? fallback;
+    }
+  };
+  const redrawMs = Math.max(0, Number(read("graphRedrawMs", "50")) || 0);
+  const lag = read("graphLag", "delay") === "tail" ? "tail" : "delay";
+  const delayMs =
+    redrawMs > 0 && lag === "delay" ? redrawMs + redrawMarginMs : 0;
+  // How far past the newest data the canvas extends with a flat tail.
+  const leadMs = redrawMs > 0 ? redrawMs + redrawMarginMs - delayMs : 0;
+  return { redrawMs, lag, delayMs, leadMs };
+})();
 
 interface RecordingRegion {
   start: number;
@@ -113,6 +161,17 @@ function axisValues(buf: RingBuffer): Float64Array[] {
   return [buf.valuesX, buf.valuesY, buf.valuesZ];
 }
 
+/** Value at time t, interpolated as the line is drawn. */
+function valueAt(buf: RingBuffer, values: Float64Array, t: number): number {
+  let i = buf.count - 1;
+  while (i > 0 && buf.timestamps[bufferIndex(buf, i)] > t) i--;
+  const a = bufferIndex(buf, i);
+  if (i === buf.count - 1 || buf.timestamps[a] > t) return values[a];
+  const b = bufferIndex(buf, i + 1);
+  const f = (t - buf.timestamps[a]) / (buf.timestamps[b] - buf.timestamps[a]);
+  return values[a] + (values[b] - values[a]) * f;
+}
+
 function valueToY(value: number, height: number): number {
   const range = maxAccelerationScaleForGraphs * 2;
   return height * (1 - (value + maxAccelerationScaleForGraphs) / range);
@@ -123,8 +182,7 @@ function timeToX(t: number, now: number, width: number): number {
 }
 
 interface LabelEntry {
-  label: string;
-  color: string;
+  axis: number;
   y: number;
   adjustedY: number;
 }
@@ -156,62 +214,32 @@ function fixOverlappingLabels(labels: LabelEntry[]): void {
   }
 }
 
-function drawLabels(
-  ctx: CanvasRenderingContext2D,
+interface LabelElements {
+  arrow: HTMLDivElement;
+  text: HTMLDivElement;
+}
+
+/**
+ * Move the DOM labels to the values at time t. Transforms only, so this
+ * doesn't repaint anything.
+ */
+function positionLabels(
+  labels: LabelElements[],
   buf: RingBuffer,
-  width: number,
   height: number,
-  colors: { x: string; y: string; z: string },
-  fontFamily: string
+  t: number
 ) {
   if (buf.count === 0) return;
-
-  const latest = bufferIndex(buf, buf.count - 1);
-  const labels: LabelEntry[] = [
-    {
-      label: "x",
-      color: colors.x,
-      y: valueToY(buf.valuesX[latest], height),
-      adjustedY: 0,
-    },
-    {
-      label: "y",
-      color: colors.y,
-      y: valueToY(buf.valuesY[latest], height),
-      adjustedY: 0,
-    },
-    {
-      label: "z",
-      color: colors.z,
-      y: valueToY(buf.valuesZ[latest], height),
-      adjustedY: 0,
-    },
-  ];
-  fixOverlappingLabels(labels);
-
-  const graphWidth = width - labelAreaWidth;
-  ctx.font = `${labelFontSize} ${fontFamily}`;
-  ctx.textBaseline = "middle";
-
-  const arrowWidth = 9;
-  const arrowHeight = 16;
-  const arrowX = graphWidth;
-  const textCenterX = arrowX + arrowWidth + (width - arrowX - arrowWidth) / 2;
-  ctx.textAlign = "center";
-
-  for (const l of labels) {
-    // Arrow points at the actual line position (l.y), not the adjusted text position.
-    ctx.fillStyle = l.color;
-    ctx.beginPath();
-    ctx.moveTo(arrowX, l.y);
-    ctx.lineTo(arrowX + arrowWidth, l.y - arrowHeight / 2);
-    ctx.lineTo(arrowX + arrowWidth, l.y + arrowHeight / 2);
-    ctx.closePath();
-    ctx.fill();
-
-    // Text uses adjusted position to avoid overlap.
-    ctx.fillStyle = l.color;
-    ctx.fillText(l.label, textCenterX, l.adjustedY);
+  const entries: LabelEntry[] = axisValues(buf).map((values, axis) => {
+    const y = valueToY(valueAt(buf, values, t), height);
+    return { axis, y, adjustedY: y };
+  });
+  fixOverlappingLabels(entries);
+  for (const e of entries) {
+    const { arrow, text } = labels[e.axis];
+    // Arrow points at the actual line position, text avoids overlap.
+    arrow.style.transform = `translateY(${e.y - labelArrowHeight / 2}px)`;
+    text.style.transform = `translateY(${e.adjustedY - labelTextHeight / 2}px)`;
   }
 }
 
@@ -231,16 +259,11 @@ function render(
   now: number,
   regions: RecordingRegion[],
   axes: AxisConfig[],
-  colors: { x: string; y: string; z: string },
-  prevAnchorSeq: number,
-  fontFamily: string,
-  showLabels: boolean
+  prevAnchorSeq: number
 ): number {
-  // Clear.
   ctx.clearRect(0, 0, width, height);
 
-  // Reserve right side for labels; data draws within graphWidth.
-  const graphWidth = width - labelAreaWidth;
+  const graphWidth = width;
   const oldestVisibleTime = now - graphWidth * millisPerPixel;
 
   // Find the point the line starts from: the last one before the left edge,
@@ -383,11 +406,6 @@ function render(
   }
   ctx.restore();
 
-  // Labels in the reserved right area.
-  if (showLabels) {
-    drawLabels(ctx, buf, width, height, colors, fontFamily);
-  }
-
   return anchorSeq;
 }
 
@@ -395,6 +413,18 @@ interface LiveGraphProps {
   paused?: boolean;
 }
 
+const axisNames = ["x", "y", "z"] as const;
+
+/**
+ * Scrolling is a compositor animation of a canvas that's only redrawn every
+ * tuning.redrawMs. Chrome's per-frame cost of updating a canvas at all
+ * outweighs the drawing itself, so this does far less work than redrawing
+ * every frame, and the scroll stays smooth when the main thread is busy.
+ *
+ * Positions are in "world" pixels, (t - origin) / millisPerPixel. The canvas
+ * is placed in world pixels each redraw and the scroller's animation maps
+ * world pixels to the view.
+ */
 const LiveGraph = ({ paused }: LiveGraphProps) => {
   const isConnected = useDataConnected();
   const [{ graphColorScheme, graphLineScheme, graphLineWeight }] =
@@ -403,16 +433,25 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
   const colors = useGraphColors(graphColorScheme);
   const lineStyles = useGraphLineStyles(graphLineScheme);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const arrowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const textRefs = useRef<(HTMLDivElement | null)[]>([]);
   const { width, height } = useElementSize(containerRef) ?? {
     width: 100,
     height: 100,
   };
+  const graphWidth = Math.max(0, Math.floor(width) - labelAreaWidth);
+  // Wide enough to cover the view until the next redraw.
+  const canvasWidth =
+    graphWidth +
+    Math.ceil((tuning.delayMs + tuning.leadMs) / millisPerPixel) +
+    2;
 
   const lineWidth = graphLineWeight === "default" ? 2 : 3;
 
   // Timestamps use performance.now(): monotonic, sub-millisecond, and the
-  // same clock as requestAnimationFrame's frame time.
+  // same clock as requestAnimationFrame and the animation timeline.
   const bufferRef = useRef<RingBuffer>(createRingBuffer());
   const regionsRef = useRef<RecordingRegion[]>([]);
 
@@ -442,21 +481,25 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
   }, []);
   useAccelerometerListener(accelerometerListener);
 
-  // Kept across loop restarts (resize, settings, pause) so the dash pattern
+  // Kept across restarts (resize, settings, pause) so the dash pattern
   // doesn't jump and a stopped graph is redrawn as it was last shown.
   const dashOffsetsRef = useRef([0, 0, 0]);
   const prevAnchorSeqRef = useRef(-1);
-  const lastNowRef = useRef<number | null>(null);
+  const frozenAtRef = useRef<number | null>(null);
+  const originRef = useRef<number | null>(null);
 
   // A layout effect so that when stopped, a canvas cleared by a resize is
   // redrawn before it's painted.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const scroller = scrollerRef.current;
+    if (!canvas || !scroller) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    // Canvas text can't use CSS variables, so use the inherited font.
-    const fontFamily = getComputedStyle(canvas).fontFamily;
+    const labels = axisNames.map((_, i) => ({
+      arrow: arrowRefs.current[i]!,
+      text: textRefs.current[i]!,
+    }));
     const buf = bufferRef.current;
     const axisColors = [colors.x, colors.y, colors.z];
     const axisDashes = [lineStyles.x, lineStyles.y, lineStyles.z];
@@ -467,14 +510,43 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
       lineDash: axisDashes[i],
       dashOffset: dashOffsetsRef.current[i],
     }));
+    const { redrawMs, delayMs, leadMs } = tuning;
+    const running = isConnected && !paused;
+    const animated = running && redrawMs > 0;
 
-    const draw = (now: number) => {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (w === 0 || h === 0) return;
-      lastNowRef.current = now;
+    const rebase = (now: number) => {
+      // Behind now by more than the delay so the animation has started.
+      originRef.current = now - delayMs - 1000;
+    };
+    if (
+      originRef.current === null ||
+      performance.now() - originRef.current > rebaseAfterMs
+    ) {
+      rebase(performance.now());
+    }
 
-      const oldestVisibleTime = now - (w - labelAreaWidth) * millisPerPixel;
+    let animation: Animation | undefined;
+    const startScrolling = () => {
+      animation?.cancel();
+      const distance = scrollAnimationMs / millisPerPixel;
+      animation = scroller.animate(
+        [
+          { transform: `translateX(${graphWidth}px)` },
+          { transform: `translateX(${graphWidth - distance}px)` },
+        ],
+        { duration: scrollAnimationMs, easing: "linear" }
+      );
+      // At this time the view's right edge shows the origin, world x 0.
+      animation.startTime = originRef.current! + delayMs;
+    };
+
+    const worldX = (t: number) => (t - originRef.current!) / millisPerPixel;
+
+    /** Redraw the canvas as of time t, covering the view until t + redraw. */
+    const draw = (t: number) => {
+      if (canvas.width === 0 || canvas.height === 0) return;
+      const right = t + leadMs;
+      const oldestVisibleTime = right - canvas.width * millisPerPixel;
       if (
         buf.count === buf.capacity &&
         buf.capacity < maxBufferCapacity &&
@@ -497,46 +569,168 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
       prevAnchorSeqRef.current = render(
         ctx,
         buf,
-        w,
-        h,
-        now,
+        canvas.width,
+        canvas.height,
+        right,
         regions,
         axisConfigs,
-        colors,
-        prevAnchorSeqRef.current,
-        fontFamily,
-        isConnected
+        prevAnchorSeqRef.current
       );
       axisConfigs.forEach((a, i) => (dashOffsetsRef.current[i] = a.dashOffset));
+      canvas.style.transform = `translateX(${worldX(right) - canvas.width}px)`;
+      // Labels only move on redraws; CSS transitions to smooth them cost
+      // more main thread time than the redraws themselves. In delay mode aim
+      // for the edge's value midway to the next redraw.
+      positionLabels(
+        labels,
+        buf,
+        canvas.height,
+        delayMs > 0 ? t + redrawMs / 2 - delayMs : t
+      );
     };
 
-    if (!isConnected || paused) {
-      draw(lastNowRef.current ?? performance.now());
+    const showStatic = (t: number) => {
+      scroller.style.transform = `translateX(${
+        graphWidth - worldX(t - delayMs)
+      }px)`;
+      draw(t);
+    };
+
+    if (!running) {
+      showStatic(frozenAtRef.current ?? performance.now());
       return;
     }
 
-    let frameId: number;
-    let lastRenderTime = 0;
-    const animate = (frameTime: number) => {
-      frameId = requestAnimationFrame(animate);
-      // Frame time rather than performance.now() so the scroll distance per
-      // frame stays even when the callback runs late.
-      if (frameTime - lastRenderTime < millisPerPixel) return;
-      lastRenderTime = frameTime;
-      draw(frameTime);
+    let frameId = 0;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    if (animated) {
+      scroller.style.transform = "";
+      startScrolling();
+      const tick = (frameTime: number) => {
+        if (frameTime - originRef.current! > rebaseAfterMs) {
+          // Same frame as the redraw so the canvas moves with the scroller.
+          rebase(frameTime);
+          startScrolling();
+        }
+        draw(frameTime);
+        // Aim for the next redraw's frame to land redrawMs after this one.
+        const elapsed = performance.now() - frameTime;
+        timeoutId = setTimeout(
+          () => (frameId = requestAnimationFrame(tick)),
+          Math.max(0, redrawMs - elapsed - 8)
+        );
+      };
+      draw(performance.now());
+      frameId = requestAnimationFrame(tick);
+    } else {
+      const tick = (frameTime: number) => {
+        frameId = requestAnimationFrame(tick);
+        if (frameTime - originRef.current! > rebaseAfterMs) rebase(frameTime);
+        showStatic(frameTime);
+      };
+      frameId = requestAnimationFrame(tick);
+    }
+    return () => {
+      cancelAnimationFrame(frameId);
+      clearTimeout(timeoutId);
+      animation?.cancel();
+      frozenAtRef.current = performance.now();
     };
-    frameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frameId);
-  }, [isConnected, paused, width, height, colors, lineStyles, lineWidth]);
+  }, [
+    isConnected,
+    paused,
+    graphWidth,
+    canvasWidth,
+    height,
+    colors,
+    lineStyles,
+    lineWidth,
+  ]);
 
   return (
-    <Box ref={containerRef} width="100%" height="100%" overflow="hidden">
-      <canvas
-        ref={canvasRef}
-        width={width}
-        height={height}
-        className={css({ display: "block" })}
-      />
+    <Box
+      ref={containerRef}
+      position="relative"
+      width="100%"
+      height="100%"
+      overflow="hidden"
+    >
+      <div
+        className={css({
+          position: "absolute",
+          top: 0,
+          left: 0,
+          height: "100%",
+          overflow: "hidden",
+        })}
+        style={{ width: graphWidth }}
+      >
+        <div
+          ref={scrollerRef}
+          className={css({
+            position: "absolute",
+            top: 0,
+            left: 0,
+            willChange: "transform",
+          })}
+        >
+          <canvas
+            ref={canvasRef}
+            width={canvasWidth}
+            height={Math.floor(height)}
+            className={css({ display: "block", willChange: "transform" })}
+          />
+        </div>
+      </div>
+      {axisNames.map((name, i) => (
+        <Fragment key={name}>
+          <div
+            ref={(el) => {
+              arrowRefs.current[i] = el;
+            }}
+            aria-hidden
+            className={css({
+              position: "absolute",
+              top: 0,
+              width: 0,
+              height: 0,
+              borderTop: "8px solid transparent",
+              borderBottom: "8px solid transparent",
+              borderRightWidth: "9px",
+              borderRightStyle: "solid",
+              willChange: "transform",
+            })}
+            // Graph colours are computed at runtime.
+            style={{
+              left: graphWidth,
+              borderRightColor: [colors.x, colors.y, colors.z][i],
+              visibility: isConnected ? "visible" : "hidden",
+            }}
+          />
+          <div
+            ref={(el) => {
+              textRefs.current[i] = el;
+            }}
+            aria-hidden
+            className={css({
+              position: "absolute",
+              top: 0,
+              textAlign: "center",
+              fontSize: "20px",
+              willChange: "transform",
+            })}
+            style={{
+              left: graphWidth + 9,
+              width: labelAreaWidth - 9,
+              lineHeight: `${labelTextHeight}px`,
+              color: [colors.x, colors.y, colors.z][i],
+              visibility: isConnected ? "visible" : "hidden",
+            }}
+          >
+            {name}
+          </div>
+        </Fragment>
+      ))}
     </Box>
   );
 };
