@@ -8,9 +8,8 @@ import { RefObject, useLayoutEffect, useState } from "react";
 /**
  * Observed border-box size of an element, or undefined before first measure.
  *
- * Measures synchronously in a layout effect so consumers re-render with the
- * real size before other effects run — LiveGraph relies on its canvas having
- * final dimensions before the chart paints its only frame.
+ * Measures in a layout effect so the first real size is rendered before the
+ * browser paints.
  */
 export const useElementSize = (
   ref: RefObject<HTMLElement | null>
