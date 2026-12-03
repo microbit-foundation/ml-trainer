@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from "vitest";
-import { Dasher } from "./LiveGraph";
+import { Dasher, trimLineStart } from "./LiveGraph";
 
 type Point = [number, number];
 
@@ -195,5 +195,54 @@ describe("Dasher", () => {
         [9, 0],
       ],
     ]);
+  });
+});
+
+describe("trimLineStart", () => {
+  it("leaves a segment that starts on screen alone", () => {
+    expect(trimLineStart(5, 1, 20, 2, -2)).toEqual({ x: 5, y: 1, trimmed: 0 });
+  });
+
+  it("leaves a segment that ends off screen alone", () => {
+    expect(trimLineStart(-50, 1, -10, 2, -2)).toEqual({
+      x: -50,
+      y: 1,
+      trimmed: 0,
+    });
+  });
+
+  it("moves the start along the segment to minX", () => {
+    // A 3-4-5 triangle scaled by 10, cut a quarter of the way along.
+    const start = trimLineStart(-32, 0, 8, 30, -22);
+    expect(start.x).toBe(-22);
+    expect(start.y).toBeCloseTo(7.5);
+    expect(start.trimmed).toBeCloseTo(12.5);
+  });
+
+  it("draws the same visible dashes as the untrimmed line", () => {
+    const points: Point[] = [
+      [-100003, 40],
+      [5, 60],
+      [12, 45],
+      [30, 50],
+    ];
+    const pattern = [2, 2];
+    const phase = 1.5;
+    const minX = -2;
+    const start = trimLineStart(...points[0], ...points[1], minX);
+    const trimmed = draw(
+      [[start.x, start.y], ...points.slice(1)],
+      pattern,
+      phase + start.trimmed
+    );
+    // Only the parts of the full line's dashes to the right of minX show.
+    const visible = draw(points, pattern, phase).filter((d) =>
+      d.some(([x]) => x > minX)
+    );
+    expect(trimmed.length).toBeLessThan(20);
+    expect(round(trimmed).slice(1)).toEqual(round(visible).slice(1));
+    // The first dash may be cut at minX; check it ends in the same place.
+    const lastPoint = (dash: number[][]) => dash[dash.length - 1];
+    expect(lastPoint(round(trimmed)[0])).toEqual(lastPoint(round(visible)[0]));
   });
 });

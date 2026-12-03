@@ -312,6 +312,38 @@ export class Dasher {
   }
 }
 
+/**
+ * Moves the start of the line segment from (ax, ay) to (bx, by) along it
+ * so that it begins no further left than minX.
+ *
+ * After a gap in the data the line's first point can be far off the left
+ * edge. Dashing the hidden part every frame would cost time in proportion
+ * to the length of the gap. Starting the line here instead, with the dash
+ * phase advanced by the length trimmed off, draws the same dashes.
+ *
+ * Returns the new start and the length trimmed off, which is 0 if the
+ * segment already starts at or to the right of minX.
+ */
+export function trimLineStart(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  minX: number
+): { x: number; y: number; trimmed: number } {
+  if (ax >= minX || bx <= minX) {
+    return { x: ax, y: ay, trimmed: 0 };
+  }
+  const f = (minX - ax) / (bx - ax);
+  const dx = bx - ax;
+  const dy = by - ay;
+  return {
+    x: minX,
+    y: ay + dy * f,
+    trimmed: f * Math.sqrt(dx * dx + dy * dy),
+  };
+}
+
 function isDashed(lineDash: number[] | undefined): lineDash is number[] {
   return !!lineDash && lineDash.reduce((a, b) => a + b, 0) > 0;
 }
@@ -454,30 +486,45 @@ function render(
     ctx.strokeStyle = axis.color;
     ctx.lineWidth = axis.lineWidth;
 
+    if (anchor >= buf.count) continue;
+
     ctx.beginPath();
+    // Start the line just off the left edge, rather than at a point that may
+    // be far off it after a gap in the data, so the work done per frame
+    // doesn't grow with the gap. Pull back by the line width so the cut end
+    // is hidden by the clip.
+    const anchorIdx = bufferIndex(buf, anchor);
+    let startX = timeToX(buf.timestamps[anchorIdx], now, graphWidth);
+    let startY = valueToY(axis.values[anchorIdx], height);
+    let phase = axis.dashOffset;
+    if (anchor + 1 < buf.count) {
+      const nextIdx = bufferIndex(buf, anchor + 1);
+      const start = trimLineStart(
+        startX,
+        startY,
+        timeToX(buf.timestamps[nextIdx], now, graphWidth),
+        valueToY(axis.values[nextIdx], height),
+        -axis.lineWidth
+      );
+      startX = start.x;
+      startY = start.y;
+      phase += start.trimmed;
+    }
     const pen = isDashed(axis.lineDash)
-      ? new Dasher(ctx, axis.lineDash, axis.dashOffset)
+      ? new Dasher(ctx, axis.lineDash, phase)
       : ctx;
-    let started = false;
-    let lastY = 0;
-    for (let i = anchor; i < buf.count; i++) {
+    pen.moveTo(startX, startY);
+    let lastY = startY;
+    for (let i = anchor + 1; i < buf.count; i++) {
       const idx = bufferIndex(buf, i);
-      const t = buf.timestamps[idx];
-      const x = timeToX(t, now, graphWidth);
+      const x = timeToX(buf.timestamps[idx], now, graphWidth);
       const y = valueToY(axis.values[idx], height);
-      if (!started) {
-        pen.moveTo(x, y);
-        started = true;
-      } else {
-        pen.lineTo(x, y);
-      }
+      pen.lineTo(x, y);
       lastY = y;
     }
     // Extend to right edge at last known value to avoid stick-then-jump.
     // The dash phase is anchored at the line's start so this doesn't shift it.
-    if (started) {
-      pen.lineTo(graphWidth, lastY);
-    }
+    pen.lineTo(graphWidth, lastY);
     ctx.stroke();
   }
   ctx.restore();
