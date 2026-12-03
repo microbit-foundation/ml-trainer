@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from "vitest";
-import { Dasher, trimLineStart } from "./LiveGraph";
+import { DashedLineDrawer, trimLineStart } from "./LiveGraph";
 
 type Point = [number, number];
 
 /**
- * Records the dashes a Dasher draws, one array of points per sub-path.
+ * Records the dashes a DashedLineDrawer draws, one array of points per sub-path.
  */
 const recordingContext = () => {
   const dashes: Point[][] = [];
@@ -22,9 +22,9 @@ const recordingContext = () => {
 
 const draw = (points: Point[], pattern: number[], phase: number) => {
   const { ctx, dashes } = recordingContext();
-  const dasher = new Dasher(ctx, pattern, phase);
-  dasher.moveTo(...points[0]);
-  for (const p of points.slice(1)) dasher.lineTo(...p);
+  const drawer = new DashedLineDrawer(ctx, pattern, phase);
+  drawer.moveTo(...points[0]);
+  for (const p of points.slice(1)) drawer.lineTo(...p);
   return dashes;
 };
 
@@ -44,7 +44,7 @@ const inkedLength = (dashes: number[][][]) =>
 const round = (dashes: Point[][]) =>
   dashes.map((d) => d.map(([x, y]) => [+x.toFixed(6), +y.toFixed(6)]));
 
-describe("Dasher", () => {
+describe("DashedLineDrawer", () => {
   it("dashes a straight line", () => {
     expect(
       draw(

@@ -229,7 +229,7 @@ function drawLabels(
  * dash pattern doesn't follow the line's exact length, so the dashes crawled.
  * Dashing here uses the same measurement as render(), so they always agree.
  */
-export class Dasher {
+export class DashedLineDrawer {
   private pattern: number[];
   private index = 0;
   /**
@@ -511,7 +511,7 @@ function render(
       phase += start.trimmed;
     }
     const pen = isDashed(axis.lineDash)
-      ? new Dasher(ctx, axis.lineDash, phase)
+      ? new DashedLineDrawer(ctx, axis.lineDash, phase)
       : ctx;
     pen.moveTo(startX, startY);
     let lastY = startY;
