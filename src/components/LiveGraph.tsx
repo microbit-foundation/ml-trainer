@@ -215,6 +215,107 @@ function drawLabels(
   }
 }
 
+/**
+ * Draws a dashed line by adding each dash to the path as its own short line.
+ *
+ * When using setLineDash, the dash pattern starts at the line's left end, which
+ * moves as points scroll off. render() adds the length of the segments that
+ * have scrolled off to the axis's dashOffset, so the dashes stay in the same
+ * place on the line. That only works if render() measures the line exactly as
+ * the code drawing the dashes does.
+ *
+ * The canvas's built-in dashing (setLineDash) doesn't always agree. When a
+ * line is made of very short segments (around a pixel or less), Safari's
+ * dash pattern doesn't follow the line's exact length, so the dashes crawled.
+ * Dashing here uses the same measurement as render(), so they always agree.
+ */
+export class Dasher {
+  private pattern: number[];
+  private index = 0;
+  /**
+   * Length left in the current pattern entry.
+   */
+  private remaining: number;
+  private x = 0;
+  private y = 0;
+  /**
+   * Whether a dash sub-path is open and can be extended with lineTo.
+   */
+  private inDash = false;
+
+  constructor(
+    private ctx: CanvasRenderingContext2D,
+    pattern: number[],
+    phase: number
+  ) {
+    // As with setLineDash, an odd-length pattern is repeated to make it even.
+    this.pattern = pattern.length % 2 ? [...pattern, ...pattern] : pattern;
+    const total = this.pattern.reduce((a, b) => a + b, 0);
+    let p = ((phase % total) + total) % total;
+    while (p >= this.pattern[this.index]) {
+      p -= this.pattern[this.index];
+      this.index = (this.index + 1) % this.pattern.length;
+    }
+    this.remaining = this.pattern[this.index] - p;
+  }
+
+  private get on(): boolean {
+    return this.index % 2 === 0;
+  }
+
+  moveTo(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    this.inDash = false;
+  }
+
+  lineTo(x: number, y: number) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len === 0) return;
+    let t = 0;
+    // Finish each pattern entry that ends within this segment.
+    while (len - t > this.remaining) {
+      t += this.remaining;
+      if (this.on) {
+        this.extendDash(this.x + (dx * t) / len, this.y + (dy * t) / len);
+        this.inDash = false;
+      } else {
+        this.startDash(this.x + (dx * t) / len, this.y + (dy * t) / len);
+      }
+      this.index = (this.index + 1) % this.pattern.length;
+      this.remaining = this.pattern[this.index];
+    }
+    // The rest of the segment is within the current entry.
+    this.remaining -= len - t;
+    if (this.on) {
+      if (!this.inDash) {
+        this.startDash(this.x + (dx * t) / len, this.y + (dy * t) / len);
+      }
+      this.extendDash(x, y);
+    }
+    this.x = x;
+    this.y = y;
+  }
+
+  private startDash(x: number, y: number) {
+    this.ctx.moveTo(x, y);
+    this.inDash = true;
+  }
+
+  private extendDash(x: number, y: number) {
+    if (!this.inDash) {
+      this.startDash(this.x, this.y);
+    }
+    this.ctx.lineTo(x, y);
+  }
+}
+
+function isDashed(lineDash: number[] | undefined): lineDash is number[] {
+  return !!lineDash && lineDash.reduce((a, b) => a + b, 0) > 0;
+}
+
 interface AxisConfig {
   values: Float64Array;
   color: string;
@@ -278,7 +379,7 @@ function render(
       const idxB = bufferIndex(buf, i + 1);
       const dx = (buf.timestamps[idxB] - buf.timestamps[idxA]) / millisPerPixel;
       for (const axis of axes) {
-        if (!axis.lineDash) continue;
+        if (!isDashed(axis.lineDash)) continue;
         const dy =
           valueToY(axis.values[idxB], height) -
           valueToY(axis.values[idxA], height);
@@ -352,12 +453,11 @@ function render(
 
     ctx.strokeStyle = axis.color;
     ctx.lineWidth = axis.lineWidth;
-    ctx.setLineDash(axis.lineDash ?? []);
-    if (axis.lineDash) {
-      ctx.lineDashOffset = axis.dashOffset;
-    }
 
     ctx.beginPath();
+    const pen = isDashed(axis.lineDash)
+      ? new Dasher(ctx, axis.lineDash, axis.dashOffset)
+      : ctx;
     let started = false;
     let lastY = 0;
     for (let i = anchor; i < buf.count; i++) {
@@ -366,20 +466,19 @@ function render(
       const x = timeToX(t, now, graphWidth);
       const y = valueToY(axis.values[idx], height);
       if (!started) {
-        ctx.moveTo(x, y);
+        pen.moveTo(x, y);
         started = true;
       } else {
-        ctx.lineTo(x, y);
+        pen.lineTo(x, y);
       }
       lastY = y;
     }
     // Extend to right edge at last known value to avoid stick-then-jump.
     // The dash phase is anchored at the line's start so this doesn't shift it.
     if (started) {
-      ctx.lineTo(graphWidth, lastY);
+      pen.lineTo(graphWidth, lastY);
     }
     ctx.stroke();
-    ctx.setLineDash([]);
   }
   ctx.restore();
 
