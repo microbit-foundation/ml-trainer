@@ -143,6 +143,15 @@ export interface StorageErrorEvent {
   kind: "browser" | "device";
 }
 
+/**
+ * The span of samples a recording captures, as sample timestamps
+ * (performance.now()). The end is known when recording starts.
+ */
+export interface RecordingWindow {
+  start: number;
+  end: number;
+}
+
 export interface State {
   storageError: StorageErrorEvent | undefined;
   id: string | undefined;
@@ -161,7 +170,10 @@ export interface State {
    * This is used to decide whether to show the move hint.
    */
   hasMoved: boolean;
-  isRecording: boolean;
+  /**
+   * The recording in progress, if any.
+   */
+  recordingWindow: RecordingWindow | undefined;
 
   project: MakeCodeProject;
   /**
@@ -276,7 +288,7 @@ export interface Actions {
   setEditorOpen(open: boolean): void;
   setHint(suppressTrainAndAddActionHint?: boolean): void;
   setHasMoved(hasMoved: boolean): void;
-  recordingStarted(): void;
+  recordingStarted(window: RecordingWindow): void;
   recordingStopped(): void;
   newSession(projectName?: string): Promise<void>;
   trainModelFlowStart: (callback?: () => void) => Promise<void>;
@@ -401,7 +413,7 @@ const createMlStore = (logging: Logging) => {
         dataWindow: currentDataWindow,
         hint: null,
         hasMoved: false,
-        isRecording: false,
+        recordingWindow: undefined,
         project: createUntitledProject(),
         projectLoadTimestamp: 0,
         download: {
@@ -603,11 +615,11 @@ const createMlStore = (logging: Logging) => {
           set({ hasMoved }, false, "setHasMoved");
         },
 
-        recordingStarted() {
-          set({ isRecording: true }, false, "recordingStarted");
+        recordingStarted(recordingWindow: RecordingWindow) {
+          set({ recordingWindow }, false, "recordingStarted");
         },
         recordingStopped() {
-          set({ isRecording: false }, false, "recordingStopped");
+          set({ recordingWindow: undefined }, false, "recordingStopped");
         },
 
         async loadProjectFromStorage(id: string) {
@@ -1848,7 +1860,7 @@ const createMlStore = (logging: Logging) => {
             if (inFlight) {
               return;
             }
-            const startTime = Date.now() - dataWindow.duration;
+            const startTime = performance.now() - dataWindow.duration;
             const data = buffer.getSamples(startTime);
             if (data.x.length <= dataWindow.minSamples) {
               return;

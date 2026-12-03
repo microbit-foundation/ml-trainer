@@ -59,7 +59,7 @@ const useBufferedDataInternal = (): BufferedData => {
         y: y / 1000,
         z: z / 1000,
       };
-      getBuffer().addSample(sample, Date.now());
+      getBuffer().addSample(sample, performance.now());
     },
     [getBuffer]
   );

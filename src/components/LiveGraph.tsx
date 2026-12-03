@@ -6,20 +6,19 @@
  */
 import { useElementSize } from "../hooks/use-element-size";
 import { Box } from "@microbit/ui";
-import { AccelerometerData } from "@microbit/microbit-connection";
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { css } from "styled-system/css";
-import { useAccelerometerListener } from "../hooks/use-accelerometer-listener";
+import { TimedXYZ } from "../buffered-data";
+import { useBufferedData } from "../buffered-data-hooks";
 import { useDataConnected } from "../data-connection-flow";
 import { useGraphColors } from "../hooks/use-graph-colors";
 import { maxAccelerationScaleForGraphs } from "../mlConfig";
 import { useSettings, useStore } from "../store";
 import { useGraphLineStyles } from "../hooks/use-graph-line-styles";
 
-export const smoothenDataPoint = (curr: number, next: number) => {
+const smoothenDataPoint = (curr: number, next: number) => {
   // TODO: Factor out so that recording graph can do the same
-  // Remove dividing by 1000 operation once it gets moved to connection lib
-  return (next / 1000) * 0.25 + curr * 0.75;
+  return next * 0.25 + curr * 0.75;
 };
 
 const initialBufferCapacity = 1024;
@@ -38,7 +37,7 @@ const labelMinSpacing = 24;
 
 interface RecordingRegion {
   start: number;
-  end: number | null;
+  end: number;
 }
 
 interface RingBuffer {
@@ -316,8 +315,7 @@ function render(
   // Recording regions.
   for (const region of regions) {
     const startX = timeToX(region.start, now, graphWidth);
-    const endX =
-      region.end !== null ? timeToX(region.end, now, graphWidth) : graphWidth;
+    const endX = timeToX(region.end, now, graphWidth);
     if (endX < 0 || startX > graphWidth) continue;
 
     const clampedStart = Math.max(0, startX);
@@ -335,7 +333,7 @@ function render(
       ctx.moveTo(startX, 0);
       ctx.lineTo(startX, height);
     }
-    if (region.end !== null && endX >= 0 && endX <= graphWidth) {
+    if (endX >= 0 && endX <= graphWidth) {
       ctx.moveTo(endX, 0);
       ctx.lineTo(endX, height);
     }
@@ -411,36 +409,36 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
   const lineWidth = graphLineWeight === "default" ? 2 : 3;
 
-  // Timestamps use performance.now(): monotonic, sub-millisecond, and the
-  // same clock as requestAnimationFrame's frame time.
+  // Sample timestamps come from BufferedData (performance.now(), the same
+  // clock as requestAnimationFrame's frame time), so recording windows,
+  // which are in sample time, line up exactly with the samples captured.
   const bufferRef = useRef<RingBuffer>(createRingBuffer());
   const regionsRef = useRef<RecordingRegion[]>([]);
 
-  // Recording region tracking.
-  const isRecording = useStore((s) => s.isRecording);
-  const wasRecordingRef = useRef(false);
+  const recordingWindow = useStore((s) => s.recordingWindow);
   useEffect(() => {
-    const wasRecording = wasRecordingRef.current;
-    wasRecordingRef.current = isRecording;
-    if (isRecording && !wasRecording) {
-      regionsRef.current.push({ start: performance.now(), end: null });
-    } else if (!isRecording && wasRecording) {
-      const regions = regionsRef.current;
-      const open = regions.find((r) => r.end === null);
-      if (open) open.end = performance.now();
-    }
-  }, [isRecording]);
+    if (!recordingWindow) return;
+    const region = { ...recordingWindow };
+    regionsRef.current.push(region);
+    return () => {
+      // Cut short if recording was cancelled before the window ended.
+      region.end = Math.min(region.end, performance.now());
+    };
+  }, [recordingWindow]);
 
-  // Accelerometer data listener — single path for both graph and labels.
   const smoothedRef = useRef({ x: 0, y: 0, z: 0 });
-  const accelerometerListener = useCallback((data: AccelerometerData) => {
-    const s = smoothedRef.current;
-    s.x = smoothenDataPoint(s.x, data.x);
-    s.y = smoothenDataPoint(s.y, data.y);
-    s.z = smoothenDataPoint(s.z, data.z);
-    appendToBuffer(bufferRef.current, performance.now(), s.x, s.y, s.z);
-  }, []);
-  useAccelerometerListener(accelerometerListener);
+  const bufferedData = useBufferedData();
+  useEffect(() => {
+    const listener = (sample: TimedXYZ) => {
+      const s = smoothedRef.current;
+      s.x = smoothenDataPoint(s.x, sample.x);
+      s.y = smoothenDataPoint(s.y, sample.y);
+      s.z = smoothenDataPoint(s.z, sample.z);
+      appendToBuffer(bufferRef.current, sample.timestamp, s.x, s.y, s.z);
+    };
+    bufferedData.addListener(listener);
+    return () => bufferedData.removeListener(listener);
+  }, [bufferedData]);
 
   // Kept across loop restarts (resize, settings, pause) so the dash pattern
   // doesn't jump and a stopped graph is redrawn as it was last shown.
@@ -486,11 +484,7 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
 
       // Regions are in time order so expired ones are at the front.
       const regions = regionsRef.current;
-      while (
-        regions.length > 0 &&
-        regions[0].end !== null &&
-        regions[0].end < oldestVisibleTime
-      ) {
+      while (regions.length > 0 && regions[0].end < oldestVisibleTime) {
         regions.shift();
       }
 
