@@ -3,168 +3,249 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { SharedUIProvider, ToastProvider, toastQueue } from "@microbit/ui";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ReactNode } from "react";
 import { IntlProvider } from "react-intl";
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from "vitest";
-import { BufferedData } from "../buffered-data";
-import { RecordingWindow } from "../store";
+import messages from "../messages/ui.en.json";
+import { currentDataWindow } from "../project-utils";
+import {
+  InsufficientDataError,
+  RecordingSessionDeps,
+  RecordingSessionOptions,
+  RecordingSessionState,
+  runRecordingSession,
+} from "../recording-session";
 import RecordingDialog, {
   RecordingCompleteDetail,
-  RecordingOptions,
+  RecordingDialogProps,
 } from "./RecordingDialog";
-
-const dataWindow = { duration: 990, minSamples: 44 };
-const countdownMs = 1 + 500 + 500 + 500 + 1000;
-const sampleIntervalMs = 20;
 
 interface Mocks {
   state: Record<string, unknown>;
-  buffer: unknown;
 }
 
-const mocks = vi.hoisted((): Mocks => ({ state: {}, buffer: undefined }));
+const mocks = vi.hoisted((): Mocks => ({ state: {} }));
 
 vi.mock("../store", () => ({
   useStore: (selector: (s: Record<string, unknown>) => unknown) =>
     selector(mocks.state),
 }));
 
-vi.mock("../buffered-data-hooks", () => ({
-  useBufferedData: () => mocks.buffer,
+vi.mock("../buffered-data-hooks", () => ({ useBufferedData: () => ({}) }));
+
+vi.mock("../recording-session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../recording-session")>()),
+  runRecordingSession: vi.fn(),
 }));
 
-vi.mock("@microbit/ui", () => {
-  const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
-  return {
-    Modal: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) =>
-      isOpen ? <div>{children}</div> : null,
-    ModalHeader: Pass,
-    ModalBody: Pass,
-    ModalFooter: Pass,
-    VStack: Pass,
-    Text: Pass,
-    ProgressBar: () => null,
-    ModalCloseButton: () => null,
-    Button: ({
-      children,
-      onPress,
-    }: {
-      children: ReactNode;
-      onPress: () => void;
-    }) => <button onClick={onPress}>{children}</button>,
-    token: () => "",
-    // A new function each render: recording mustn't depend on the
-    // identity of callbacks staying the same.
-    useToast: () => () => {},
-  };
-});
-
-interface Deferred {
-  promise: Promise<void>;
-  resolve: () => void;
+/**
+ * The session the dialog started, driven by the test. Like the real one, it
+ * rejects with the abort reason when aborted.
+ */
+interface FakeSession {
+  options: RecordingSessionOptions;
+  signal: AbortSignal;
+  setState(state: RecordingSessionState): void;
+  capture(): void;
+  complete(): void;
+  fail(error: Error): void;
 }
 
-const deferred = (): Deferred => {
-  let resolve!: () => void;
-  const promise = new Promise<void>((r) => (resolve = r));
-  return { promise, resolve };
-};
+const Providers = ({ children }: { children: ReactNode }) => (
+  <IntlProvider locale="en" messages={messages}>
+    <SharedUIProvider>
+      {children}
+      <ToastProvider />
+    </SharedUIProvider>
+  </IntlProvider>
+);
 
-// Small steps, each in its own act(), so React renders and runs effects
-// (which schedule the next countdown stage or recording) as time passes.
-const advance = async (ms: number) => {
-  for (let elapsed = 0; elapsed < ms; elapsed += 10) {
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(Math.min(10, ms - elapsed));
-    });
-  }
-};
+const dialog = () => within(screen.getByRole("dialog"));
+
+/**
+ * Settle the session and let the dialog's promise callbacks run.
+ */
+const settle = (settleSession: () => void) =>
+  act(async () => {
+    settleSession();
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+const recording = { start: 0, end: currentDataWindow.duration };
 
 describe("RecordingDialog", () => {
-  let buffer: BufferedData;
-  let recordingStarted: Mock<(window: RecordingWindow) => void>;
-  let addActionRecording: Mock<() => Promise<void>>;
+  let sessions: FakeSession[];
+  let addActionRecording: Mock<
+    (actionId: string, recording: { id: string }) => Promise<void>
+  >;
   let onClose: Mock<() => void>;
   let onRecordingComplete: Mock<(detail: RecordingCompleteDetail) => void>;
 
   beforeEach(() => {
-    vi.useFakeTimers({
-      toFake: [
-        "setTimeout",
-        "clearTimeout",
-        "setInterval",
-        "clearInterval",
-        "Date",
-        "performance",
-      ],
-    });
-    buffer = new BufferedData(512);
-    recordingStarted = vi.fn();
+    sessions = [];
     addActionRecording = vi.fn(() => Promise.resolve());
     onClose = vi.fn();
     onRecordingComplete = vi.fn();
-    mocks.buffer = buffer;
     mocks.state = {
-      dataWindow,
-      recordingStarted,
+      dataWindow: currentDataWindow,
+      recordingStarted: vi.fn(),
       recordingStopped: vi.fn(),
       addActionRecording,
     };
-    setInterval(() => {
-      buffer.addSample({ x: 0, y: 0, z: 0 }, performance.now());
-    }, sampleIntervalMs);
+    vi.mocked(runRecordingSession).mockImplementation(
+      (
+        options: RecordingSessionOptions,
+        deps: RecordingSessionDeps,
+        signal: AbortSignal
+      ) =>
+        new Promise<void>((resolve, reject) => {
+          signal.addEventListener("abort", () =>
+            reject(signal.reason as Error)
+          );
+          sessions.push({
+            options,
+            signal,
+            setState: (state) => act(() => deps.onState(state)),
+            capture: () => act(() => void deps.save({ x: [], y: [], z: [] })),
+            complete: resolve,
+            fail: reject,
+          });
+        })
+    );
   });
 
   afterEach(() => {
+    act(() => toastQueue.clear());
     vi.useRealTimers();
   });
 
-  const renderDialog = (options: RecordingOptions) =>
-    render(
-      <IntlProvider locale="en" messages={{}} onError={() => {}}>
-        <RecordingDialog
-          isOpen
-          onClose={onClose}
-          actionName="Wave"
-          actionId="action-1"
-          onRecordingComplete={onRecordingComplete}
-          recordingOptions={options}
-        />
-      </IntlProvider>
+  const renderDialog = (props: Partial<RecordingDialogProps> = {}) => {
+    const allProps: RecordingDialogProps = {
+      isOpen: true,
+      onClose,
+      actionName: "Wave",
+      actionId: "action-1",
+      onRecordingComplete,
+      recordingOptions: { recordingsToCapture: 10, continuousRecording: true },
+      ...props,
+    };
+    const result = render(<RecordingDialog {...allProps} />, {
+      wrapper: Providers,
+    });
+    return {
+      ...result,
+      rerender: (changes: Partial<RecordingDialogProps>) =>
+        result.rerender(<RecordingDialog {...allProps} {...changes} />),
+    };
+  };
+
+  it("shows the countdown, then which recording is in progress", () => {
+    renderDialog();
+    const [session] = sessions;
+    expect(session.options).toEqual({
+      recordingsToCapture: 10,
+      continuous: true,
+    });
+
+    session.setState({ type: "countdown", recording: 0, stage: 1 });
+    expect(dialog().getByRole("timer").textContent).toBe("3");
+
+    session.setState({ type: "recording", recording: 3, window: recording });
+    expect(dialog().getByRole("timer").textContent).toBe("Recording");
+    expect(
+      dialog().getByRole("heading", {
+        name: 'Record 4 of 10 for action "Wave"',
+      })
+    ).toBeDefined();
+  });
+
+  it("stops the session on stop, reporting the recordings made once", async () => {
+    const user = userEvent.setup();
+    renderDialog();
+    const [session] = sessions;
+    session.setState({ type: "recording", recording: 0, window: recording });
+    session.capture();
+    session.capture();
+
+    // Pressed twice before the parent closes the dialog.
+    await user.dblClick(
+      dialog().getByRole("button", { name: "Stop recording" })
     );
 
-  it("stops recording when stopped, keeping the recordings made", async () => {
-    const save = deferred();
-    addActionRecording.mockImplementation(() => save.promise);
-    renderDialog({ recordingsToCapture: 10, continuousRecording: true });
+    expect(session.signal.aborted).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onRecordingComplete).toHaveBeenCalledOnce();
+    expect(onRecordingComplete).toHaveBeenCalledWith({
+      recordingCount: 2,
+      mostRecentRecordingId: addActionRecording.mock.calls[1][1].id,
+    });
+  });
 
-    await advance(countdownMs + dataWindow.duration + 10);
-    expect(addActionRecording).toHaveBeenCalledTimes(1);
-    const started = recordingStarted.mock.calls.length;
+  it("closes after a pause once the session completes", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderDialog({
+      recordingOptions: { recordingsToCapture: 1, continuousRecording: false },
+    });
+    const [session] = sessions;
+    session.capture();
+    session.setState({ type: "done" });
+    expect(dialog().getByRole("timer").textContent).toBe("Done");
+    expect(
+      dialog().getByRole<HTMLButtonElement>("button", {
+        name: "Cancel recording",
+      }).disabled
+    ).toBe(true);
 
-    fireEvent.click(screen.getByRole("button"));
+    await act(async () => {
+      session.complete();
+      await vi.advanceTimersByTimeAsync(1000);
+    });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onRecordingComplete).toHaveBeenCalledWith(
       expect.objectContaining({ recordingCount: 1 })
     );
+  });
 
-    save.resolve();
-    await advance(5 * dataWindow.duration);
-    expect(addActionRecording).toHaveBeenCalledTimes(1);
-    expect(recordingStarted).toHaveBeenCalledTimes(started);
+  it("closes once if closed during the pause after completing", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup();
+    renderDialog();
+    const [session] = sessions;
+    session.setState({ type: "done" });
+    await settle(session.complete);
+
+    await user.click(dialog().getByRole("button", { name: "Close" }));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("finishes once if closed during the recording complete pause", async () => {
-    renderDialog({ recordingsToCapture: 1, continuousRecording: false });
-    await advance(countdownMs + dataWindow.duration + 10);
-    expect(addActionRecording).toHaveBeenCalledTimes(1);
+  it("shows an error and closes if a recording has too few samples", async () => {
+    renderDialog();
+    const [session] = sessions;
+    await settle(() => session.fail(new InsufficientDataError()));
 
-    fireEvent.click(screen.getByRole("button"));
+    expect(
+      screen.getByText("micro:bit disconnected during recording")
+    ).toBeDefined();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
 
-    await advance(1000);
-    expect(onClose).toHaveBeenCalledTimes(1);
+  it("keeps the session going when props change", () => {
+    const { rerender } = renderDialog();
+    rerender({ onClose: vi.fn(), onRecordingComplete: vi.fn() });
+
+    expect(sessions).toHaveLength(1);
+    expect(sessions[0].signal.aborted).toBe(false);
+  });
+
+  it("aborts the session when the dialog is closed elsewhere", () => {
+    const { rerender } = renderDialog();
+    rerender({ isOpen: false });
+
+    expect(sessions[0].signal.aborted).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
