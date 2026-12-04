@@ -83,8 +83,8 @@ const DataSamplesMenu = () => {
       if (newName) {
         await setProjectName(newName);
       }
-      await download();
       closeDialog();
+      await download();
     },
     [closeDialog, download, setProjectName]
   );
