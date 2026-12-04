@@ -96,6 +96,7 @@ export const runRecordingSession = async (
   try {
     for (let recording = 0; recording < recordingsToCapture; recording++) {
       if (previousEnd === undefined) {
+        deps.onProgress(0);
         for (const [stage, duration] of deps.countdownDurations.entries()) {
           deps.onState({ type: "countdown", recording, stage });
           await sleep(duration, signal);

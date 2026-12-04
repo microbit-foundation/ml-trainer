@@ -95,6 +95,15 @@ describe("runRecordingSession", () => {
   });
 
   it("counts down before each recording when not continuous", async () => {
+    let progress: number | undefined;
+    const progressDuringCountdowns: (number | undefined)[] = [];
+    deps.onProgress = (p) => (progress = p);
+    deps.onState = (s) => {
+      states.push(s);
+      if (s.type === "countdown") {
+        progressDuringCountdowns.push(progress);
+      }
+    };
     const session = runRecordingSession(
       { recordingsToCapture: 3, continuous: false },
       deps,
@@ -107,6 +116,7 @@ describe("runRecordingSession", () => {
     expect(states.filter((s) => s.type === "countdown")).toHaveLength(
       3 * countdownDurations.length
     );
+    expect(progressDuringCountdowns.every((p) => p === 0)).toBe(true);
   });
 
   it("stops recording when aborted but still saves what was captured", async () => {
