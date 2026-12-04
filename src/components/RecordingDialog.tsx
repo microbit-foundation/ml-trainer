@@ -70,10 +70,11 @@ const RecordingDialog = ({
   const recordingCountRef = useRef(0);
   const mostRecentRecordingIdRef = useRef<string | undefined>(undefined);
   /**
-   * Where the next continuous recording starts: the end of the previous one,
-   * so the recordings cover an unbroken span however long saving takes.
+   * Bumped when the dialog finishes, so callbacks from a recording that
+   * outlive it, such as a save still in progress when the user stops, don't
+   * carry on recording.
    */
-  const continueFromRef = useRef<number | undefined>(undefined);
+  const sessionRef = useRef(0);
   const recordingStopped = useStore((s) => s.recordingStopped);
   const addActionRecording = useStore((s) => s.addActionRecording);
   const recordingDataSource = useRecordingDataSource();
@@ -101,37 +102,55 @@ const RecordingDialog = ({
   const [recordingsRemaining, setRecordingsRemaining] = useState<
     number | undefined
   >(recordingsToCapture);
+  // Read by recording callbacks, which outlive the render that made them.
+  const recordingsRemainingRef = useRef<number | undefined>(
+    recordingsToCapture
+  );
+  const updateRecordingsRemaining = useCallback(
+    (update: (prev: number | undefined) => number | undefined) => {
+      recordingsRemainingRef.current = update(recordingsRemainingRef.current);
+      setRecordingsRemaining(recordingsRemainingRef.current);
+    },
+    []
+  );
+  const decrementRecordingsRemaining = useCallback(() => {
+    updateRecordingsRemaining((prev) =>
+      prev === undefined ? undefined : prev === 0 ? 0 : prev - 1
+    );
+  }, [updateRecordingsRemaining]);
+
+  const [progress, setProgress] = useState(0);
+  const doneTimeout = useRef<NodeJS.Timeout>(undefined);
 
   const handleCleanup = useCallback(() => {
     const recordingCount = recordingCountRef.current;
     const mostRecentRecordingId = mostRecentRecordingIdRef.current;
 
+    sessionRef.current++;
+    clearTimeout(doneTimeout.current);
     recordingCountRef.current = 0;
     mostRecentRecordingIdRef.current = undefined;
-    continueFromRef.current = undefined;
     recordingStopped();
     setRecordingStatus(RecordingStatus.None);
     setCountdownStageIndex(0);
     setProgress(0);
-    setRunningContinuously(false);
     onClose();
-    setRecordingsRemaining(undefined);
+    updateRecordingsRemaining(() => undefined);
 
     if (recordingCount > 0) {
       onRecordingComplete({ mostRecentRecordingId, recordingCount });
     }
-  }, [onClose, onRecordingComplete, recordingStopped]);
+  }, [
+    onClose,
+    onRecordingComplete,
+    recordingStopped,
+    updateRecordingsRemaining,
+  ]);
 
   const handleOnClose = useCallback(() => {
     recordingDataSource.cancelRecording();
     handleCleanup();
   }, [handleCleanup, recordingDataSource]);
-
-  const decrementRecordingsRemaining = useCallback(() => {
-    setRecordingsRemaining((prev) =>
-      prev === undefined ? undefined : prev === 0 ? 0 : prev - 1
-    );
-  }, []);
 
   const startRecording = useCallback(() => {
     decrementRecordingsRemaining();
@@ -141,70 +160,69 @@ const RecordingDialog = ({
     setProgress(0);
   }, [decrementRecordingsRemaining, recordingStopped]);
 
-  const [runningContinuously, setRunningContinuously] =
-    useState<boolean>(false);
-
-  const continueRecording = useCallback(() => {
-    decrementRecordingsRemaining();
-    recordingStopped();
-    setRunningContinuously(true);
-    setProgress(0);
-  }, [decrementRecordingsRemaining, recordingStopped]);
-
   useEffect(() => {
     if (isOpen) {
-      setRecordingsRemaining(recordingsToCapture);
+      updateRecordingsRemaining(() => recordingsToCapture);
       // When dialog is opened, restart countdown
       startRecording();
     }
-  }, [isOpen, recordingsToCapture, startRecording]);
+  }, [isOpen, recordingsToCapture, startRecording, updateRecordingsRemaining]);
 
   const startRecordingInternal = useCallback(() => {
-    const startTime = continueFromRef.current;
-    continueFromRef.current = undefined;
-    recordingDataSource.startRecording({
-      startTime,
-      async onDone(data, endTime) {
-        const recordingId = uuid();
-        mostRecentRecordingIdRef.current = recordingId;
-        recordingCountRef.current++;
-        await addActionRecording(actionId, {
-          id: recordingId,
-          data,
-          createdAt: Date.now(),
-        });
-        if (continuousRecording && recordingsRemaining) {
-          continueFromRef.current = endTime;
-          continueRecording();
-        } else if (!continuousRecording && recordingsRemaining) {
-          startRecording();
-        } else {
-          setRunningContinuously(false);
-          decrementRecordingsRemaining();
-          setRecordingStatus(RecordingStatus.Done);
-          // Trigger recordingStopped before timeout for live graph overlay.
-          // We also do this in handleCleanup and is required there for
-          // the error and close dialog cases.
-          recordingStopped();
-          doneTimeout.current = setTimeout(() => {
-            handleCleanup();
-          }, 1000);
-        }
-      },
-      onError() {
-        handleCleanup();
-        toast({
-          title: intl.formatMessage({
-            id: "disconnected-during-recording",
-          }),
-          status: "error",
-        });
-      },
-      onProgress: setProgress,
-    });
+    const session = sessionRef.current;
+    // Continuous recordings chain directly from one to the next, each
+    // starting at the previous one's end so they cover an unbroken span
+    // however long saving takes.
+    const record = (startTime?: number) =>
+      recordingDataSource.startRecording({
+        startTime,
+        async onDone(data, endTime) {
+          const recordingId = uuid();
+          mostRecentRecordingIdRef.current = recordingId;
+          recordingCountRef.current++;
+          // The recording is kept even if the user stops while it saves.
+          await addActionRecording(actionId, {
+            id: recordingId,
+            data,
+            createdAt: Date.now(),
+          });
+          if (session !== sessionRef.current) {
+            return;
+          }
+          if (recordingsRemainingRef.current) {
+            if (continuousRecording) {
+              decrementRecordingsRemaining();
+              setProgress(0);
+              record(endTime);
+            } else {
+              startRecording();
+            }
+          } else {
+            decrementRecordingsRemaining();
+            setRecordingStatus(RecordingStatus.Done);
+            // Trigger recordingStopped before timeout for live graph overlay.
+            // We also do this in handleCleanup and is required there for
+            // the error and close dialog cases.
+            recordingStopped();
+            doneTimeout.current = setTimeout(() => {
+              handleCleanup();
+            }, 1000);
+          }
+        },
+        onError() {
+          handleCleanup();
+          toast({
+            title: intl.formatMessage({
+              id: "disconnected-during-recording",
+            }),
+            status: "error",
+          });
+        },
+        onProgress: setProgress,
+      });
+    record();
   }, [
     addActionRecording,
-    continueRecording,
     continuousRecording,
     decrementRecordingsRemaining,
     actionId,
@@ -212,41 +230,28 @@ const RecordingDialog = ({
     intl,
     recordingDataSource,
     recordingStopped,
-    recordingsRemaining,
     startRecording,
     toast,
   ]);
 
-  const [progress, setProgress] = useState(0);
-  const doneTimeout = useRef<NodeJS.Timeout>(undefined);
   useEffect(() => {
-    if (recordingStatus === RecordingStatus.Countdown) {
-      const config = countdownStages[countdownStageIndex];
-
-      const countdownTimeout = setTimeout(() => {
-        if (countdownStageIndex < countdownStages.length - 1) {
-          setCountdownStageIndex(countdownStageIndex + 1);
-          return;
-        } else {
-          setRecordingStatus(RecordingStatus.Recording);
-          startRecordingInternal();
-        }
-      }, config.duration);
-      return () => {
-        clearTimeout(countdownTimeout);
-        if (doneTimeout.current) {
-          clearTimeout(doneTimeout.current);
-        }
-      };
-    } else if (runningContinuously) {
-      startRecordingInternal();
+    if (recordingStatus !== RecordingStatus.Countdown) {
+      return;
     }
+    const config = countdownStages[countdownStageIndex];
+    const countdownTimeout = setTimeout(() => {
+      if (countdownStageIndex < countdownStages.length - 1) {
+        setCountdownStageIndex(countdownStageIndex + 1);
+      } else {
+        setRecordingStatus(RecordingStatus.Recording);
+        startRecordingInternal();
+      }
+    }, config.duration);
+    return () => clearTimeout(countdownTimeout);
   }, [
     countdownStageIndex,
     countdownStages,
     recordingStatus,
-    recordingsRemaining,
-    runningContinuously,
     startRecordingInternal,
   ]);
 
