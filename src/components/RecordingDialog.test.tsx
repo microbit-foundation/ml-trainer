@@ -91,7 +91,7 @@ describe("RecordingDialog", () => {
     mocks.state = {
       dataWindow: currentDataWindow,
       recordingStarted: vi.fn(),
-      recordingStopped: vi.fn(),
+      recordingDiscarded: vi.fn(),
       addActionRecording,
     };
     vi.mocked(runRecordingSession).mockImplementation(

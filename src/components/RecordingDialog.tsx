@@ -66,7 +66,7 @@ const RecordingDialog = ({
   const toast = useToast();
   const dataWindow = useStore((s) => s.dataWindow);
   const recordingStarted = useStore((s) => s.recordingStarted);
-  const recordingStopped = useStore((s) => s.recordingStopped);
+  const recordingDiscarded = useStore((s) => s.recordingDiscarded);
   const addActionRecording = useStore((s) => s.addActionRecording);
   const bufferedData = useBufferedData();
   const countdownStages: CountdownStage[] = useMemo(
@@ -116,7 +116,7 @@ const RecordingDialog = ({
           onState: setState,
           onProgress: setProgress,
           recordingStarted,
-          recordingStopped,
+          recordingDiscarded,
         },
         signal
       )

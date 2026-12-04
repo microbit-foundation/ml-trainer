@@ -152,6 +152,11 @@ export interface RecordingWindow {
   end: number;
 }
 
+/**
+ * Longer than the widest live graph shows.
+ */
+const recordingWindowRetentionMs = 5 * 60 * 1000;
+
 export interface State {
   storageError: StorageErrorEvent | undefined;
   id: string | undefined;
@@ -171,9 +176,9 @@ export interface State {
    */
   hasMoved: boolean;
   /**
-   * The recording in progress, if any.
+   * Recordings in progress or kept, oldest first, for the live graph.
    */
-  recordingWindow: RecordingWindow | undefined;
+  recordingWindows: RecordingWindow[];
 
   project: MakeCodeProject;
   /**
@@ -289,7 +294,7 @@ export interface Actions {
   setHint(suppressTrainAndAddActionHint?: boolean): void;
   setHasMoved(hasMoved: boolean): void;
   recordingStarted(window: RecordingWindow): void;
-  recordingStopped(): void;
+  recordingDiscarded(window: RecordingWindow): void;
   newSession(projectName?: string): Promise<void>;
   trainModelFlowStart: (callback?: () => void) => Promise<void>;
   closeTrainModelDialogs: () => void;
@@ -413,7 +418,7 @@ const createMlStore = (logging: Logging) => {
         dataWindow: currentDataWindow,
         hint: null,
         hasMoved: false,
-        recordingWindow: undefined,
+        recordingWindows: [],
         project: createUntitledProject(),
         projectLoadTimestamp: 0,
         download: {
@@ -615,11 +620,29 @@ const createMlStore = (logging: Logging) => {
           set({ hasMoved }, false, "setHasMoved");
         },
 
-        recordingStarted(recordingWindow: RecordingWindow) {
-          set({ recordingWindow }, false, "recordingStarted");
+        recordingStarted(window: RecordingWindow) {
+          set(
+            ({ recordingWindows }) => ({
+              recordingWindows: [
+                // Forget windows long since scrolled off the live graph.
+                ...recordingWindows.filter(
+                  (w) => w.end > window.start - recordingWindowRetentionMs
+                ),
+                window,
+              ],
+            }),
+            false,
+            "recordingStarted"
+          );
         },
-        recordingStopped() {
-          set({ recordingWindow: undefined }, false, "recordingStopped");
+        recordingDiscarded(window: RecordingWindow) {
+          set(
+            ({ recordingWindows }) => ({
+              recordingWindows: recordingWindows.filter((w) => w !== window),
+            }),
+            false,
+            "recordingDiscarded"
+          );
         },
 
         async loadProjectFromStorage(id: string) {

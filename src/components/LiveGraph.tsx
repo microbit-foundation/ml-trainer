@@ -361,7 +361,7 @@ function render(
   width: number,
   height: number,
   now: number,
-  regions: RecordingRegion[],
+  regions: readonly RecordingRegion[],
   axes: AxisConfig[],
   colors: { x: string; y: string; z: string },
   prevAnchorSeq: number,
@@ -559,18 +559,11 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
   // clock as requestAnimationFrame's frame time), so recording windows,
   // which are in sample time, line up exactly with the samples captured.
   const bufferRef = useRef<RingBuffer>(createRingBuffer());
-  const regionsRef = useRef<RecordingRegion[]>([]);
-
-  const recordingWindow = useStore((s) => s.recordingWindow);
+  const recordingWindows = useStore((s) => s.recordingWindows);
+  const regionsRef = useRef<readonly RecordingRegion[]>(recordingWindows);
   useEffect(() => {
-    if (!recordingWindow) return;
-    const region = { ...recordingWindow };
-    regionsRef.current.push(region);
-    return () => {
-      // Cut short if recording was cancelled before the window ended.
-      region.end = Math.min(region.end, performance.now());
-    };
-  }, [recordingWindow]);
+    regionsRef.current = recordingWindows;
+  }, [recordingWindows]);
 
   const smoothedRef = useRef({ x: 0, y: 0, z: 0 });
   const bufferedData = useBufferedData();
@@ -628,19 +621,13 @@ const LiveGraph = ({ paused }: LiveGraphProps) => {
         axisValues(buf).forEach((v, i) => (axisConfigs[i].values = v));
       }
 
-      // Regions are in time order so expired ones are at the front.
-      const regions = regionsRef.current;
-      while (regions.length > 0 && regions[0].end < oldestVisibleTime) {
-        regions.shift();
-      }
-
       prevAnchorSeqRef.current = render(
         ctx,
         buf,
         w,
         h,
         now,
-        regions,
+        regionsRef.current,
         axisConfigs,
         colors,
         prevAnchorSeqRef.current,

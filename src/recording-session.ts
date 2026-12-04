@@ -40,7 +40,10 @@ export interface RecordingSessionDeps {
   onState(state: RecordingSessionState): void;
   onProgress(percentage: number): void;
   recordingStarted(window: RecordingWindow): void;
-  recordingStopped(): void;
+  /**
+   * The recording in this window ended early and wasn't kept.
+   */
+  recordingDiscarded(window: RecordingWindow): void;
 }
 
 /**
@@ -93,6 +96,7 @@ export const runRecordingSession = async (
 ): Promise<void> => {
   const saves: Promise<void>[] = [];
   let previousEnd: number | undefined;
+  let capturing: RecordingWindow | undefined;
   try {
     for (let recording = 0; recording < recordingsToCapture; recording++) {
       if (previousEnd === undefined) {
@@ -106,6 +110,7 @@ export const runRecordingSession = async (
       const window = { start, end: start + deps.dataWindow.duration };
       deps.onState({ type: "recording", recording, window });
       deps.recordingStarted(window);
+      capturing = window;
       await recordWindow(window, deps, signal);
 
       const data = deps.buffer.getSamples(window.start, window.end);
@@ -113,14 +118,13 @@ export const runRecordingSession = async (
         throw new InsufficientDataError();
       }
       saves.push(deps.save(data));
-      if (continuous) {
-        previousEnd = window.end;
-      } else {
-        deps.recordingStopped();
-      }
+      capturing = undefined;
+      previousEnd = continuous ? window.end : undefined;
     }
   } finally {
-    deps.recordingStopped();
+    if (capturing) {
+      deps.recordingDiscarded(capturing);
+    }
   }
   await Promise.all(saves);
   signal.throwIfAborted();

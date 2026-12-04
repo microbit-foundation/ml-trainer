@@ -23,7 +23,7 @@ describe("runRecordingSession", () => {
   let buffer: BufferedData;
   let save: Mock<(data: XYZData) => Promise<void>>;
   let recordingStarted: Mock<(window: RecordingWindow) => void>;
-  let recordingStopped: Mock<() => void>;
+  let recordingDiscarded: Mock<(window: RecordingWindow) => void>;
   let states: RecordingSessionState[];
   let deps: RecordingSessionDeps;
   let sampling: ReturnType<typeof setInterval>;
@@ -47,7 +47,7 @@ describe("runRecordingSession", () => {
     );
     save = vi.fn(() => Promise.resolve());
     recordingStarted = vi.fn();
-    recordingStopped = vi.fn();
+    recordingDiscarded = vi.fn();
     states = [];
     deps = {
       buffer,
@@ -57,7 +57,7 @@ describe("runRecordingSession", () => {
       onState: (s) => states.push(s),
       onProgress: () => {},
       recordingStarted,
-      recordingStopped,
+      recordingDiscarded,
     };
   });
 
@@ -92,6 +92,7 @@ describe("runRecordingSession", () => {
     const xs = savedXs();
     expect(xs).toEqual(xs.map((_, i) => xs[0] + i));
     expect(states[states.length - 1]).toEqual({ type: "done" });
+    expect(recordingDiscarded).not.toHaveBeenCalled();
   });
 
   it("counts down before each recording when not continuous", async () => {
@@ -134,7 +135,10 @@ describe("runRecordingSession", () => {
 
     controller.abort();
     await rejected;
-    expect(recordingStopped).toHaveBeenCalled();
+    // The window in progress is discarded; the captured one is kept.
+    const [kept, inProgress] = recordingStarted.mock.calls.map(([w]) => w);
+    expect(recordingDiscarded).toHaveBeenCalledExactlyOnceWith(inProgress);
+    expect(recordingDiscarded).not.toHaveBeenCalledWith(kept);
 
     finishSave();
     await vi.advanceTimersByTimeAsync(5 * dataWindow.duration);
@@ -155,6 +159,8 @@ describe("runRecordingSession", () => {
     await vi.advanceTimersByTimeAsync(countdownMs + dataWindow.duration);
     await rejected;
     expect(save).not.toHaveBeenCalled();
-    expect(recordingStopped).toHaveBeenCalled();
+    expect(recordingDiscarded).toHaveBeenCalledExactlyOnceWith(
+      recordingStarted.mock.calls[0][0]
+    );
   });
 });
