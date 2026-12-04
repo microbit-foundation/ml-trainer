@@ -69,7 +69,6 @@ const RecordingDialog = ({
   const toast = useToast();
   const recordingCountRef = useRef(0);
   const mostRecentRecordingIdRef = useRef<string | undefined>(undefined);
-  const recordingStarted = useStore((s) => s.recordingStarted);
   const recordingStopped = useStore((s) => s.recordingStopped);
   const addActionRecording = useStore((s) => s.addActionRecording);
   const recordingDataSource = useRecordingDataSource();
@@ -220,7 +219,6 @@ const RecordingDialog = ({
           return;
         } else {
           setRecordingStatus(RecordingStatus.Recording);
-          recordingStarted();
           startRecordingInternal();
         }
       }, config.duration);
@@ -231,13 +229,11 @@ const RecordingDialog = ({
         }
       };
     } else if (runningContinuously) {
-      recordingStarted();
       startRecordingInternal();
     }
   }, [
     countdownStageIndex,
     countdownStages,
-    recordingStarted,
     recordingStatus,
     recordingsRemaining,
     runningContinuously,
@@ -359,7 +355,7 @@ interface RecordingConfig {
 }
 
 interface InProgressRecording extends RecordingConfig {
-  startTimeMillis: number;
+  startTime: number;
 }
 
 interface RecordingDataSource {
@@ -370,13 +366,13 @@ interface RecordingDataSource {
 const useRecordingDataSource = (): RecordingDataSource => {
   const ref = useRef<InProgressRecording | undefined>(undefined);
   const dataWindow = useStore((s) => s.dataWindow);
+  const recordingStarted = useStore((s) => s.recordingStarted);
   const bufferedData = useBufferedData();
   useEffect(() => {
     const listener = (sample: TimedXYZ) => {
       if (ref.current) {
         const percentage =
-          ((sample.timestamp - ref.current.startTimeMillis) /
-            dataWindow.duration) *
+          ((sample.timestamp - ref.current.startTime) / dataWindow.duration) *
           100;
         ref.current.onProgress(percentage);
       }
@@ -392,11 +388,12 @@ const useRecordingDataSource = (): RecordingDataSource => {
       timeout: undefined as ReturnType<typeof setTimeout> | undefined,
 
       startRecording(options: RecordingConfig) {
+        const startTime = performance.now();
         this.timeout = setTimeout(() => {
           if (ref.current) {
             const data = bufferedData.getSamples(
-              ref.current.startTimeMillis,
-              ref.current.startTimeMillis + dataWindow.duration
+              ref.current.startTime,
+              ref.current.startTime + dataWindow.duration
             );
             const sampleCount = data.x.length;
             if (sampleCount < dataWindow.minSamples) {
@@ -410,17 +407,19 @@ const useRecordingDataSource = (): RecordingDataSource => {
           }
         }, dataWindow.duration);
 
-        ref.current = {
-          startTimeMillis: Date.now(),
-          ...options,
-        };
+        ref.current = { startTime, ...options };
+        // Published so the live graph can mark exactly the samples captured.
+        recordingStarted({
+          start: startTime,
+          end: startTime + dataWindow.duration,
+        });
       },
       cancelRecording() {
         clearTimeout(this.timeout);
         ref.current = undefined;
       },
     }),
-    [bufferedData, dataWindow.duration, dataWindow.minSamples]
+    [bufferedData, dataWindow.duration, dataWindow.minSamples, recordingStarted]
   );
 };
 
