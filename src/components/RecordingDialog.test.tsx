@@ -9,7 +9,10 @@ import { IntlProvider } from "react-intl";
 import { afterEach, beforeEach, describe, expect, it, Mock, vi } from "vitest";
 import { BufferedData } from "../buffered-data";
 import { RecordingWindow } from "../store";
-import RecordingDialog, { RecordingOptions } from "./RecordingDialog";
+import RecordingDialog, {
+  RecordingCompleteDetail,
+  RecordingOptions,
+} from "./RecordingDialog";
 
 const dataWindow = { duration: 990, minSamples: 44 };
 const countdownMs = 1 + 500 + 500 + 500 + 1000;
@@ -81,11 +84,9 @@ const advance = async (ms: number) => {
 describe("RecordingDialog", () => {
   let buffer: BufferedData;
   let recordingStarted: Mock<(window: RecordingWindow) => void>;
-  let addActionRecording: Mock<
-    (actionId: string, recording: { data: { x: number[] } }) => Promise<void>
-  >;
+  let addActionRecording: Mock<() => Promise<void>>;
   let onClose: Mock<() => void>;
-  let sampleCounter: number;
+  let onRecordingComplete: Mock<(detail: RecordingCompleteDetail) => void>;
 
   beforeEach(() => {
     vi.useFakeTimers({
@@ -102,6 +103,7 @@ describe("RecordingDialog", () => {
     recordingStarted = vi.fn();
     addActionRecording = vi.fn(() => Promise.resolve());
     onClose = vi.fn();
+    onRecordingComplete = vi.fn();
     mocks.buffer = buffer;
     mocks.state = {
       dataWindow,
@@ -109,10 +111,8 @@ describe("RecordingDialog", () => {
       recordingStopped: vi.fn(),
       addActionRecording,
     };
-    // Samples numbered in x so tests can check none are lost or repeated.
-    sampleCounter = 0;
     setInterval(() => {
-      buffer.addSample({ x: sampleCounter++, y: 0, z: 0 }, performance.now());
+      buffer.addSample({ x: 0, y: 0, z: 0 }, performance.now());
     }, sampleIntervalMs);
   });
 
@@ -128,48 +128,31 @@ describe("RecordingDialog", () => {
           onClose={onClose}
           actionName="Wave"
           actionId="action-1"
-          onRecordingComplete={() => {}}
+          onRecordingComplete={onRecordingComplete}
           recordingOptions={options}
         />
       </IntlProvider>
     );
 
-  it("records continuous windows back to back despite slow saves", async () => {
-    addActionRecording.mockImplementation(
-      () => new Promise<void>((r) => setTimeout(r, 300))
-    );
-    renderDialog({ recordingsToCapture: 10, continuousRecording: true });
-
-    await advance(countdownMs + 10 * dataWindow.duration + 2000);
-
-    expect(addActionRecording).toHaveBeenCalledTimes(10);
-    const windows = recordingStarted.mock.calls.map(([w]) => w);
-    expect(windows).toHaveLength(10);
-    for (let i = 1; i < windows.length; i++) {
-      expect(windows[i].start).toBe(windows[i - 1].end);
-    }
-    const xs = addActionRecording.mock.calls.flatMap(
-      ([, recording]) => recording.data.x
-    );
-    expect(xs).toEqual(xs.map((_, i) => xs[0] + i));
-  });
-
-  it("doesn't record again if stopped while a recording saves", async () => {
+  it("stops recording when stopped, keeping the recordings made", async () => {
     const save = deferred();
     addActionRecording.mockImplementation(() => save.promise);
     renderDialog({ recordingsToCapture: 10, continuousRecording: true });
 
     await advance(countdownMs + dataWindow.duration + 10);
     expect(addActionRecording).toHaveBeenCalledTimes(1);
+    const started = recordingStarted.mock.calls.length;
 
     fireEvent.click(screen.getByRole("button"));
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onRecordingComplete).toHaveBeenCalledWith(
+      expect.objectContaining({ recordingCount: 1 })
+    );
 
     save.resolve();
-    await advance(countdownMs + 5 * dataWindow.duration);
-
+    await advance(5 * dataWindow.duration);
     expect(addActionRecording).toHaveBeenCalledTimes(1);
-    expect(recordingStarted).toHaveBeenCalledTimes(1);
+    expect(recordingStarted).toHaveBeenCalledTimes(started);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

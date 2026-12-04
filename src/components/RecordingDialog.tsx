@@ -17,12 +17,16 @@ import {
   useToast,
   VStack,
 } from "@microbit/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { v4 as uuid } from "uuid";
-import { TimedXYZ } from "../buffered-data";
 import { useBufferedData } from "../buffered-data-hooks";
-import { XYZData } from "../model";
+import {
+  InsufficientDataError,
+  RecordingSessionState,
+  runRecordingSession,
+  sleep,
+} from "../recording-session";
 import { useStore } from "../store";
 
 interface CountdownStage {
@@ -50,13 +54,6 @@ export interface RecordingDialogProps {
   recordingOptions: RecordingOptions;
 }
 
-enum RecordingStatus {
-  None,
-  Recording,
-  Countdown,
-  Done,
-}
-
 const RecordingDialog = ({
   isOpen,
   actionName,
@@ -67,20 +64,11 @@ const RecordingDialog = ({
 }: RecordingDialogProps) => {
   const intl = useIntl();
   const toast = useToast();
-  const recordingCountRef = useRef(0);
-  const mostRecentRecordingIdRef = useRef<string | undefined>(undefined);
-  /**
-   * Bumped when the dialog finishes, so callbacks from a recording that
-   * outlive it, such as a save still in progress when the user stops, don't
-   * carry on recording.
-   */
-  const sessionRef = useRef(0);
+  const dataWindow = useStore((s) => s.dataWindow);
+  const recordingStarted = useStore((s) => s.recordingStarted);
   const recordingStopped = useStore((s) => s.recordingStopped);
   const addActionRecording = useStore((s) => s.addActionRecording);
-  const recordingDataSource = useRecordingDataSource();
-  const [recordingStatus, setRecordingStatus] = useState<RecordingStatus>(
-    RecordingStatus.None
-  );
+  const bufferedData = useBufferedData();
   const countdownStages: CountdownStage[] = useMemo(
     () => [
       // Empty string state added to countdown because aria-live role region
@@ -97,190 +85,116 @@ const RecordingDialog = ({
     ],
     [intl]
   );
-  const [countdownStageIndex, setCountdownStageIndex] = useState<number>(0);
-  const { continuousRecording, recordingsToCapture } = recordingOptions;
-  const [recordingsRemaining, setRecordingsRemaining] = useState<
-    number | undefined
-  >(recordingsToCapture);
-  // Read by recording callbacks, which outlive the render that made them.
-  const recordingsRemainingRef = useRef<number | undefined>(
-    recordingsToCapture
-  );
-  const updateRecordingsRemaining = useCallback(
-    (update: (prev: number | undefined) => number | undefined) => {
-      recordingsRemainingRef.current = update(recordingsRemainingRef.current);
-      setRecordingsRemaining(recordingsRemainingRef.current);
-    },
-    []
-  );
-  const decrementRecordingsRemaining = useCallback(() => {
-    updateRecordingsRemaining((prev) =>
-      prev === undefined ? undefined : prev === 0 ? 0 : prev - 1
-    );
-  }, [updateRecordingsRemaining]);
-
+  const { recordingsToCapture } = recordingOptions;
+  const [state, setState] = useState<RecordingSessionState | undefined>();
   const [progress, setProgress] = useState(0);
-  const doneTimeout = useRef<NodeJS.Timeout>(undefined);
+  const stopRef = useRef<() => void>(undefined);
+  const stop = () => stopRef.current?.();
 
-  const handleCleanup = useCallback(() => {
-    const recordingCount = recordingCountRef.current;
-    const mostRecentRecordingId = mostRecentRecordingIdRef.current;
-
-    sessionRef.current++;
-    clearTimeout(doneTimeout.current);
-    recordingCountRef.current = 0;
-    mostRecentRecordingIdRef.current = undefined;
-    recordingStopped();
-    setRecordingStatus(RecordingStatus.None);
-    setCountdownStageIndex(0);
-    setProgress(0);
+  // Effect events read the latest props, so the session effect below only
+  // depends on the dialog opening and closing.
+  const runSession = useEffectEvent(
+    (signal: AbortSignal, recordingIds: string[]) =>
+      runRecordingSession(
+        {
+          recordingsToCapture,
+          continuous: recordingOptions.continuousRecording,
+        },
+        {
+          buffer: bufferedData,
+          dataWindow,
+          countdownDurations: countdownStages.map((s) => s.duration),
+          save(data) {
+            const id = uuid();
+            recordingIds.push(id);
+            return addActionRecording(actionId, {
+              id,
+              data,
+              createdAt: Date.now(),
+            });
+          },
+          onState: setState,
+          onProgress: setProgress,
+          recordingStarted,
+          recordingStopped,
+        },
+        signal
+      )
+  );
+  const finishSession = useEffectEvent((recordingIds: string[]) => {
     onClose();
-    updateRecordingsRemaining(() => undefined);
-
-    if (recordingCount > 0) {
-      onRecordingComplete({ mostRecentRecordingId, recordingCount });
-    }
-  }, [
-    onClose,
-    onRecordingComplete,
-    recordingStopped,
-    updateRecordingsRemaining,
-  ]);
-
-  const handleOnClose = useCallback(() => {
-    recordingDataSource.cancelRecording();
-    handleCleanup();
-  }, [handleCleanup, recordingDataSource]);
-
-  const startRecording = useCallback(() => {
-    decrementRecordingsRemaining();
-    recordingStopped();
-    setRecordingStatus(RecordingStatus.Countdown);
-    setCountdownStageIndex(0);
-    setProgress(0);
-  }, [decrementRecordingsRemaining, recordingStopped]);
-
-  useEffect(() => {
-    if (isOpen) {
-      updateRecordingsRemaining(() => recordingsToCapture);
-      // When dialog is opened, restart countdown
-      startRecording();
-    }
-  }, [isOpen, recordingsToCapture, startRecording, updateRecordingsRemaining]);
-
-  const startRecordingInternal = useCallback(() => {
-    const session = sessionRef.current;
-    // Continuous recordings chain directly from one to the next, each
-    // starting at the previous one's end so they cover an unbroken span
-    // however long saving takes.
-    const record = (startTime?: number) =>
-      recordingDataSource.startRecording({
-        startTime,
-        async onDone(data, endTime) {
-          const recordingId = uuid();
-          mostRecentRecordingIdRef.current = recordingId;
-          recordingCountRef.current++;
-          // The recording is kept even if the user stops while it saves.
-          await addActionRecording(actionId, {
-            id: recordingId,
-            data,
-            createdAt: Date.now(),
-          });
-          if (session !== sessionRef.current) {
-            return;
-          }
-          if (recordingsRemainingRef.current) {
-            if (continuousRecording) {
-              decrementRecordingsRemaining();
-              setProgress(0);
-              record(endTime);
-            } else {
-              startRecording();
-            }
-          } else {
-            decrementRecordingsRemaining();
-            setRecordingStatus(RecordingStatus.Done);
-            // Trigger recordingStopped before timeout for live graph overlay.
-            // We also do this in handleCleanup and is required there for
-            // the error and close dialog cases.
-            recordingStopped();
-            doneTimeout.current = setTimeout(() => {
-              handleCleanup();
-            }, 1000);
-          }
-        },
-        onError() {
-          handleCleanup();
-          toast({
-            title: intl.formatMessage({
-              id: "disconnected-during-recording",
-            }),
-            status: "error",
-          });
-        },
-        onProgress: setProgress,
+    if (recordingIds.length > 0) {
+      onRecordingComplete({
+        mostRecentRecordingId: recordingIds[recordingIds.length - 1],
+        recordingCount: recordingIds.length,
       });
-    record();
-  }, [
-    addActionRecording,
-    continuousRecording,
-    decrementRecordingsRemaining,
-    actionId,
-    handleCleanup,
-    intl,
-    recordingDataSource,
-    recordingStopped,
-    startRecording,
-    toast,
-  ]);
+    }
+  });
+  const showDisconnectedError = useEffectEvent(() =>
+    toast({
+      title: intl.formatMessage({ id: "disconnected-during-recording" }),
+      status: "error",
+    })
+  );
 
   useEffect(() => {
-    if (recordingStatus !== RecordingStatus.Countdown) {
+    if (!isOpen) {
       return;
     }
-    const config = countdownStages[countdownStageIndex];
-    const countdownTimeout = setTimeout(() => {
-      if (countdownStageIndex < countdownStages.length - 1) {
-        setCountdownStageIndex(countdownStageIndex + 1);
-      } else {
-        setRecordingStatus(RecordingStatus.Recording);
-        startRecordingInternal();
+    const controller = new AbortController();
+    const recordingIds: string[] = [];
+    let finished = false;
+    const finish = () => {
+      if (!finished) {
+        finished = true;
+        finishSession(recordingIds);
       }
-    }, config.duration);
-    return () => clearTimeout(countdownTimeout);
-  }, [
-    countdownStageIndex,
-    countdownStages,
-    recordingStatus,
-    startRecordingInternal,
-  ]);
+    };
+    // Recordings already captured still save after this.
+    stopRef.current = () => {
+      controller.abort();
+      finish();
+    };
+    runSession(controller.signal, recordingIds)
+      // Show "recording complete" briefly before closing.
+      .then(() => sleep(1000, controller.signal))
+      .then(finish, (error: unknown) => {
+        if (error instanceof InsufficientDataError) {
+          showDisconnectedError();
+          finish();
+        }
+        // Otherwise aborted, by stop() or by the dialog closing.
+      });
+    return () => {
+      controller.abort();
+      setState(undefined);
+      setProgress(0);
+    };
+  }, [isOpen]);
 
-  const currentSampleNumber = useMemo(() => {
-    // Show the correct current sample number without having
-    // the initial figures change just after the dialog opens.
-    if (recordingsRemaining === undefined) {
-      return 1;
-    }
-    return recordingsToCapture - recordingsRemaining;
-  }, [recordingsRemaining, recordingsToCapture]);
+  const isDone = state?.type === "done";
+  const currentSampleNumber =
+    state === undefined
+      ? 1
+      : state.type === "done"
+      ? recordingsToCapture
+      : state.recording + 1;
 
-  const recordingText = useMemo(() => {
-    if (recordingStatus === RecordingStatus.Recording) {
-      return intl.formatMessage({ id: "recording" });
-    } else if (recordingStatus === RecordingStatus.Countdown) {
-      return countdownStages[countdownStageIndex].value;
-    } else if (recordingStatus === RecordingStatus.Done) {
-      return intl.formatMessage({ id: "recording-complete" });
-    }
-    return "";
-  }, [countdownStageIndex, countdownStages, intl, recordingStatus]);
+  const recordingText =
+    state?.type === "recording"
+      ? intl.formatMessage({ id: "recording" })
+      : state?.type === "countdown"
+      ? countdownStages[state.stage].value
+      : state?.type === "done"
+      ? intl.formatMessage({ id: "recording-complete" })
+      : "";
 
   return (
     <Modal
       isDismissable={false}
       motionless
       isOpen={isOpen}
-      onClose={handleOnClose}
+      onClose={stop}
       size={{ base: "full", md: "lg" }}
       isCentered
     >
@@ -316,8 +230,8 @@ const RecordingDialog = ({
               style={{
                 fontSize: token(
                   `fontSizes.${
-                    (recordingStatus === RecordingStatus.Countdown
-                      ? countdownStages[countdownStageIndex].fontSize
+                    (state?.type === "countdown"
+                      ? countdownStages[state.stage].fontSize
                       : undefined) ?? "5xl"
                   }` as Parameters<typeof token>[0]
                 ),
@@ -345,10 +259,10 @@ const RecordingDialog = ({
           tone="red"
           css={{
             width: "fit-content",
-            opacity: recordingStatus === RecordingStatus.Done ? 0.5 : 1,
+            opacity: isDone ? 0.5 : 1,
           }}
-          onPress={handleOnClose}
-          isDisabled={recordingStatus === RecordingStatus.Done}
+          onPress={stop}
+          isDisabled={isDone}
         >
           <FormattedMessage
             id={
@@ -360,83 +274,6 @@ const RecordingDialog = ({
         </Button>
       </ModalFooter>
     </Modal>
-  );
-};
-
-interface RecordingConfig {
-  /**
-   * When to record from, as a sample timestamp. Defaults to now.
-   */
-  startTime?: number;
-  onDone: (data: XYZData, endTime: number) => void;
-  onError: () => void;
-  onProgress: (percentage: number) => void;
-}
-
-interface InProgressRecording extends RecordingConfig {
-  startTime: number;
-}
-
-interface RecordingDataSource {
-  startRecording(config: RecordingConfig): void;
-  cancelRecording(): void;
-}
-
-const useRecordingDataSource = (): RecordingDataSource => {
-  const ref = useRef<InProgressRecording | undefined>(undefined);
-  const dataWindow = useStore((s) => s.dataWindow);
-  const recordingStarted = useStore((s) => s.recordingStarted);
-  const bufferedData = useBufferedData();
-  useEffect(() => {
-    const listener = (sample: TimedXYZ) => {
-      if (ref.current) {
-        const percentage =
-          ((sample.timestamp - ref.current.startTime) / dataWindow.duration) *
-          100;
-        ref.current.onProgress(percentage);
-      }
-    };
-    bufferedData.addListener(listener);
-    return () => {
-      bufferedData.removeListener(listener);
-    };
-  }, [bufferedData, dataWindow.duration]);
-
-  return useMemo(
-    () => ({
-      timeout: undefined as ReturnType<typeof setTimeout> | undefined,
-
-      startRecording(options: RecordingConfig) {
-        const startTime = options.startTime ?? performance.now();
-        const endTime = startTime + dataWindow.duration;
-        // The window is fixed, so it doesn't matter if this fires late, or
-        // straight away for a window that's already passed: its samples are
-        // still buffered.
-        this.timeout = setTimeout(() => {
-          if (ref.current) {
-            const data = bufferedData.getSamples(startTime, endTime);
-            const sampleCount = data.x.length;
-            if (sampleCount < dataWindow.minSamples) {
-              ref.current.onError();
-              ref.current = undefined;
-            } else {
-              ref.current.onProgress(100);
-              ref.current.onDone(data, endTime);
-              ref.current = undefined;
-            }
-          }
-        }, Math.max(0, endTime - performance.now()));
-
-        ref.current = { ...options, startTime };
-        // Published so the live graph can mark exactly the samples captured.
-        recordingStarted({ start: startTime, end: endTime });
-      },
-      cancelRecording() {
-        clearTimeout(this.timeout);
-        ref.current = undefined;
-      },
-    }),
-    [bufferedData, dataWindow.duration, dataWindow.minSamples, recordingStarted]
   );
 };
 
