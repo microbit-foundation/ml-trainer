@@ -1,5 +1,5 @@
 {
-  "originHash" : "0da9396fdf03a9fdcf9e58d7bae12c71c80710d77e147ffd11e8be70365cf502",
+  "originHash" : "8c22829ec8e4dfff3626f934be904ee4a63700cf70dda5e380a1b9026f45235f",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ionic-team/capacitor-swift-pm.git",
       "state" : {
-        "revision" : "b945758eaf3f034cea377e3138a60611cb40a88b",
-        "version" : "8.6.2"
+        "revision" : "e2c1be47d0dfe249c2f1659a54c9dc0875beaf64",
+        "version" : "8.6.3"
       }
     },
     {
