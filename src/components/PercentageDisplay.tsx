@@ -11,11 +11,13 @@ import { useStore } from "../store";
 interface PercentageDisplayProps {
   actionId: string;
   actionName: string;
+  disabled?: boolean;
 }
 
 const PercentageDisplay = ({
   actionId,
   actionName,
+  disabled,
 }: PercentageDisplayProps) => {
   const intl = useIntl();
 
@@ -67,8 +69,10 @@ const PercentageDisplay = ({
       </VisuallyHidden>
       <Text
         ref={textRef}
-        bg="gray.500"
-        color="white"
+        css={{
+          bg: disabled ? "white" : "gray.500",
+          color: disabled ? "gray.500" : "white",
+        }}
         rounded="md"
         textAlign="center"
         fontSize="xl"

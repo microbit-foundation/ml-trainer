@@ -53,9 +53,17 @@ const ActionCertaintyCard = ({
           justifyContent: "center",
         }}
       >
-        <HStack w="100%" gap={5} css={{ opacity: disabled ? 0.5 : undefined }}>
-          <PercentageMeter meterBarWidthPx={barWidth} actionId={actionId} />
-          <PercentageDisplay actionName={actionName} actionId={actionId} />
+        <HStack w="100%" gap={5}>
+          <PercentageMeter
+            meterBarWidthPx={barWidth}
+            actionId={actionId}
+            disabled={disabled}
+          />
+          <PercentageDisplay
+            actionName={actionName}
+            actionId={actionId}
+            disabled={disabled}
+          />
         </HStack>
         <VStack alignItems="flex-start" gap={1}>
           <Text fontSize="sm" color="gray.500">

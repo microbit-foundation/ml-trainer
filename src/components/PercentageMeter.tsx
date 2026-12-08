@@ -10,11 +10,13 @@ import { useStore } from "../store";
 interface PercentageMeterProps {
   actionId: string;
   meterBarWidthPx: number;
+  disabled?: boolean;
 }
 
 const PercentageMeter = ({
   actionId,
   meterBarWidthPx,
+  disabled,
 }: PercentageMeterProps) => {
   const numTicks = 9;
 
@@ -47,6 +49,7 @@ const PercentageMeter = ({
       bg="gray.200"
       overflow="hidden"
       position="relative"
+      opacity={disabled ? 0.5 : undefined}
       // Prop-driven width; inline style (Panda can't extract computed values).
       style={{ width: `${meterBarWidthPx}px` }}
     >
