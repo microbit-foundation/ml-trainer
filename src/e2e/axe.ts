@@ -33,16 +33,7 @@ interface KnownViolation {
  * or a checkout that hasn't installed it) the colour-contrast results are
  * different and that rule is skipped. See themeDependentRules.
  */
-const knownViolations: KnownViolation[] = [
-  {
-    rule: "color-contrast",
-    level: "AA",
-    criterion: "1.4.3 Contrast (Minimum)",
-    selector: "header *",
-    reason:
-      "The page title and project name in the action bar are white on brand green, 3.48:1 at 20px.",
-  },
-];
+const knownViolations: KnownViolation[] = [];
 
 /**
  * Rules whose results depend on the theme's colours. The known violations
