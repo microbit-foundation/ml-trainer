@@ -47,14 +47,6 @@ const knownViolations: KnownViolation[] = [
     rule: "color-contrast",
     level: "AA",
     criterion: "1.4.3 Contrast (Minimum)",
-    selector: ".train-model-button",
-    reason:
-      "Train model looks disabled at 1.95:1 when there isn't enough data, but isn't marked disabled, so isn't exempt.",
-  },
-  {
-    rule: "color-contrast",
-    level: "AA",
-    criterion: "1.4.3 Contrast (Minimum)",
     selector: '.certainty-threshold p[aria-hidden="true"]',
     reason:
       "Decorative while disconnected: the certainty percentage dims with the meter to 1.94:1, reads a static 0% with no model running, and is announced from the visually hidden text beside it.",

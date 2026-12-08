@@ -327,7 +327,7 @@ export const appPreset = definePreset({
                 borderColor: "button.secondaryBorder",
                 color: "button.secondaryText",
                 bg: "transparent",
-                opacity: "0.4",
+                opacity: "0.8",
               },
             },
           },
