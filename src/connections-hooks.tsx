@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { ConnectionStatusChange } from "@microbit/microbit-connection";
+import { TextWrap } from "@microbit/ui";
 import { MicrobitBluetoothConnection } from "@microbit/microbit-connection/bluetooth";
 import { MicrobitRadioBridgeConnection } from "@microbit/microbit-connection/radio-bridge";
 import { MicrobitUSBConnection } from "@microbit/microbit-connection/usb";
@@ -209,7 +210,7 @@ export const ConnectionsProvider = ({
 
   return (
     <ConnectionsContext value={connections}>
-      {isInitialized ? children : <></>}
+      {isInitialized ? <TextWrap as="div">{children}</TextWrap> : null}
     </ConnectionsContext>
   );
 };

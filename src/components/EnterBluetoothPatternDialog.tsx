@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { Text, VisuallyHidden, VStack } from "@microbit/ui";
+import { Text, TextWrap, VisuallyHidden, VStack } from "@microbit/ui";
 import { useCallback, useState } from "react";
 import { FormattedMessage } from "react-intl";
 import { blank } from "../bt-pattern-utils";
@@ -86,7 +86,9 @@ const EnterBluetoothPatternDialog = ({
             </Text>
             <VisuallyHidden role="alert">
               {showInvalid && (
-                <FormattedMessage id="connect-bluetooth-invalid-pattern" />
+                <TextWrap>
+                  <FormattedMessage id="connect-bluetooth-invalid-pattern" />
+                </TextWrap>
               )}
             </VisuallyHidden>
           </VStack>

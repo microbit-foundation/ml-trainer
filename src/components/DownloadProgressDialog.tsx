@@ -12,6 +12,7 @@ import {
   ModalHeader,
   ProgressBar,
   Text,
+  TextWrap,
   VStack,
 } from "@microbit/ui";
 import { ProgressStage } from "@microbit/microbit-connection";
@@ -117,7 +118,13 @@ const DownloadProgressDialog = ({
           alignItems={isIndeterminate ? "center" : "flex-start"}
         >
           <Text textAlign={isIndeterminate ? "center" : "left"}>
-            {subtitleId ? <FormattedMessage id={subtitleId} /> : "\u00A0"}
+            {subtitleId ? (
+              <TextWrap>
+                <FormattedMessage id={subtitleId} />
+              </TextWrap>
+            ) : (
+              "\u00A0"
+            )}
           </Text>
           {isNativePlatform() && isFindingDevice ? (
             <BluetoothPatternInput
