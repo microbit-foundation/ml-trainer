@@ -1487,10 +1487,6 @@
     "defaultMessage": "Recognition point:",
     "description": "Label for the slider for the recognition point"
   },
-  "recognition-point-label-aria": {
-    "defaultMessage": "Recognition point for \"{action}\"",
-    "description": "Aria label for the recognition point slider, naming the action it belongs to"
-  },
   "reconnect-action": {
     "defaultMessage": "Reconnect",
     "description": "Button text to reconnect a micro:bit over Bluetooth/radio"
