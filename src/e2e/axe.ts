@@ -55,9 +55,9 @@ const knownViolations: KnownViolation[] = [
     rule: "color-contrast",
     level: "AA",
     criterion: "1.4.3 Contrast (Minimum)",
-    selector: '.certainty-threshold p[aria-hidden="true"]',
+    selector: '.certainty-threshold [data-disabled] p[aria-hidden="true"]',
     reason:
-      "Decorative while disconnected: the certainty percentage dims with the meter to 1.94:1, reads a static 0% with no model running, and is announced from the visually hidden text beside it.",
+      "Accepted: the percentage dims with its meter to 1.94:1 while disconnected, exempt under 1.4.3 as text in an inactive component.",
   },
 ];
 
