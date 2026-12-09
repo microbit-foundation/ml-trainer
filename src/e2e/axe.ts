@@ -24,8 +24,9 @@ interface KnownViolation {
 }
 
 /**
- * Violations we know about and have not fixed yet. A scan fails only on
- * violations that aren't listed here, so fixing one means deleting its entry.
+ * Violations we know about: most not fixed yet, some accepted as they stand
+ * — the reason says which, and why. A scan fails only on violations that
+ * aren't listed here, so fixing one means deleting its entry.
  *
  * The list is recorded against the Foundation's private theme
  * (@microbit-foundation/ml-trainer-microbit), which is what CI and
@@ -33,7 +34,16 @@ interface KnownViolation {
  * or a checkout that hasn't installed it) the colour-contrast results are
  * different and that rule is skipped. See themeDependentRules.
  */
-const knownViolations: KnownViolation[] = [];
+const knownViolations: KnownViolation[] = [
+  {
+    rule: "color-contrast",
+    level: "AA",
+    criterion: "1.4.3 Contrast (Minimum)",
+    selector: '.certainty-threshold p[aria-hidden="true"]',
+    reason:
+      "Decorative while disconnected: the certainty percentage dims with the meter to 1.94:1, reads a static 0% with no model running, and is announced from the visually hidden text beside it.",
+  },
+];
 
 /**
  * Rules whose results depend on the theme's colours. The known violations
