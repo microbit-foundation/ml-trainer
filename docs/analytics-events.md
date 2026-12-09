@@ -117,9 +117,29 @@ Fires when the data connection ends. Always tied to `data_connection` (downloads
 
 ## Model events
 
-| Event         | Params                       | When fired                                                                                                                                                          |
-| ------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `model_train` | `actions:int`, `samples:int` | User started training a model. Fires at the start of training. |
+### `model_train_click`
+
+User pressed the "Train model" button on the Data samples page. Fires on every press, including the ones that go nowhere: the button keeps its `secondary-disabled` variant (faded, but still operable) until there's enough data, and pressing it then opens the "Insufficient data" dialog rather than doing nothing. `step` splits those blocked presses from the ones that start the flow.
+
+| Param     | Values                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| `step`    | `insufficient_data` (button looked disabled) / `help` (pre-train help dialog) / `training`                |
+| `reason`  | `too_few_actions` / `too_few_recordings` — set only on `step: insufficient_data`                          |
+| `actions` | int — count at the time of the press                                                                     |
+| `samples` | int — total sample count across all actions                                                              |
+
+Training needs at least 2 actions with at least 3 recordings each. `actions` and `samples` show how close the user was; `reason` says which of the two rules they failed (actions first).
+
+Pair with `model_train` for the funnel: a `step: help` press with no following `model_train` is a user who backed out of the help dialog. Note `step` is also used by `device_step`, where `download` has its own `help` value — filter by event name before breaking down by `step`.
+
+### `model_train`
+
+| Param     | Values |
+| --------- | ------ |
+| `actions` | int    |
+| `samples` | int    |
+
+User started training a model. Fires at the start of training.
 
 ## Project events
 
