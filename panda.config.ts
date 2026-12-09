@@ -48,6 +48,20 @@ export default defineConfig({
     appPreset,
     ...(brandPreset ? [brandPreset] : []),
   ],
+  // EXPERIMENT (not for merge without design/brand sign-off): grade the brand
+  // green for contrast. Config theme merges after every preset, so this is the
+  // only place that beats the private brand preset's ramp. #00a000 puts white
+  // text at 3.48:1, which needs the large-text threshold to pass; #008a00 is
+  // 4.53:1, so white text passes 1.4.3 at normal weight.
+  theme: {
+    extend: {
+      tokens: {
+        colors: {
+          brand2: { 500: { value: "#008a00" } },
+        },
+      },
+    },
+  },
   include: [
     "./src/**/*.{ts,tsx}",
     // @microbit/ui ships as source; include it so Panda extracts the styles

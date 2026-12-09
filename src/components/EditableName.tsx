@@ -130,7 +130,6 @@ const EditableName = ({
             }
           : {
               ...previewButtonBase,
-              fontWeight: "bold",
               _hover: { backgroundColor: "blackAlpha.300" },
             }
       }
@@ -203,10 +202,6 @@ const EditableName = ({
               }}
               css={{
                 color: "inherit",
-                // Matches the preview button's weight so the name doesn't
-                // jump when it swaps to the input. The recipe's
-                // `font: inherit` would otherwise take the bar's default.
-                fontWeight: variant === "drawer" ? undefined : "bold",
                 ps: variant === "drawer" ? 3 : 10,
                 // The global selection colour is too faint to see on the
                 // toolbar's dark field.
