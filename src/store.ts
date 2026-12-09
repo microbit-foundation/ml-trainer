@@ -1303,31 +1303,18 @@ const createMlStore = (logging: Logging) => {
             actions,
             trainModel,
           } = get();
-          const hasSufficientData = hasSufficientDataForTraining(actions);
-          logging.event({
-            type: "model_train_click",
-            detail: {
-              step: hasSufficientData
-                ? showPreTrainHelp
-                  ? "help"
-                  : "training"
-                : "insufficient_data",
-              // The train button stays operable while it looks disabled
-              // (the `secondary-disabled` variant), so blocked clicks are
-              // a real signal: the reason says what they were short of.
-              ...(hasSufficientData
-                ? {}
-                : {
-                    reason:
-                      actions.length < minActionsForTraining
-                        ? "too_few_actions"
-                        : "too_few_recordings",
-                  }),
-              actions: actions.length,
-              samples: getTotalNumSamples(actions),
-            },
-          });
-          if (!hasSufficientData) {
+          if (!hasSufficientDataForTraining(actions)) {
+            logging.event({
+              type: "model_train_blocked",
+              detail: {
+                reason:
+                  actions.length < minActionsForTraining
+                    ? "too_few_actions"
+                    : "too_few_recordings",
+                actions: actions.length,
+                samples: getTotalNumSamples(actions),
+              },
+            });
             set({
               trainModelDialogStage: TrainModelDialogStage.InsufficientData,
             });

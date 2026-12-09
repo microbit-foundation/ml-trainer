@@ -117,20 +117,17 @@ Fires when the data connection ends. Always tied to `data_connection` (downloads
 
 ## Model events
 
-### `model_train_click`
+### `model_train_blocked`
 
-User pressed the "Train model" button on the Data samples page. Fires on every press, including the ones that go nowhere: the button keeps its `secondary-disabled` variant (faded, but still operable) until there's enough data, and pressing it then opens the "Insufficient data" dialog rather than doing nothing. `step` splits those blocked presses from the ones that start the flow.
+User pressed the "Train model" button on the Data samples page without enough data to train. The button looks disabled (the `secondary-disabled` variant) but stays operable, and pressing it opens the "Insufficient data" dialog. Training needs at least 2 actions with at least 3 recordings each.
 
-| Param     | Values                                                                                                   |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| `step`    | `insufficient_data` (button looked disabled) / `help` (pre-train help dialog) / `training`                |
-| `reason`  | `too_few_actions` / `too_few_recordings` — set only on `step: insufficient_data`                          |
-| `actions` | int — count at the time of the press                                                                     |
-| `samples` | int — total sample count across all actions                                                              |
+| Param     | Values                                                           |
+| --------- | ---------------------------------------------------------------- |
+| `reason`  | `too_few_actions` / `too_few_recordings` (actions checked first) |
+| `actions` | int — count at the time of the press                             |
+| `samples` | int — total sample count across all actions                      |
 
-Training needs at least 2 actions with at least 3 recordings each. `actions` and `samples` show how close the user was; `reason` says which of the two rules they failed (actions first).
-
-Pair with `model_train` for the funnel: a `step: help` press with no following `model_train` is a user who backed out of the help dialog. Note `step` is also used by `device_step`, where `download` has its own `help` value — filter by event name before breaking down by `step`.
+Compare users with this event against users with `model_train` to see how often people press the button while it looks disabled.
 
 ### `model_train`
 
