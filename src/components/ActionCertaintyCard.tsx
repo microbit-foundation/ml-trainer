@@ -71,9 +71,10 @@ const ActionCertaintyCard = ({
           </Text>
           <Slider
             onChange={handleThresholdChange}
-            aria-label={intl.formatMessage({
-              id: "recognition-point-label",
-            })}
+            aria-label={intl.formatMessage(
+              { id: "recognition-point-label-aria" },
+              { action: actionName }
+            )}
             value={sliderValue}
             isDisabled={disabled}
             // Announce the value with its unit, matching the visible mark.
