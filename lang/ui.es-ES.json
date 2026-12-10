@@ -1197,13 +1197,13 @@
     "defaultMessage": "Recargar"
   },
   "reset-to-bluetooth-mode-ab-subtitle": {
-    "defaultMessage": "Mantén presionados A+B y presiona restablecer. Sigue presionando A+B hasta que aparezca el icono de Bluetooth."
+    "defaultMessage": "Mantén pulsados los botones A y B y pulsa «Reset». Sigue manteniendo pulsados los botones A y B hasta que aparezca el icono de Bluetooth."
   },
   "reset-to-bluetooth-mode-heading": {
     "defaultMessage": "Restablecer al modo Bluetooth"
   },
   "reset-to-bluetooth-mode-subtitle": {
-    "defaultMessage": "Pulsa restablecer 3 veces rápidamente."
+    "defaultMessage": "Pulsa el botón de reinicio tres veces seguidas."
   },
   "reset-to-default-action": {
     "defaultMessage": "Restablecer bloques por defecto"

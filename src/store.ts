@@ -143,6 +143,20 @@ export interface StorageErrorEvent {
   kind: "browser" | "device";
 }
 
+/**
+ * The span of samples a recording captures, as sample timestamps
+ * (performance.now()). The end is known when recording starts.
+ */
+export interface RecordingWindow {
+  start: number;
+  end: number;
+}
+
+/**
+ * Longer than the widest live graph shows.
+ */
+const recordingWindowRetentionMs = 5 * 60 * 1000;
+
 export interface State {
   storageError: StorageErrorEvent | undefined;
   id: string | undefined;
@@ -161,7 +175,10 @@ export interface State {
    * This is used to decide whether to show the move hint.
    */
   hasMoved: boolean;
-  isRecording: boolean;
+  /**
+   * Recordings in progress or kept, oldest first, for the live graph.
+   */
+  recordingWindows: RecordingWindow[];
 
   project: MakeCodeProject;
   /**
@@ -276,8 +293,8 @@ export interface Actions {
   setEditorOpen(open: boolean): void;
   setHint(suppressTrainAndAddActionHint?: boolean): void;
   setHasMoved(hasMoved: boolean): void;
-  recordingStarted(): void;
-  recordingStopped(): void;
+  recordingStarted(window: RecordingWindow): void;
+  recordingDiscarded(window: RecordingWindow): void;
   newSession(projectName?: string): Promise<void>;
   trainModelFlowStart: (callback?: () => void) => Promise<void>;
   closeTrainModelDialogs: () => void;
@@ -401,7 +418,7 @@ const createMlStore = (logging: Logging) => {
         dataWindow: currentDataWindow,
         hint: null,
         hasMoved: false,
-        isRecording: false,
+        recordingWindows: [],
         project: createUntitledProject(),
         projectLoadTimestamp: 0,
         download: {
@@ -603,11 +620,29 @@ const createMlStore = (logging: Logging) => {
           set({ hasMoved }, false, "setHasMoved");
         },
 
-        recordingStarted() {
-          set({ isRecording: true }, false, "recordingStarted");
+        recordingStarted(window: RecordingWindow) {
+          set(
+            ({ recordingWindows }) => ({
+              recordingWindows: [
+                // Forget windows long since scrolled off the live graph.
+                ...recordingWindows.filter(
+                  (w) => w.end > window.start - recordingWindowRetentionMs
+                ),
+                window,
+              ],
+            }),
+            false,
+            "recordingStarted"
+          );
         },
-        recordingStopped() {
-          set({ isRecording: false }, false, "recordingStopped");
+        recordingDiscarded(window: RecordingWindow) {
+          set(
+            ({ recordingWindows }) => ({
+              recordingWindows: recordingWindows.filter((w) => w !== window),
+            }),
+            false,
+            "recordingDiscarded"
+          );
         },
 
         async loadProjectFromStorage(id: string) {
@@ -1269,6 +1304,17 @@ const createMlStore = (logging: Logging) => {
             trainModel,
           } = get();
           if (!hasSufficientDataForTraining(actions)) {
+            logging.event({
+              type: "model_train_blocked",
+              detail: {
+                reason:
+                  actions.length < minActionsForTraining
+                    ? "too_few_actions"
+                    : "too_few_recordings",
+                actions: actions.length,
+                samples: getTotalNumSamples(actions),
+              },
+            });
             set({
               trainModelDialogStage: TrainModelDialogStage.InsufficientData,
             });
@@ -1848,7 +1894,7 @@ const createMlStore = (logging: Logging) => {
             if (inFlight) {
               return;
             }
-            const startTime = Date.now() - dataWindow.duration;
+            const startTime = performance.now() - dataWindow.duration;
             const data = buffer.getSamples(startTime);
             if (data.x.length <= dataWindow.minSamples) {
               return;
@@ -2084,8 +2130,16 @@ export const useHasActions = () => {
   );
 };
 
+const minActionsForTraining = 2;
+const minRecordingsPerActionForTraining = 3;
+
 const hasSufficientDataForTraining = (actions: ActionData[]): boolean => {
-  return actions.length >= 2 && actions.every((a) => a.recordings.length >= 3);
+  return (
+    actions.length >= minActionsForTraining &&
+    actions.every(
+      (a) => a.recordings.length >= minRecordingsPerActionForTraining
+    )
+  );
 };
 
 export const useHasSufficientDataForTraining = (): boolean => {

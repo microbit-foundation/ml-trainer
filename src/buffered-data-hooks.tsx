@@ -40,16 +40,22 @@ export const useBufferedData = (): BufferedData => {
   return value;
 };
 
+/**
+ * About 10 seconds at the micro:bit's ~50Hz. Continuous recording reads each
+ * window only after the previous one has been saved, so this needs to cover
+ * a window plus a slow save, for any project's data window.
+ */
+const bufferedSampleCapacity = 512;
+
 const useBufferedDataInternal = (): BufferedData => {
-  const dataWindow = useStore((s) => s.dataWindow);
   const bufferRef = useRef<BufferedData>(undefined);
   const getBuffer = useCallback(() => {
     if (bufferRef.current) {
       return bufferRef.current;
     }
-    bufferRef.current = new BufferedData(dataWindow.minSamples * 2);
+    bufferRef.current = new BufferedData(bufferedSampleCapacity);
     return bufferRef.current;
-  }, [dataWindow.minSamples]);
+  }, []);
 
   const accelerometerListener = useCallback(
     (e: AccelerometerData) => {
@@ -59,7 +65,7 @@ const useBufferedDataInternal = (): BufferedData => {
         y: y / 1000,
         z: z / 1000,
       };
-      getBuffer().addSample(sample, Date.now());
+      getBuffer().addSample(sample, performance.now());
     },
     [getBuffer]
   );
