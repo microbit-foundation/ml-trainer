@@ -34,7 +34,12 @@ import { ErrorBoundary, NotFoundPage } from "@microbit/ui-patterns";
 import ErrorHandlerErrorView from "./components/ErrorHandlerErrorView";
 import { referenceFor, reported } from "./route-error-reference";
 import LoadingOverlay from "./components/LoadingOverlay";
-import { SharedUIProvider, ToastProvider, useToast } from "@microbit/ui";
+import {
+  installTranslationGuard,
+  SharedUIProvider,
+  ToastProvider,
+  useToast,
+} from "@microbit/ui";
 import { ConnectionsProvider } from "./connections-hooks";
 import { DataConnectionEventProvider } from "./data-connection-flow";
 import { useDeepLinks } from "./deep-links-hook";
@@ -88,6 +93,10 @@ const isMockDeviceMode = () =>
   );
 
 const logging = deployment.logging;
+
+installTranslationGuard((error) =>
+  logging.error("Page translator DOM conflict", error)
+);
 
 const usb = isMockDeviceMode()
   ? new MockUSBConnection()

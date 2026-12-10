@@ -46,6 +46,7 @@ import {
   LinkBox,
   LinkOverlayButton,
   Text,
+  TextWrap,
   TooltipButton,
   useBreakpointValue,
   VisuallyHidden,
@@ -148,7 +149,7 @@ const ProjectRow = () => {
 
   return (
     <>
-      {actions.dialogs}
+      <TextWrap>{actions.dialogs}</TextWrap>
       <CarouselRow
         actions={[
           <ImportProjectButton key="importProject" />,

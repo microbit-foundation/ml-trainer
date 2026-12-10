@@ -12,6 +12,7 @@ import {
   ModalCloseButton,
   ModalFooter,
   ModalHeader,
+  TextWrap,
   VStack,
 } from "@microbit/ui";
 import ModalFooterContent from "./ModalFooterContent";
@@ -62,7 +63,7 @@ const ConnectContainerDialog = ({
               <FormattedMessage id="back-action" />
             </Button>
           )}
-          {additionalActions}
+          <TextWrap>{additionalActions}</TextWrap>
           {onNextClick && (
             <Button onPress={onNextClick} variant="primary" size="lg">
               <FormattedMessage id="next-action" />

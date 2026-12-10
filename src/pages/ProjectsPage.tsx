@@ -11,6 +11,7 @@ import {
   Slide,
   Stack,
   Text,
+  TextWrap,
   useBreakpointValue,
   VStack,
 } from "@microbit/ui";
@@ -158,7 +159,7 @@ const ProjectsPage = () => {
 
   return (
     <>
-      {actions.dialogs}
+      <TextWrap>{actions.dialogs}</TextWrap>
       <DefaultPageLayout
         titleId="projects-page-title"
         showPageTitle

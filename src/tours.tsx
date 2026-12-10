@@ -3,7 +3,15 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import { AspectRatio, HStack, Icon, Image, Stack, Text } from "@microbit/ui";
+import {
+  AspectRatio,
+  HStack,
+  Icon,
+  Image,
+  Stack,
+  Text,
+  TextWrap,
+} from "@microbit/ui";
 import { RiInformationLine } from "react-icons/ri";
 import { FormattedMessage, useIntl } from "react-intl";
 import makecodeBackImage from "./images/makecode-back.png";
@@ -109,7 +117,9 @@ export const getTour = (
               <Text>
                 <FormattedMessage id="tour-dataSamples-actions-common-content" />{" "}
                 {!hasDataSamples && (
-                  <FormattedMessage id="tour-dataSamples-actions-noRecordings-content" />
+                  <TextWrap>
+                    <FormattedMessage id="tour-dataSamples-actions-noRecordings-content" />
+                  </TextWrap>
                 )}
               </Text>
             ),

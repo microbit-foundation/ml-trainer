@@ -116,6 +116,7 @@ const Tour = () => {
         )}
         {isLastStep ? (
           <Button
+            key="close"
             variant="primary"
             size="sm"
             onPress={blurThen(handleTourComplete)}
@@ -123,7 +124,12 @@ const Tour = () => {
             <FormattedMessage id="close-action" />
           </Button>
         ) : (
-          <Button variant="primary" size="sm" onPress={blurThen(tourNext)}>
+          <Button
+            key="next"
+            variant="primary"
+            size="sm"
+            onPress={blurThen(tourNext)}
+          >
             {intl.formatMessage({ id: "next-action" })} ({index + 1}/
             {steps.length})
           </Button>
