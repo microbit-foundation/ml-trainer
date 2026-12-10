@@ -117,9 +117,26 @@ Fires when the data connection ends. Always tied to `data_connection` (downloads
 
 ## Model events
 
-| Event         | Params                       | When fired                                                                                                                                                          |
-| ------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `model_train` | `actions:int`, `samples:int` | User started training a model. Fires at the start of training. |
+### `model_train_blocked`
+
+User pressed the "Train model" button on the Data samples page without enough data to train. The button looks disabled (the `secondary-disabled` variant) but stays operable, and pressing it opens the "Insufficient data" dialog. Training needs at least 2 actions with at least 3 recordings each.
+
+| Param     | Values                                                           |
+| --------- | ---------------------------------------------------------------- |
+| `reason`  | `too_few_actions` / `too_few_recordings` (actions checked first) |
+| `actions` | int — count at the time of the press                             |
+| `samples` | int — total sample count across all actions                      |
+
+Compare users with this event against users with `model_train` to see how often people press the button while it looks disabled.
+
+### `model_train`
+
+| Param     | Values |
+| --------- | ------ |
+| `actions` | int    |
+| `samples` | int    |
+
+User started training a model. Fires at the start of training.
 
 ## Project events
 

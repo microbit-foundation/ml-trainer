@@ -1304,6 +1304,17 @@ const createMlStore = (logging: Logging) => {
             trainModel,
           } = get();
           if (!hasSufficientDataForTraining(actions)) {
+            logging.event({
+              type: "model_train_blocked",
+              detail: {
+                reason:
+                  actions.length < minActionsForTraining
+                    ? "too_few_actions"
+                    : "too_few_recordings",
+                actions: actions.length,
+                samples: getTotalNumSamples(actions),
+              },
+            });
             set({
               trainModelDialogStage: TrainModelDialogStage.InsufficientData,
             });
@@ -2119,8 +2130,16 @@ export const useHasActions = () => {
   );
 };
 
+const minActionsForTraining = 2;
+const minRecordingsPerActionForTraining = 3;
+
 const hasSufficientDataForTraining = (actions: ActionData[]): boolean => {
-  return actions.length >= 2 && actions.every((a) => a.recordings.length >= 3);
+  return (
+    actions.length >= minActionsForTraining &&
+    actions.every(
+      (a) => a.recordings.length >= minRecordingsPerActionForTraining
+    )
+  );
 };
 
 export const useHasSufficientDataForTraining = (): boolean => {
