@@ -9,26 +9,13 @@ import {
 } from "@microbit/ui-patterns";
 import { useMemo } from "react";
 import { deployment, useDeployment } from "../deployment";
-import { isNativePlatform } from "../platform";
-import {
-  allLanguages,
-  isUiEnabled,
-  Language,
-  nativeLanguageIds,
-} from "../settings";
+import { allLanguages, isUiSupported } from "../settings";
 import { useStore } from "../store";
 
 interface LanguageDialogProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const uiSupported = (language: Language): boolean => {
-  if (isNativePlatform() && !nativeLanguageIds.includes(language.id)) {
-    return false;
-  }
-  return isUiEnabled(language);
-};
 
 /**
  * Language setting dialog: @microbit/ui-patterns' LanguageDialog fed this
@@ -49,7 +36,7 @@ export const LanguageDialog = ({ isOpen, onClose }: LanguageDialogProps) => {
           : undefined),
         support: [
           { name: "Microsoft MakeCode", supported: language.makeCode },
-          { name: appNameFull, supported: uiSupported(language) === true },
+          { name: appNameFull, supported: isUiSupported(language) },
         ],
       })),
     [appNameFull]

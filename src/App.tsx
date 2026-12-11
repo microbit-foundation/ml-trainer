@@ -30,6 +30,7 @@ import {
 } from "./broadcast-channel";
 import { BufferedDataProvider } from "./buffered-data-hooks";
 import EditCodeDialog from "./components/EditCodeDialog";
+import TranslationOfferDialog from "./components/TranslationOfferDialog";
 import { ErrorBoundary, NotFoundPage } from "@microbit/ui-patterns";
 import ErrorHandlerErrorView from "./components/ErrorHandlerErrorView";
 import { referenceFor, reported } from "./route-error-reference";
@@ -314,6 +315,7 @@ const Layout = () => {
       <ScrollRestoration />
       <ProjectProvider driverRef={driverRef}>
         <EditCodeDialog ref={driverRef} />
+        <TranslationOfferDialog />
         <LoadingOverlay loading={isLoadingOverlayVisible} />
         <Outlet />
       </ProjectProvider>
