@@ -161,16 +161,12 @@ export class SqliteDatabase implements Database {
   ): Promise<SqliteConnection> {
     await db.execute("PRAGMA foreign_keys = ON;");
     await db.execute(SCHEMA);
-    // Ensure default settings exist.
-    const existing = await db.query("SELECT key FROM settings WHERE key = ?", [
-      "settings",
-    ]);
-    if (!existing.values?.length) {
-      await db.run("INSERT INTO settings (key, value) VALUES (?, ?)", [
-        "settings",
-        JSON.stringify(defaultSettings),
-      ]);
-    }
+    // Ensure default settings exist. Idempotent, so an existing row wins and
+    // a row written concurrently can't make this fail (CREATEAI-232).
+    await db.run(
+      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+      ["settings", JSON.stringify(defaultSettings)]
+    );
     return db;
   }
 
