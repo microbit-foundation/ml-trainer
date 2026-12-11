@@ -68,6 +68,7 @@ const PercentageDisplay = ({
       <Text
         ref={textRef}
         bg="gray.500"
+        fontWeight="bold"
         color="white"
         rounded="md"
         textAlign="center"

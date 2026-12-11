@@ -39,22 +39,6 @@ const knownViolations: KnownViolation[] = [
     rule: "color-contrast",
     level: "AA",
     criterion: "1.4.3 Contrast (Minimum)",
-    selector: "header *",
-    reason:
-      "The page title and project name in the action bar are white on brand green, 3.48:1 at 20px.",
-  },
-  {
-    rule: "color-contrast",
-    level: "AA",
-    criterion: "1.4.3 Contrast (Minimum)",
-    selector: ".train-model-button",
-    reason:
-      "Train model looks disabled at 1.95:1 when there isn't enough data, but isn't marked disabled, so isn't exempt.",
-  },
-  {
-    rule: "color-contrast",
-    level: "AA",
-    criterion: "1.4.3 Contrast (Minimum)",
     selector: '.certainty-threshold [data-disabled] p[aria-hidden="true"]',
     reason:
       "Accepted: the percentage dims with its meter to 1.94:1 while disconnected, exempt under 1.4.3 as text in an inactive component.",

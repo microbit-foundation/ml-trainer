@@ -198,12 +198,7 @@ const DefaultPageLayout = ({
                                     height: 6,
                                   }}
                                 />
-                                <Heading
-                                  as="h1"
-                                  size="md"
-                                  fontWeight="normal"
-                                  color="white"
-                                >
+                                <Heading as="h1" size="md" color="white">
                                   <FormattedMessage id={titleId} />
                                 </Heading>
                               </>
@@ -218,7 +213,6 @@ const DefaultPageLayout = ({
                         as="h1"
                         display={{ base: "block", md: "none" }}
                         size="md"
-                        fontWeight="normal"
                         color="white"
                       >
                         <FormattedMessage id={titleId} />
@@ -226,12 +220,7 @@ const DefaultPageLayout = ({
                     )}
                     {/* All breakpoints: page title when no project name */}
                     {showPageTitle && !showProjectName && (
-                      <Heading
-                        as="h1"
-                        size="md"
-                        fontWeight="normal"
-                        color="white"
-                      >
+                      <Heading as="h1" size="md" color="white">
                         <FormattedMessage id={titleId} />
                       </Heading>
                     )}
