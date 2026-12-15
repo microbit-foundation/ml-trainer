@@ -73,6 +73,7 @@ import {
   untitledProjectName,
 } from "./project-utils";
 import { projectSessionStorage } from "./session-storage";
+import { rememberLanguage } from "./languages";
 import { defaultSettings, Settings } from "./settings";
 import { SqliteDatabase } from "./sqlite-storage";
 import { Database, IdbDatabase, ProjectDataWithActions } from "./storage";
@@ -508,6 +509,7 @@ const createMlStore = (logging: Logging) => {
             ...update,
           };
           const timestamp = Date.now();
+          rememberLanguage(updatedSettings.languageId);
           set({ settings: updatedSettings, timestamp }, false, "setSettings");
           await storageWriteWithErrHandling(
             () => storage.updateSettings(updatedSettings),
@@ -527,6 +529,7 @@ const createMlStore = (logging: Logging) => {
             languageId,
           };
           const timestamp = Date.now();
+          rememberLanguage(languageId);
           set(
             {
               settings: updatedSettings,
@@ -2298,5 +2301,6 @@ export const getAllProjectsFromStorage = async (): Promise<boolean> => {
 
 export const loadSettingsFromStorage = async () => {
   const settings = await storage.getSettings();
+  rememberLanguage(settings.languageId);
   useStore.setState({ settings, settingsLoaded: true });
 };
