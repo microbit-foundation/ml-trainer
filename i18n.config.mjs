@@ -18,6 +18,12 @@ const languages = [
   "lol",
 ];
 
+// Languages that still download unapproved translations; the rest take only
+// what a proofreader has approved, with unapproved strings in English. Drop a
+// language once the download summary shows nothing unapproved, or after
+// trying `npm run i18n:download -- --approved-only <id>` and reviewing the diff.
+const includeUnapproved = ["ja", "lo", "vi", "zh-TW"];
+
 export default defineConfig({
   crowdin: {
     project: "microbitorg",
@@ -25,6 +31,7 @@ export default defineConfig({
     directory: "apps/microbit-createai",
   },
   languages,
+  includeUnapproved,
   catalogs: [
     {
       source: "lang/ui.en.json",
