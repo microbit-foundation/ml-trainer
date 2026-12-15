@@ -109,14 +109,17 @@ jobs:
 
       - run: npx cap sync ios
 
-      # Resolve SPM packages up front so fastlane's xcodebuild -showBuildSettings
-      # doesn't time out downloading them on a fresh runner.
+      # Resolve SPM packages in their own step so a download failure shows up
+      # here rather than inside fastlane.
       - name: Resolve Swift packages
         run: xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
 
       - name: Build with Fastlane
         run: bundle exec fastlane ios build
         env:
+          # xcodebuild -showBuildSettings takes 10-25s on this runner, even with
+          # packages resolved; fastlane's default timeout starts at 3s.
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "60"
           MATCH_PASSWORD: ${{ secrets.FASTLANE_MATCH_PASSWORD }}
           BUILD_NUMBER: ${{ github.run_number }}
           MARKETING_VERSION: ${{ env.MARKETING_VERSION }}
