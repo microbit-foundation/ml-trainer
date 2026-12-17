@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // Must stay first: patches globals that the imports below use at runtime.
-import "./polyfills";
+import "@microbit/ui/polyfills";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { mlWorker } from "./ml-worker-client";
