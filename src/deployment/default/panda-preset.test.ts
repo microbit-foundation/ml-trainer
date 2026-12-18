@@ -22,7 +22,7 @@ it("app preset overrides only semantic tokens @microbit/ui defines", () => {
 
 // A flat override of a { base, _onDark } token merges wholesale and
 // silently drops the dark-surface flip — the same failure, one door over.
-it("app preset keeps every condition the base preset's tokens carry", () => {
+it("app preset never overrides a condition-object token with a flat value", () => {
   expect(droppedConditionTokens(appPreset)).toEqual([]);
 });
 
@@ -48,7 +48,7 @@ describe.skipIf(!brandPreset)("private brand preset", () => {
     expect(unknownSemanticTokens(brandPreset)).toEqual([]);
   });
 
-  it("keeps every condition the base preset's tokens carry", () => {
+  it("never overrides a condition-object token with a flat value", () => {
     expect(droppedConditionTokens(brandPreset)).toEqual([]);
   });
 });
