@@ -24,7 +24,6 @@ const ConnectBatteryDialog = ({ ...props }: ConnectBatteryDialogProps) => {
           <FormattedMessage id="connect-battery-subtitle" />
           <Link
             color="fg.link"
-            textDecoration="underline"
             href={supportLinks.wearable}
             target="_blank"
             rel="noopener"
@@ -38,7 +37,7 @@ const ConnectBatteryDialog = ({ ...props }: ConnectBatteryDialogProps) => {
               css={{
                 width: 5,
                 height: 5,
-                color: "brand.600",
+                color: "fg.link",
                 position: "relative",
               }}
             />

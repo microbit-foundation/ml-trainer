@@ -10,6 +10,7 @@ import {
   ModalFooter,
   ModalHeader,
   Text,
+  TextWrap,
   VStack,
 } from "@microbit/ui";
 import { ReactNode } from "react";
@@ -52,7 +53,6 @@ const UnsupportedMicrobitDialog = ({
                 link: (chunks: ReactNode) => (
                   <Link
                     color="fg.link"
-                    textDecoration="underline"
                     href="https://support.microbit.org/support/solutions/articles/19000119162"
                     target="_blank"
                     rel="noopener"
@@ -65,24 +65,27 @@ const UnsupportedMicrobitDialog = ({
           </Text>
           <Text w="100%">
             {isBluetoothSupported ? (
-              <FormattedMessage id="unsupported-device-with-bluetooth" />
+              <TextWrap key="plain">
+                <FormattedMessage id="unsupported-device-with-bluetooth" />
+              </TextWrap>
             ) : (
-              <FormattedMessage
-                id="unsupported-device-without-bluetooth"
-                values={{
-                  link: (chunks: ReactNode) => (
-                    <Link
-                      color="fg.link"
-                      textDecoration="underline"
-                      href={supportLinks.bluetooth}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      {chunks}
-                    </Link>
-                  ),
-                }}
-              />
+              <TextWrap key="link">
+                <FormattedMessage
+                  id="unsupported-device-without-bluetooth"
+                  values={{
+                    link: (chunks: ReactNode) => (
+                      <Link
+                        color="fg.link"
+                        href={supportLinks.bluetooth}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {chunks}
+                      </Link>
+                    ),
+                  }}
+                />
+              </TextWrap>
             )}
           </Text>
         </VStack>

@@ -5,6 +5,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import react from "@vitejs/plugin-react";
 import ejs from "ejs";
 import fs from "node:fs";
@@ -27,6 +28,7 @@ interface TemplateStrings {
   appNameFull: string;
   ogDescription: undefined | string;
   metaDescription: undefined | string;
+  iosAppStoreId: undefined | string;
   buildMode?: string;
 }
 
@@ -38,6 +40,50 @@ const themePackageExternal = fs.existsSync(external);
 const themePackageAlias = themePackageExternal
   ? theme
   : path.resolve(__dirname, internal);
+
+// A brand-optional theme image that neither the branded package nor the OSS
+// default provides resolves to this virtual module, so the import evaluates
+// to `undefined` and the component hides the affected UI. See
+// resolveThemeImage and the "theme-package/images/optional/*" declaration in
+// src/vite-env.d.ts.
+const missingOptionalImage = "\0theme-package-missing-optional-image";
+
+const themeOptionalImagesPlugin = (): Plugin => ({
+  name: "theme-package-optional-images",
+  load(id) {
+    if (id === missingOptionalImage) {
+      return "export default undefined;";
+    }
+  },
+});
+
+/**
+ * Resolves theme-package/images/* imports per file rather than per package:
+ * the branded package wins when it ships the file, and the OSS default in
+ * src/deployment/default stands in otherwise, so the branded package only
+ * needs to carry images that differ from the defaults.
+ *
+ * Images under images/optional/ are brand-only extras with no OSS
+ * counterpart (e.g. the licensed app store badges). When absent everywhere
+ * they resolve to `undefined` via the virtual module above instead of
+ * failing the build. All other images are required: a miss resolves to the
+ * nonexistent default path so the build fails loudly, typos included.
+ */
+const resolveThemeImage = (id: string): string => {
+  if (themePackageExternal) {
+    const branded = path.resolve(__dirname, external, "dist", id);
+    if (fs.existsSync(branded)) {
+      return branded;
+    }
+  }
+  const fallback = path.resolve(__dirname, internal, id);
+  if (fs.existsSync(fallback)) {
+    return fallback;
+  }
+  return id.startsWith("images/optional/") ? missingOptionalImage : fallback;
+};
+
+process.env.VITE_VERSION ??= process.env.npm_package_version;
 
 // Auto-derive the runtime Firebase-config gate from the theme-package's
 // native/ directory — the source of truth for whether real Firebase
@@ -86,43 +132,79 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
         appNameFull: "ml-trainer",
         ogDescription: undefined,
         metaDescription: undefined,
+        iosAppStoreId: undefined,
       };
 
   // Add VITE_BUILD_MODE environment variable to template data
   strings.buildMode = process.env.VITE_BUILD_MODE;
 
+  // EJS resolves template variables via `with`, so a key the brand package
+  // omits entirely throws rather than reading as undefined. Define it here so
+  // a brand package predating the field still builds.
+  strings.iosAppStoreId = strings.iosAppStoreId ?? undefined;
+
   return {
     base: process.env.BASE_URL ?? "/",
-    plugins: [viteEjsPlugin(strings), react(), svgr()],
+    plugins: [
+      viteEjsPlugin(strings),
+      react(),
+      svgr(),
+      themeOptionalImagesPlugin(),
+      // Source maps are public (open source) so there's nothing to delete;
+      // uploading them means Sentry doesn't depend on fetching from the CDN,
+      // which it can't do for the native app builds anyway.
+      process.env.SENTRY_AUTH_TOKEN
+        ? sentryVitePlugin({
+            org: "microbit",
+            project: "createai",
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            telemetry: false,
+            release: {
+              // Must match the release passed to Sentry.init in src/logging/sentry.ts.
+              name: `createai-v${process.env.VITE_VERSION}`,
+            },
+          })
+        : false,
+    ],
     assetsInclude: ["**/*.hex"],
-    define: {
-      "import.meta.env.VITE_APP_VERSION": JSON.stringify(
-        process.env.npm_package_version
-      ),
-    },
     build: {
       target: BUILD_TARGETS,
       cssTarget: BUILD_TARGETS,
       cssMinify: "lightningcss",
+      sourcemap: true,
       rollupOptions: {
         input: "index.html",
       },
     },
     server: createServer(mode),
+    preview: {
+      port: 4003,
+      strictPort: true,
+    },
     test: {
       globals: true,
       environment: "jsdom",
       exclude: [...configDefaults.exclude, "**/e2e/**"],
-      setupFiles: ["fake-indexeddb/auto"],
+      setupFiles: ["fake-indexeddb/auto", "@testing-library/jest-dom/vitest"],
     },
     resolve: {
-      alias: {
-        "theme-package": themePackageAlias,
-        // Also resolves the styled-system/* imports inside @microbit/ui's
-        // shipped source onto this app's generated output (Panda's
-        // ship-as-source library pattern).
-        "styled-system": path.resolve(__dirname, "styled-system"),
-      },
+      alias: [
+        {
+          // Theme images resolve per file so the branded package only ships
+          // images that differ from the OSS defaults. See resolveThemeImage.
+          find: /^theme-package\/(images\/.+)$/,
+          replacement: "$1",
+          customResolver: (id: string) => resolveThemeImage(id),
+        },
+        { find: "theme-package", replacement: themePackageAlias },
+        {
+          // Also resolves the styled-system/* imports inside @microbit/ui's
+          // shipped source onto this app's generated output (Panda's
+          // ship-as-source library pattern).
+          find: "styled-system",
+          replacement: path.resolve(__dirname, "styled-system"),
+        },
+      ],
       // @microbit/ui may be installed as a symlink to a sibling checkout;
       // its files then resolve bare imports through the sibling's own
       // node_modules, which would load second copies of these (breaking
@@ -154,7 +236,8 @@ const createServer = (mode: string): ServerOptions => {
     : undefined;
   /* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
   const options = {
-    port: 5173,
+    port: 3003,
+    strictPort: true,
     fs: {
       // The theme package and @microbit/ui may be installed as symlinks to
       // sibling checkouts, so their files resolve to real paths outside the
@@ -167,7 +250,7 @@ const createServer = (mode: string): ServerOptions => {
     },
     proxy: {
       "/microbit-org-proxy/": {
-        target: "https://microbit.org/",
+        target: "https://downloads.microbit.org/",
         changeOrigin: true,
         rewrite: (path: string) => path.replace(/^\/microbit-org-proxy/, ""),
         ...proxyAgent,

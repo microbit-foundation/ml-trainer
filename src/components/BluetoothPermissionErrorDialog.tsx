@@ -10,6 +10,7 @@ import {
   ModalFooter,
   ModalHeader,
   Text,
+  TextWrap,
   VStack,
 } from "@microbit/ui";
 import { ReactNode, useEffect, useRef, useState } from "react";
@@ -73,23 +74,27 @@ const PermissionErrorDialog = ({
         <VStack width="100%" alignItems="left" gap={5}>
           <Text textAlign="left" w="100%">
             {onOpenSettings ? (
-              <FormattedMessage
-                id={bodyId}
-                values={{
-                  appNameShort,
-                  link: (chunks: ReactNode) => (
-                    <Button
-                      variant="link"
-                      css={{ textDecoration: "underline" }}
-                      onPress={onOpenSettings}
-                    >
-                      {chunks}
-                    </Button>
-                  ),
-                }}
-              />
+              <TextWrap key="link">
+                <FormattedMessage
+                  id={bodyId}
+                  values={{
+                    appNameShort,
+                    link: (chunks: ReactNode) => (
+                      <Button
+                        variant="link"
+                        css={{ textDecoration: "underline" }}
+                        onPress={onOpenSettings}
+                      >
+                        {chunks}
+                      </Button>
+                    ),
+                  }}
+                />
+              </TextWrap>
             ) : (
-              <FormattedMessage id={bodyId} />
+              <TextWrap key="plain">
+                <FormattedMessage id={bodyId} />
+              </TextWrap>
             )}
           </Text>
         </VStack>

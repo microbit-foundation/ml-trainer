@@ -14,11 +14,12 @@ import { keyboardShortcuts, useShortcut } from "../keyboard-shortcut-hooks";
 import { useLogging } from "../logging/logging-hooks";
 import { ActionData, DataSamplesPageHint } from "../model";
 import { isIOS } from "../platform";
-import { css, Grid, HStack, Text } from "@microbit/ui";
+import { Grid, HStack, Text } from "@microbit/ui";
+import { css } from "styled-system/css";
 import { useStore } from "../store";
 import { recordButtonId } from "./ActionDataSamplesCard";
 import { actionNameInputId } from "./ActionNameCard";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "@microbit/ui";
 import ConnectFirstDialog from "./ConnectFirstDialog";
 import DataSamplesMenu from "./DataSamplesMenu";
 import DataSamplesTableRow from "./DataSamplesTableRow";
@@ -141,7 +142,11 @@ const DataSamplesTable = ({
   const handleRecord = useCallback(
     (recordingOptions: RecordingOptions) => {
       setRecordingOptions(recordingOptions);
-      isConnected ? recordingDialogOnOpen() : connectToRecordDialogOnOpen();
+      if (isConnected) {
+        recordingDialogOnOpen();
+      } else {
+        connectToRecordDialogOnOpen();
+      }
     },
     [connectToRecordDialogOnOpen, isConnected, recordingDialogOnOpen]
   );
@@ -224,6 +229,7 @@ const DataSamplesTable = ({
                 />
               </Text>
             }
+            confirmText={intl.formatMessage({ id: "confirm-action" })}
             onConfirm={handleConfirm}
             onCancel={closeDialog}
           />

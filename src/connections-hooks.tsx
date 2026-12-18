@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { ConnectionStatusChange } from "@microbit/microbit-connection";
+import { TextWrap } from "@microbit/ui";
 import { MicrobitBluetoothConnection } from "@microbit/microbit-connection/bluetooth";
 import { MicrobitRadioBridgeConnection } from "@microbit/microbit-connection/radio-bridge";
 import { MicrobitUSBConnection } from "@microbit/microbit-connection/usb";
@@ -11,7 +12,7 @@ import {
   MutableRefObject,
   ReactNode,
   createContext,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useRef,
@@ -208,9 +209,9 @@ export const ConnectionsProvider = ({
   }, [isInitialized, connections]);
 
   return (
-    <ConnectionsContext.Provider value={connections}>
-      {isInitialized ? children : <></>}
-    </ConnectionsContext.Provider>
+    <ConnectionsContext value={connections}>
+      {isInitialized ? <TextWrap as="div">{children}</TextWrap> : null}
+    </ConnectionsContext>
   );
 };
 
@@ -218,7 +219,7 @@ export const ConnectionsProvider = ({
  * Returns the Connections object.
  */
 export const useConnections = (): Connections => {
-  const context = useContext(ConnectionsContext);
+  const context = use(ConnectionsContext);
   if (!context) {
     throw new Error("Missing ConnectionsProvider");
   }

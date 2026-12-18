@@ -14,7 +14,7 @@ import TrainModelIntroDialog from "./TrainModelHelpDialog";
 import TrainModelInsufficientDataDialog from "./TrainModelInsufficientDataDialog";
 
 interface TrainModelDialogsProps {
-  finalFocusRef?: React.RefObject<HTMLButtonElement>;
+  finalFocusRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 const TrainModelDialogs = ({ finalFocusRef }: TrainModelDialogsProps) => {
@@ -30,7 +30,7 @@ const TrainModelDialogs = ({ finalFocusRef }: TrainModelDialogsProps) => {
       setSettings({ showPreTrainHelp: !isSkipNextTime });
       const result = await trainModel();
       if (result) {
-        navigate(createTestingModelPageUrl());
+        void navigate(createTestingModelPageUrl());
         // Push it onto the event queue after the navigate call
         setTimeout(() => closeTrainModelDialogs(), 0);
       }

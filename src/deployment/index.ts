@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  */
-import React, { ComponentType, ReactNode, useContext } from "react";
+import React, { ComponentType, ReactNode, use } from "react";
 import { createNativeCompliance } from "../compliance/native";
 import { createWebCompliance } from "../compliance/web";
 import { flags } from "../flags";
@@ -57,6 +57,13 @@ export interface BrandConfig {
    * runtime.
    */
   ogDescription?: string;
+  /**
+   * The numeric App Store ID of this brand's iOS app (App Store Connect >
+   * General > App Information > Apple ID). Read by vite.config.ts at build
+   * time to emit the `apple-itunes-app` Smart App Banner meta tag on the web
+   * build. Omit it and no banner is offered. Not used at runtime.
+   */
+  iosAppStoreId?: string;
   AppLogo: ComponentType<LogoProps>;
   OrgLogo?: ComponentType<LogoProps>;
   welcomeVideoYouTubeId?: string;
@@ -73,6 +80,11 @@ export interface BrandConfig {
   privacyPolicyLink?: string;
   activitiesBaseUrl?: string;
   translationLink?: string;
+  /**
+   * Name shown after the copyright symbol in the homepage footer. Omit it and
+   * no copyright line is shown.
+   */
+  copyrightHolder?: string;
 }
 
 export type BrandConfigFactory = (env: Record<string, string>) => BrandConfig;
@@ -87,7 +99,7 @@ export interface DeploymentConfig extends BrandConfig {
     /**
      * A provider that will be used to wrap the app UI.
      */
-    ConsentProvider: (props: { children: ReactNode }) => JSX.Element;
+    ConsentProvider: (props: { children: ReactNode }) => React.JSX.Element;
     /**
      * Context that will be used to read the current consent value.
      * The provider is not used directly.
@@ -155,9 +167,10 @@ export const deployment: DeploymentConfig = (() => {
   return composed;
 })();
 
+// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix -- hook-shaped by design and used as one throughout
 export const useDeployment = (): DeploymentConfig => deployment;
 
 export const useCookieConsent = (): CookieConsent | undefined => {
   const { compliance } = useDeployment();
-  return useContext(compliance.consentContext);
+  return use(compliance.consentContext);
 };

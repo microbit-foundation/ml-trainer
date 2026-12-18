@@ -10,13 +10,12 @@ import { Action } from "../model";
 import {
   CardBody,
   CloseButton,
-  css,
-  cx,
   HStack,
   Input,
   useBreakpointValue,
   useToast,
 } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 import RowCard from "./RowCard";
 import { useStore } from "../store";
 import { tourElClassname } from "../tours";
@@ -143,7 +142,7 @@ const ActionNameCard = ({
       selected={selected}
       className={cx(
         tourElClassname.dataSamplesActionCard,
-        disabled ? css({ opacity: 0.5 }) : undefined
+        disabled ? css({ color: "gray.500" }) : undefined
       )}
     >
       {viewMode === ActionCardNameViewMode.Editable && onDeleteAction && (
@@ -165,7 +164,7 @@ const ActionNameCard = ({
       )}
       <CardBody css={{ px: 0, py: 0, alignContent: "center" }}>
         <HStack>
-          <HStack>
+          <HStack css={{ opacity: disabled ? 0.5 : undefined }}>
             {viewMode === ActionCardNameViewMode.ReadOnly ? (
               <LedIcon
                 ref={ledIconRef}

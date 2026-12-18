@@ -18,7 +18,7 @@ import {
   ReactNode,
   RefObject,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useMemo,
   useRef,
@@ -106,7 +106,7 @@ interface ProjectContext {
 const ProjectContext = createContext<ProjectContext | undefined>(undefined);
 
 export const useProject = (): ProjectContext => {
-  const project = useContext(ProjectContext);
+  const project = use(ProjectContext);
   if (!project) {
     throw new Error("Missing provider");
   }
@@ -114,7 +114,7 @@ export const useProject = (): ProjectContext => {
 };
 
 interface ProjectProviderProps {
-  driverRef: RefObject<MakeCodeFrameDriver>;
+  driverRef: RefObject<MakeCodeFrameDriver | null>;
   children: ReactNode;
 }
 
@@ -190,7 +190,9 @@ export const ProjectProvider = ({
     logging.log("[MakeCode] Workspace loaded");
     await editorContentLoadedPromise.promise;
     // Get latest start up state and only mark editor ready if editor has not timed out.
-    getEditorStartUp() !== "timed out" && editorReady();
+    if (getEditorStartUp() !== "timed out") {
+      editorReady();
+    }
     editorReadyPromise.resolve();
   }, [
     editorContentLoadedPromise,
@@ -232,7 +234,9 @@ export const ProjectProvider = ({
     [editorStartUp, startUpTimestamp]
   );
 
-  const doAfterEditorUpdatePromise = useRef<Promise<void>>();
+  const doAfterEditorUpdatePromise = useRef<Promise<void> | undefined>(
+    undefined
+  );
   const doAfterEditorUpdate = useCallback(
     async (action: () => Promise<void>) => {
       if (
@@ -310,7 +314,7 @@ export const ProjectProvider = ({
       try {
         setProjectEdited();
         await doAfterEditorUpdate(() => {
-          navigate(createCodePageUrl());
+          void navigate(createCodePageUrl());
           return Promise.resolve();
         });
       } catch (e) {
@@ -399,7 +403,7 @@ export const ProjectProvider = ({
           const actions = JSON.parse(actionsString) as unknown;
           if (isDatasetUserFileFormat(actions)) {
             await loadDataset(actions, loadAction);
-            navigate(createDataSamplesPageUrl());
+            void navigate(createDataSamplesPageUrl());
           } else {
             setPostImportDialogState(PostImportDialogState.Error);
           }
@@ -540,7 +544,7 @@ export const ProjectProvider = ({
       fromEditor: true,
       focusVisible: openedViaKeyboardRef.current,
     };
-    navigate(createTestingModelPageUrl(), { state });
+    void navigate(createTestingModelPageUrl(), { state });
   }, [navigate]);
   const onSave = useCallback(
     (hex: HexData) => saveHex(SaveType.Download, hex),
@@ -642,7 +646,5 @@ export const ProjectProvider = ({
     ]
   );
 
-  return (
-    <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>
-  );
+  return <ProjectContext value={value}>{children}</ProjectContext>;
 };

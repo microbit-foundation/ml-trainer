@@ -5,11 +5,12 @@
 This app uses react-aria-components + Panda CSS via `@microbit/ui`.
 **Read `../ui/docs/hints.md` before styling/theming/UI work.**
 
-- **Branded build locally**: build the sibling `../ml-trainer-microbit`
-  package (`npm run build` there → `dist/panda-preset.js`) and make it
-  resolvable as `node_modules/@microbit-foundation/ml-trainer-microbit`
-  (symlink or `npm link`). Without it you get the OSS default. CI installs
-  the version pinned in `workflow-config.json`.
+- **Branded build locally**: run `npm run dev:link-theme`, which builds the
+  sibling `../ml-trainer-microbit` package, symlinks it into `node_modules`
+  and regenerates Panda clean; re-run after `npm install` or after changing
+  the theme package. Without it you get the OSS default. CI installs
+  the version pinned as `ML_THEME_VERSION` in the
+  `.github/workflows` build files.
 - **Local `@microbit/ui` development**: symlink `node_modules/@microbit/ui`
   to `../ui/packages/ui`; a plain `npm i` restores the registry version.
 - **After bumping the pinned `@microbit/ui` version**, follow "Upgrading in
@@ -45,8 +46,10 @@ When documenting properties/fields use the following style of comment:
 
 To add or amend UI strings:
 
-1. Edit `lang/ui.en.json` (and `lang/ui.en-us.json` — we maintain the en-US copy manually).
-2. Run `find lang -type f -not -name 'ui.en.json' -not -name 'ui.en-us.json' | while read n; do git checkout main -- $n; done && npm run i18n:compile` to update `src/messages/` via formatjs and ensure that outdated text of new message is not preserved in non-English translation bundles as we iterate on the text.
+1. Edit `lang/ui.en.json`. If the US spelling differs, add the message to `lang/ui.en-US.json` too; that file holds only the messages that differ from `en`.
+2. Run `npm run i18n:compile` to regenerate `src/messages/` (gitignored; also run by `postinstall` and before `dev` and `build`).
+
+The other `lang/ui.<lang>.json` files hold only what Crowdin has translated, so there is nothing to reset while iterating on English text: the compile falls back to English for anything missing. `npm run i18n:tidy` sorts and prunes them and CI checks they are tidy. They are updated from Crowdin by the translations-download workflow (or `npm run i18n:download` with a `CROWDIN_PERSONAL_TOKEN`); English is uploaded with the translations-upload workflow when the copy is ready. See `i18n.config.mjs` and `@microbit/i18n-tools`.
 
 The compile also merges `@microbit/ui`'s shipped `lang/` catalogs into each locale's output, so `ui.*`-prefixed messages in `src/messages/` are expected and don't come from this repo's `lang/`.
 
@@ -61,5 +64,7 @@ npm test -- download-machine-browser-default
 ## Playwright
 
 If you run the e2e tests, be sure to run them headlessly via `npm run test:e2e:headless`.
+
+E2e scenarios call `expectNoNewAccessibilityViolations(page)` (axe, in `src/e2e/axe.ts`) on the states they reach. It fails only on violations missing from `knownViolations` in that file: delete an entry when you fix it, and scan new UI states from the scenario that reaches them. The known list is recorded against the Foundation's private theme. Without the theme package installed the colour contrast rule is skipped, as the open source default colours give different results.
 
 When updating `@playwright/test` in package.json, also update the Docker image version in `.github/workflows/build.yml` to match.

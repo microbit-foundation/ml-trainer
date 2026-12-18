@@ -5,7 +5,8 @@
  */
 import { useCallback } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { CardBody, cx, css, HStack, Slider, Text, VStack } from "@microbit/ui";
+import { CardBody, HStack, Slider, Text, VStack } from "@microbit/ui";
+import { cx, css } from "styled-system/css";
 import RowCard from "./RowCard";
 import { tourElClassname } from "../tours";
 import PercentageDisplay from "./PercentageDisplay";
@@ -39,7 +40,7 @@ const ActionCertaintyCard = ({
       css={{ px: 4, width: "fit-content" }}
       className={cx(
         tourElClassname.certaintyThreshold,
-        disabled ? css({ opacity: 0.5, pointerEvents: "none" }) : undefined
+        disabled ? css({ pointerEvents: "none" }) : undefined
       )}
     >
       <CardBody
@@ -52,7 +53,12 @@ const ActionCertaintyCard = ({
           justifyContent: "center",
         }}
       >
-        <HStack w="100%" gap={5}>
+        <HStack
+          w="100%"
+          gap={5}
+          data-disabled={disabled ? "" : undefined}
+          css={{ opacity: disabled ? 0.5 : undefined }}
+        >
           <PercentageMeter meterBarWidthPx={barWidth} actionId={actionId} />
           <PercentageDisplay actionName={actionName} actionId={actionId} />
         </HStack>
@@ -73,15 +79,8 @@ const ActionCertaintyCard = ({
               unit: "percent",
               maximumFractionDigits: 0,
             }}
-            // The card already conveys the disabled state (dimmed with
-            // pointer-events off), so suppress the recipe's disabled
-            // restyle rather than stacking the two.
-            css={{ w: "240px", "&[data-disabled]": { opacity: 1 } }}
-            trackCss={{
-              h: "8px",
-              rounded: "full",
-              "[data-disabled] &": { bg: "gray.200" },
-            }}
+            css={{ w: "240px" }}
+            trackCss={{ h: "8px", rounded: "full" }}
             filledTrackCss={{ bg: "gray.500" }}
             thumbCss={{ bg: "gray.500" }}
             mark={`${sliderValue.toFixed(0)}%`}

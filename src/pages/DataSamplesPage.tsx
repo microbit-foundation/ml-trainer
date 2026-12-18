@@ -36,7 +36,8 @@ import {
   PostImportDialogState,
 } from "../model";
 import { projectSessionStorage } from "../session-storage";
-import { Button, css, cx, Flex, HStack, Icon } from "@microbit/ui";
+import { Button, Flex, HStack, Icon } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 import {
   useHasSufficientDataForTraining,
   useSettings,
@@ -56,7 +57,7 @@ const DataSamplesPage = () => {
 
   useEffect(() => {
     if (!projectSessionStorage.getProjectId() || !projectId) {
-      return navigate(createHomePageUrl());
+      void navigate(createHomePageUrl());
     }
   }, [navigate, projectId]);
 
@@ -78,10 +79,10 @@ const DataSamplesPage = () => {
   const isAddNewActionDisabled = actions.some((a) => a.name.length === 0);
 
   const handleNavigateToModel = useCallback(() => {
-    navigate(createTestingModelPageUrl());
+    void navigate(createTestingModelPageUrl());
   }, [navigate]);
 
-  const trainButtonRef = useRef(null);
+  const trainButtonRef = useRef<HTMLButtonElement>(null);
   const handleAddNewAction = useCallback(async () => {
     setSelectedActionIdx(actions.length);
     await addNewAction();
@@ -147,7 +148,7 @@ const DataSamplesPage = () => {
     [hasMoved, hint, isConnected, isDialogOpen]
   );
 
-  const pageRef = useRef(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const region = useLiveRegion(pageRef.current);
 
   // To avoid aria-live interruptions, particularly when inputting action name.
@@ -315,12 +316,10 @@ const getHintText = (
     }
     case "record-action": {
       return isConnected
-        ? intl
-            .formatMessage(
-              { id: "record-hint-button-b" },
-              { mark: (chunks: string[]) => chunks }
-            )
-            .toString()
+        ? intl.formatMessage(
+            { id: "record-hint-button-b" },
+            { mark: (chunks: string[]) => chunks.join("") }
+          )
         : intl.formatMessage({ id: "record-hint" });
     }
     case "name-action-short":

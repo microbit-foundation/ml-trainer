@@ -6,7 +6,8 @@
 import { RiExternalLinkLine } from "react-icons/ri";
 import { FormattedMessage } from "react-intl";
 import { button } from "styled-system/recipes";
-import { css, cx, Icon, Link } from "@microbit/ui";
+import { Icon, Link } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 
 interface ExternalLinkProps {
   textId: string;
@@ -21,6 +22,8 @@ interface ExternalLinkProps {
 const ExternalLink = ({ textId, href, size = "lg" }: ExternalLinkProps) => {
   return (
     <Link
+      // Dialog-footer placement, styled as an action; not a prose link.
+      variant="standalone"
       className={cx(
         button({ variant: "link" }),
         css({

@@ -9,7 +9,7 @@ import { isStageWithAnalytics } from "../logging/stage";
 
 /**
  * Surface of the shared-assets `commonConsent` API
- * (https://shared-assets.microbit.org/common/v2/common.js) that we depend
+ * (https://shared-assets.microbit.org/common/v3/common.js) that we depend
  * on. Defined here only to give the compliance code a typed handle on
  * `window` — the script itself is the authoritative source of behaviour.
  */
@@ -41,7 +41,7 @@ type CommonConsentWindow = Window & {
  * handles notices so we no-op there.
  */
 export const createWebCompliance = (env: Record<string, string>) => {
-  const consentContext = createContext<CookieConsent | undefined>(undefined);
+  const ConsentContext = createContext<CookieConsent | undefined>(undefined);
 
   const showConsent = (
     { userTriggered }: { userTriggered: boolean } = { userTriggered: false }
@@ -113,20 +113,16 @@ export const createWebCompliance = (env: Record<string, string>) => {
       };
     }, []);
 
-    return (
-      <consentContext.Provider value={value}>
-        {children}
-      </consentContext.Provider>
-    );
+    return <ConsentContext value={value}>{children}</ConsentContext>;
   };
 
-  return { ConsentProvider, consentContext, manageCookies };
+  return { ConsentProvider, consentContext: ConsentContext, manageCookies };
 };
 
 const inIframe = () => {
   try {
     return window.self !== window.top;
-  } catch (e) {
+  } catch {
     return true;
   }
 };

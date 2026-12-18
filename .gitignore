@@ -1,6 +1,7 @@
 /dist/
 .idea/
 /node_modules/
+/.claude
 
 # Panda CSS generated output
 /styled-system/
@@ -56,3 +57,6 @@ fastlane/Preview.html
 fastlane/screenshots
 fastlane/test_output
 Gemfile.lock
+
+# Compiled message catalogs (run `npm run i18n:compile`)
+/src/messages/*.json

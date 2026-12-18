@@ -9,7 +9,7 @@ import {
   ReactNode,
   createContext,
   useCallback,
-  useContext,
+  use,
   useEffect,
   useRef,
 } from "react";
@@ -28,30 +28,34 @@ interface ConnectProviderProps {
 export const BufferedDataProvider = ({ children }: ConnectProviderProps) => {
   const bufferedData = useBufferedDataInternal();
   return (
-    <BufferedDataContext.Provider value={bufferedData}>
-      {children}
-    </BufferedDataContext.Provider>
+    <BufferedDataContext value={bufferedData}>{children}</BufferedDataContext>
   );
 };
 
 export const useBufferedData = (): BufferedData => {
-  const value = useContext(BufferedDataContext);
+  const value = use(BufferedDataContext);
   if (!value) {
     throw new Error("Missing provider");
   }
   return value;
 };
 
+/**
+ * About 10 seconds at the micro:bit's ~50Hz. Continuous recording reads each
+ * window only after the previous one has been saved, so this needs to cover
+ * a window plus a slow save, for any project's data window.
+ */
+const bufferedSampleCapacity = 512;
+
 const useBufferedDataInternal = (): BufferedData => {
-  const dataWindow = useStore((s) => s.dataWindow);
-  const bufferRef = useRef<BufferedData>();
+  const bufferRef = useRef<BufferedData>(undefined);
   const getBuffer = useCallback(() => {
     if (bufferRef.current) {
       return bufferRef.current;
     }
-    bufferRef.current = new BufferedData(dataWindow.minSamples * 2);
+    bufferRef.current = new BufferedData(bufferedSampleCapacity);
     return bufferRef.current;
-  }, [dataWindow.minSamples]);
+  }, []);
 
   const accelerometerListener = useCallback(
     (e: AccelerometerData) => {
@@ -61,7 +65,7 @@ const useBufferedDataInternal = (): BufferedData => {
         y: y / 1000,
         z: z / 1000,
       };
-      getBuffer().addSample(sample, Date.now());
+      getBuffer().addSample(sample, performance.now());
     },
     [getBuffer]
   );

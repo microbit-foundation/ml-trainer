@@ -14,7 +14,8 @@ import {
 import { RiArrowDropDownFill } from "react-icons/ri";
 import { useIntl } from "react-intl";
 import { button } from "styled-system/recipes";
-import { css, cx, Grid, IconButton } from "@microbit/ui";
+import { Grid, IconButton } from "@microbit/ui";
+import { css, cx } from "styled-system/css";
 import { MakeCodeIcon, makecodeIcons } from "../utils/icons";
 import LedIconSvg from "./icons/LedIconSvg";
 
@@ -112,6 +113,7 @@ const LedIconPicker = ({
             <Grid gridTemplateColumns="repeat(4, 1fr)" gap={4}>
               {Object.keys(makecodeIcons).map((icon, idx) => (
                 <IconButton
+                  // eslint-disable-next-line @eslint-react/no-array-index-key -- fixed list, position is identity
                   key={idx}
                   aria-label={intl.formatMessage(
                     { id: "select-icon-option-action-aria" },

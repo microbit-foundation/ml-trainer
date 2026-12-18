@@ -88,14 +88,16 @@ export const generateCustomFiles = (
     try {
       const updatedPxt = JSON.parse(currentPxtJSON) as typeof pxt;
       updatedPxt.dependencies[extensionName] = extensionURL;
-      if (!updatedPxt.files.includes(filenames.metadata)) {
-        updatedPxt.files.push(filenames.metadata);
+      for (const filename of Object.keys(customFiles)) {
+        if (!updatedPxt.files.includes(filename)) {
+          updatedPxt.files.push(filename);
+        }
       }
       return {
         ...customFiles,
         [filenames.pxtJson]: JSON.stringify(updatedPxt),
       };
-    } catch (e) {
+    } catch {
       // If we reach this case, the project is in theory already very broken
       // as it will be missing a pxt file and the extension.
     }

@@ -10,6 +10,9 @@ export interface TimedXYZ {
   x: number;
   y: number;
   z: number;
+  /**
+   * performance.now() when the sample arrived.
+   */
   timestamp: number;
 }
 
