@@ -13,7 +13,7 @@ MicroBit uBit;
 MicroBitAccelerometerService *accel;
 MicroBitButtonService *btn;
 
-int connected = 0;
+volatile int connected = 0;
 
 const uint8_t CODEBOOK[MICROBIT_NAME_LENGTH][MICROBIT_NAME_CODE_LETTERS] = {
     {'z', 'v', 'g', 'p', 't'},
@@ -97,7 +97,11 @@ void onDisconnected(MicroBitEvent) {
     connected = 0;
     printSmiley(SAD_SMILEY);
     uBit.sleep(2000);
-    printPairPattern();
+    // Check micro:bit has not reconnected during 2s sleep before displaying
+    // pairing pattern on micro:bit.
+    if (!connected) {
+        printPairPattern();
+    }
 }
 
 int main() {
