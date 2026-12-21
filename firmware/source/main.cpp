@@ -13,7 +13,22 @@ MicroBit uBit;
 MicroBitAccelerometerService *accel;
 MicroBitButtonService *btn;
 
-volatile int connected = 0;
+/**
+ * Whether a central is connected right now.
+ *
+ * Asked of the Bluetooth stack rather than tracked from CONNECTED and
+ * DISCONNECTED events, so the display cannot be left showing the wrong picture
+ * because an event was missed, delivered late, or handled out of order.
+ */
+bool bleConnected() {
+#ifdef CODAL_VERSION
+    // V2 (CODAL): counts the SoftDevice's peripheral connections.
+    return uBit.bleManager.getConnected();
+#else
+    // V1 (DAL/mbed BLE_API).
+    return uBit.ble->gap().getState().connected;
+#endif
+}
 
 const uint8_t CODEBOOK[MICROBIT_NAME_LENGTH][MICROBIT_NAME_CODE_LETTERS] = {
     {'z', 'v', 'g', 'p', 't'},
@@ -88,27 +103,40 @@ void printPairPatternAnimated() {
     }
 }
 
-void onConnected(MicroBitEvent) {
-    connected = 1;
-    printSmiley(GLAD_SMILEY);
-}
-
-void onDisconnected(MicroBitEvent) {
-    connected = 0;
-    printSmiley(SAD_SMILEY);
-    uBit.sleep(2000);
-    // Check micro:bit has not reconnected during 2s sleep before displaying
-    // pairing pattern on micro:bit.
-    if (!connected) {
-        printPairPattern();
+/**
+ * Owns the display for the lifetime of the program. Never returns.
+ *
+ * Polls the Bluetooth stack rather than reacting to events, so the screen
+ * always settles on the real connection state: no event to miss, no handler
+ * holding a stale snapshot, no ordering to get wrong.
+ *
+ * @param displayed Whether the screen already shows the connected picture.
+ */
+void runDisplay(bool displayed) {
+    while (true) {
+        bool isConnected = bleConnected();
+        if (isConnected != displayed) {
+            displayed = isConnected;
+            if (isConnected) {
+                printSmiley(GLAD_SMILEY);
+            } else {
+                printSmiley(SAD_SMILEY);
+                // Hold the sad face, but abandon it the moment we reconnect:
+                // iOS drops and immediately restores the link while bonding.
+                for (int i = 0; i < 20 && !bleConnected(); i++) {
+                    uBit.sleep(100);
+                }
+                if (!bleConnected()) {
+                    printPairPattern();
+                }
+            }
+        }
+        uBit.sleep(50);
     }
 }
 
 int main() {
     uBit.init();
-
-    uBit.messageBus.listen(MICROBIT_ID_BLE, MICROBIT_BLE_EVT_CONNECTED, onConnected);
-    uBit.messageBus.listen(MICROBIT_ID_BLE, MICROBIT_BLE_EVT_DISCONNECTED, onDisconnected);
 
     uBit.bleManager.setTransmitPower(7);
 
@@ -117,11 +145,8 @@ int main() {
 
     printSmiley(GLAD_SMILEY);
     uBit.sleep(400);
-    if (!connected) {
+    if (!bleConnected()) {
         printPairPatternAnimated();
     }
-    if (connected) {
-        printSmiley(GLAD_SMILEY);
-    }
-    release_fiber();
+    runDisplay(false);
 }
