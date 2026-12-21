@@ -147,8 +147,9 @@ int main() {
 
     printSmiley(GLAD_SMILEY);
     uBit.sleep(400);
-    if (!bleConnected()) {
+    bool connected = bleConnected();
+    if (!connected) {
         printPairPatternAnimated();
     }
-    runDisplay(false);
+    runDisplay(connected);
 }
