@@ -116,20 +116,25 @@ void runDisplay(bool displayed) {
     while (true) {
         bool isConnected = bleConnected();
         if (isConnected != displayed) {
-            displayed = isConnected;
-            if (isConnected) {
-                printSmiley(GLAD_SMILEY);
-            } else {
+            if (!isConnected) {
                 printSmiley(SAD_SMILEY);
                 // Hold the sad face, but abandon it the moment we reconnect:
                 // iOS drops and immediately restores the link while bonding.
                 for (int i = 0; i < 20 && !bleConnected(); i++) {
                     uBit.sleep(100);
                 }
-                if (!bleConnected()) {
+                isConnected = bleConnected();
+                if (!isConnected) {
                     printPairPattern();
                 }
             }
+            if (isConnected) {
+                printSmiley(GLAD_SMILEY);
+            }
+            // Recorded last, once we know which picture we settled on: the link
+            // can come back during the wait above, and a record written before
+            // that would leave the sad face up with nothing to correct it.
+            displayed = isConnected;
         }
         uBit.sleep(50);
     }
