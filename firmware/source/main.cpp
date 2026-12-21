@@ -131,9 +131,6 @@ void runDisplay(bool displayed) {
             if (isConnected) {
                 printSmiley(GLAD_SMILEY);
             }
-            // Recorded last, once we know which picture we settled on: the link
-            // can come back during the wait above, and a record written before
-            // that would leave the sad face up with nothing to correct it.
             displayed = isConnected;
         }
         uBit.sleep(50);
