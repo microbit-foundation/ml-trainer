@@ -88,7 +88,7 @@ const AboutDialog = ({ isOpen, onClose, finalFocusRef }: AboutDialogProps) => {
               values={{
                 link: (chunks: ReactNode) => (
                   <Link
-                    color="brand.600"
+                    color="fg.link"
                     href="https://cctd.au.dk/"
                     target="_blank"
                     rel="noopener"
