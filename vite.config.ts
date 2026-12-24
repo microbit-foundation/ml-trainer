@@ -8,6 +8,7 @@
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import react from "@vitejs/plugin-react";
 import ejs from "ejs";
+import * as esbuild from "esbuild";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -113,6 +114,36 @@ const viteEjsPlugin = (data: ejs.Data): Plugin => {
   };
 };
 
+const charsetMeta = '<meta charset="utf-8" />';
+
+/**
+ * Bundles `entry` and inlines it as a classic script straight after the
+ * charset <meta>, so it runs before the page loads. A module script would
+ * run only after the document has been parsed. (The charset <meta> must
+ * stay within the first 1024 bytes, so the script can't go before it.)
+ */
+const inlineHeadScriptPlugin = (entry: string): Plugin => ({
+  name: "inline-head-script",
+  transformIndexHtml: {
+    order: "post",
+    handler: async (html: string) => {
+      if (!html.includes(charsetMeta)) {
+        throw new Error(`index.html must contain ${charsetMeta}`);
+      }
+      const result = await esbuild.build({
+        entryPoints: [path.resolve(__dirname, entry)],
+        bundle: true,
+        minify: true,
+        format: "iife",
+        target: BUILD_TARGETS,
+        write: false,
+      });
+      const script = `<script>${result.outputFiles[0].text}</script>`;
+      return html.replace(charsetMeta, `${charsetMeta}\n    ${script}`);
+    },
+  },
+});
+
 // Browser-support floor (esbuild/lightningcss target syntax) for JS
 // (build.target) and CSS (build.cssTarget). Keep in sync with the
 // "browserslist" field in package.json.
@@ -147,6 +178,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     base: process.env.BASE_URL ?? "/",
     plugins: [
       viteEjsPlugin(strings),
+      inlineHeadScriptPlugin("src/head.ts"),
       react(),
       svgr(),
       themeOptionalImagesPlugin(),

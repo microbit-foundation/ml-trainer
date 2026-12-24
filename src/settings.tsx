@@ -9,68 +9,17 @@ import {
   type KnownLanguageId,
 } from "@microbit/ui-patterns";
 import { flags } from "./flags";
+import {
+  allLanguages,
+  getRememberedLanguage,
+  getWebDefaultLanguage,
+  Language,
+  supportedLanguageIds,
+} from "./languages";
 import { DataSamplesView, TourTriggerName } from "./model";
 import { isNativePlatform } from "./platform";
 
-type Translation = "preview" | boolean;
-
-/**
- * Per-language support flags. Names and display order come from
- * @microbit/ui-patterns' language registry; this list holds only what the
- * registry can't know: this app's support axes.
- */
-export interface Language {
-  // Typo-proof: the shared registry's id union, so `tsc` catches an id the
-  // family doesn't know.
-  id: KnownLanguageId;
-  // Language supported in this app's UI.
-  ui: Translation;
-  // Language supported in Microsoft MakeCode editor.
-  makeCode: boolean;
-}
-
-// Tag new languages with `ui: "preview"` to enable for beta only.
-// Adding a new language? Ensure the project links work, or add a temporary
-// redirect on microbit.org to fallback on not having a language path.
-export const allLanguages: Language[] = [
-  { id: "en", ui: true, makeCode: true },
-  { id: "en-US", ui: true, makeCode: true },
-  { id: "ar", ui: false, makeCode: true },
-  { id: "bg", ui: false, makeCode: true },
-  { id: "ca", ui: true, makeCode: true },
-  { id: "cs", ui: false, makeCode: true },
-  { id: "cy", ui: false, makeCode: true },
-  { id: "da", ui: false, makeCode: true },
-  { id: "de", ui: false, makeCode: true },
-  { id: "el", ui: false, makeCode: true },
-  { id: "es-ES", ui: true, makeCode: true },
-  { id: "fi", ui: false, makeCode: true },
-  { id: "fr", ui: true, makeCode: true },
-  { id: "gn", ui: false, makeCode: true },
-  { id: "he", ui: false, makeCode: true },
-  { id: "hu", ui: false, makeCode: true },
-  { id: "is", ui: false, makeCode: true },
-  { id: "it", ui: false, makeCode: true },
-  { id: "ja", ui: true, makeCode: true },
-  { id: "ko", ui: true, makeCode: true },
-  { id: "lo", ui: true, makeCode: true },
-  { id: "nl", ui: true, makeCode: true },
-  { id: "nb", ui: false, makeCode: true },
-  { id: "nn-NO", ui: false, makeCode: true },
-  { id: "pl", ui: true, makeCode: true },
-  { id: "pt-BR", ui: true, makeCode: true },
-  { id: "pt-PT", ui: false, makeCode: true },
-  { id: "ru", ui: false, makeCode: true },
-  { id: "si-LK", ui: false, makeCode: true },
-  { id: "sk", ui: false, makeCode: true },
-  { id: "sr", ui: false, makeCode: true },
-  { id: "sv-SE", ui: false, makeCode: true },
-  { id: "tr", ui: false, makeCode: true },
-  { id: "uk", ui: false, makeCode: true },
-  { id: "vi", ui: true, makeCode: true },
-  { id: "zh-CN", ui: false, makeCode: true },
-  { id: "zh-TW", ui: true, makeCode: true },
-];
+export { allLanguages, type Language } from "./languages";
 
 export const getMakeCodeLang = (languageId: string): string =>
   allLanguages.find((l) => l.id === languageId)?.makeCode ? languageId : "en";
@@ -106,7 +55,16 @@ export const isUiEnabled = (
 ): boolean =>
   language.ui === true || (language.ui === "preview" && previewEnabled);
 
-const supportedLanguageIds = allLanguages.map((l) => l.id);
+/**
+ * Whether the app's UI is translated into the language here: enabled in
+ * this build and, on native, covering the native strings.
+ */
+export const isUiSupported = (language: Language): boolean => {
+  if (isNativePlatform() && !nativeLanguageIds.includes(language.id)) {
+    return false;
+  }
+  return isUiEnabled(language);
+};
 
 /**
  * Match the user's preferred languages (from browser/OS) to supported languages.
@@ -152,18 +110,21 @@ export const getDefaultLanguage = (
   osLanguages: readonly string[] = navigator.languages,
   native: boolean = isNativePlatform()
 ): string =>
-  getDefaultLanguageId({
-    // On native only fully supported languages may be auto-selected; on the
-    // web any supported language may be.
-    autoSelectableIds: native
-      ? autoSelectableLanguageIds()
-      : supportedLanguageIds,
-    languageHint: languageParam,
-    requestedLanguages: osLanguages,
-  });
+  // On native only fully supported languages may be auto-selected; on the
+  // web any supported language may be.
+  native
+    ? getDefaultLanguageId({
+        autoSelectableIds: autoSelectableLanguageIds(),
+        languageHint: languageParam,
+        requestedLanguages: osLanguages,
+      })
+    : getWebDefaultLanguage(languageParam, osLanguages);
 
 export const defaultSettings: Settings = {
-  languageId: getDefaultLanguage(),
+  // The <head> script (head.ts) sets <html lang> the same way, so the page
+  // is in this language from the start and Chrome doesn't translate it.
+  // The saved settings arrive later, from IndexedDB, so use their copy.
+  languageId: getRememberedLanguage() ?? getDefaultLanguage(),
   showPreSaveHelp: true,
   showPreTrainHelp: true,
   showPreDownloadHelp: true,
