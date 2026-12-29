@@ -54,7 +54,7 @@ const BrokenFirmwareDialog = ({
               values={{
                 link: (chunks: ReactNode) => (
                   <Link
-                    color="brand.600"
+                    color="fg.link"
                     href="https://microbit.org/get-started/user-guide/firmware/"
                     target="_blank"
                     rel="noopener"
@@ -67,7 +67,7 @@ const BrokenFirmwareDialog = ({
           </Text>
           <Text w="100%">
             <Link
-              color="brand.600"
+              color="fg.link"
               href={supportLinks.troubleshooting}
               target="_blank"
               rel="noopener"
@@ -81,7 +81,7 @@ const BrokenFirmwareDialog = ({
                 css={{
                   width: 5,
                   height: 5,
-                  color: "brand.600",
+                  color: "fg.link",
                   position: "relative",
                 }}
               />
